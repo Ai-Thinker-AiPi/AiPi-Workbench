@@ -16,7 +16,7 @@
     margin: 0 auto;
     max-width: 980px;
     padding: 48px 40px 64px;
-    font: 15px/1.75 -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+    font: 15px/1.8 -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
     color: var(--ink);
     background: #fff;
   }
@@ -37,7 +37,10 @@
   }
   figure { margin: 18px 0 26px; }
   figure img {
-    width: 100%;
+    max-width: 100%;
+    max-height: 640px;
+    width: auto;
+    margin: 0 auto;
     border: 1px solid var(--line);
     border-radius: 8px;
     display: block;
@@ -47,16 +50,6 @@
   table { width: 100%; border-collapse: collapse; margin: 14px 0 20px; font-size: 14px; }
   th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
   th { background: var(--bg-soft); font-weight: 600; }
-  code { background: var(--bg-soft); padding: 1px 5px; border-radius: 4px; font-size: 13px; }
-  .tag {
-    display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 999px;
-    background: #eef3ff; color: #2456b8; margin-right: 6px;
-  }
-  .cols { display: flex; gap: 18px; }
-  .cols > div { flex: 1; min-width: 0; }
-  .cols img { max-height: 560px; }
-  figure.narrow img { max-width: 340px; }
-  figure.narrow img { max-height: 660px; }
   .note { font-size: 13px; color: var(--ink-2); }
   hr { border: none; border-top: 1px solid var(--line); margin: 36px 0; }
   @media print {
@@ -71,316 +64,290 @@
 <h1>小安派工作台 · 上位机功能设计报告</h1>
 <div class="meta">
   <span>产品：AiPi Workbench（小安派工作台）</span>
-  <span>形态：DeepSeek Harness（DSH）桌面端插件</span>
+  <span>形态：随 DSH 桌面端一起使用的插件</span>
   <span>版本：v0.4</span>
   <span>日期：2026-11-05</span>
 </div>
 
 <div class="lead">
-  一句话定位：<b>让不懂嵌入式的创客，用「拖插件 + 写规则」的方式，把想法变成一块能跑起来的硬件</b>。
-  工作台负责「编排」，DSH 负责「理解与生成」，两者在同一个窗口里完成从想法到下发的闭环。
+  一句话说明：<b>让没有嵌入式经验的人，用「拖插件、写规则」的方式，把想法变成一块能跑起来的硬件</b>。
+  工作台负责搭和连，DSH 负责听懂人话并生成逻辑，两者在同一个窗口里完成从想法到下发的全过程。
 </div>
 
-<h2>一、整机界面</h2>
-<p>界面按「左选材、中编排、右看懂、下预览」组织，一屏之内完成全部工作，不需要切换页面：</p>
+<h2>一、整体界面</h2>
+<p>界面按「左边选材料、中间搭结构、右边看细节、下边看行为」来组织，一屏之内完成全部工作，不用来回切页面。</p>
 <figure>
   <img src="img/01-overview.png" alt="整机界面">
-  <figcaption>图 1　整机界面：顶部工具栏（工程与设备操作）、左侧插件库、中间画布、右侧属性、底部逻辑预览、最右内嵌 DSH 会话。</figcaption>
+  <figcaption>图 1　整机界面：顶部工具栏、左侧插件库、中间画布、右侧属性、底部逻辑预览、最右对话区。</figcaption>
 </figure>
 
 <table>
   <tr><th style="width:18%">区域</th><th>作用</th></tr>
-  <tr><td>顶部工具栏</td><td>新建 / 打开 / 保存、工程名（双击改名）、预览·代码切换、连接设备、支持（跳转官网 aipi.ai-thinker.com）、下发到设备</td></tr>
-  <tr><td>左侧插件库</td><td>按分类浏览硬件插件，拖到画布使用；可折叠成窄条</td></tr>
-  <tr><td>中间画布</td><td>主机底座 + 6 路 Type-C 接口，插件插上去即成接线</td></tr>
-  <tr><td>右侧属性</td><td>选中节点后显示能力、事件、参数、作者与购买信息</td></tr>
-  <tr><td>底部逻辑</td><td>把接线翻译成「谁触发、做什么」，可切换卡片 / 流图、可运行仿真</td></tr>
-  <tr><td>最右会话</td><td>内嵌 DSH 原生会话，新对话时是官方的欢迎屏</td></tr>
+  <tr><td>顶部工具栏</td><td>新建、打开、保存工程；显示工程名（双击可改名）；切换「预览 / 代码」；连接设备；支持；下发到设备</td></tr>
+  <tr><td>左侧插件库</td><td>按类别浏览可用的硬件插件，拖到画布上使用；可以收成一条窄边，给画布让地方</td></tr>
+  <tr><td>中间画布</td><td>一块主机底座，带 6 个接口；把插件插上去，就等于完成了一根实体连线</td></tr>
+  <tr><td>右侧属性</td><td>选中某个部件后，显示它是什么、能做什么、怎么购买</td></tr>
+  <tr><td>底部逻辑</td><td>把接线翻译成「谁在什么情况下做什么」，可以看卡片、看流程图，也可以试运行</td></tr>
+  <tr><td>最右对话</td><td>DSH 自带的会话窗口，用户可以直接用说话的方式让 AI 帮忙搭</td></tr>
 </table>
 
 <h2>二、硬件插件库</h2>
-<p>插件库是工作台的「选材区」，承载两类东西：<b>唯一的主机底座</b>和<b>可插拔的功能插件</b>。</p>
+<p>插件库相当于「材料架」，放着两类东西：<b>唯一的主机底座</b>和<b>可以随便插拔的功能插件</b>。</p>
 
 <figure>
-  <img src="img/02-library.png" alt="插件库" style="max-width:300px">
-  <figcaption>图 2　插件库：顶部分类（全部 / 主机 / 传感器 / 控制类 / 电机类 / AI 语音），主机作为第一项、卡片宽度为两格。</figcaption>
+  <img src="img/02-library.png" alt="插件库">
+  <figcaption>图 2　插件库：按「全部 / 主机 / 传感器 / 控制类 / 电机类 / AI 语音」分类，主机排在第一位、卡片占两格宽。</figcaption>
 </figure>
 
 <ul>
-  <li><b>分类过滤</b>：内置 5 个品类，主机单独成类，方便快速定位。</li>
-  <li><b>卡片信息</b>：图标 + 名称 + 品类角标；悬停有用途提示。</li>
-  <li><b>两种放入方式</b>：直接拖到画布，或在属性面板点「放到画布」。</li>
-  <li><b>折叠</b>：折叠后只剩 16px 窄轨（与 DSH 自带折叠图标同尺寸），点击图标展开，不抢画布空间。</li>
+  <li><b>按类别筛选</b>：五类功能加一个主机分类，找插件不用翻。</li>
+  <li><b>卡片上有什么</b>：图标、名称、类别标签，鼠标停上去还有一句用途说明。</li>
+  <li><b>两种放入方式</b>：直接拖进画布，或者在右侧点「放到画布」。</li>
+  <li><b>可收起</b>：收起后只剩一个小图标，点一下再展开，画布空间不被长期占用。</li>
 </ul>
 
 <h2>三、编排画布</h2>
-<p>画布是产品的核心心智：<b>一块主机底座 + 六个 Type-C 接口</b>，插件插上去就等于完成了物理接线。</p>
+<p>画布是整个产品的核心：<b>一块主机底座 + 六个接口</b>，插件插上去，连线就自动完成了。</p>
 
 <figure>
-  <img src="img/03-canvas.png" alt="画布" style="max-width:430px">
-  <figcaption>图 3　画布：主机居中，插件按各自接口的方向环绕排布（UART1/2 在下、3/4 在上、5/6 在右），连线自动走线。</figcaption>
+  <img src="img/03-canvas.png" alt="画布">
+  <figcaption>图 3　画布：主机在中间，插件按各自接口的方向环绕摆放（下方两路、上方两路、右侧两路），连线自动走线。</figcaption>
 </figure>
 
 <table>
   <tr><th style="width:22%">能力</th><th>说明</th></tr>
-  <tr><td>通道分配</td><td>插件插入时自动占用最小的空闲 UART（1–6），移除即释放；通道满了会明确提示</td></tr>
-  <tr><td>自动摆放</td><td>按接口方向生成候选位，避开已有节点与画布边界，不会堆在左上角</td></tr>
-  <tr><td>朝向与连线</td><td>插件自动转向对应接口，连线沿接口法线走贝塞尔曲线，颜色随状态变化</td></tr>
-  <tr><td>选中与删除</td><td>点选节点高亮，Delete 或节点右上角 × 删除；选中连线可断开</td></tr>
-  <tr><td>主机唯一性</td><td>主机会话中枢只允许一个，重复添加会被拒绝</td></tr>
-  <tr><td>画布平移</td><td>按住鼠标中键拖动整张画布；只改视野偏移，节点坐标与工程文件不变</td></tr>
+  <tr><td>接口自动分配</td><td>插件插入时自动占用最靠前的空闲接口，移除后自动释放；六路插满会明确提示</td></tr>
+  <tr><td>自动摆放</td><td>插件按接口方向找位置，避开已经放好的部件和画布边缘，不会叠成一团</td></tr>
+  <tr><td>朝向与连线</td><td>插件自动转向对应接口，连线沿接口方向自动生成，状态一目了然</td></tr>
+  <tr><td>选中与删除</td><td>点一下选中，按删除键或点右上角叉号即可移除；连线也能单独选中断开</td></tr>
+  <tr><td>主机唯一</td><td>主机是整套设备的核心，只能有一个，重复添加会被拒绝</td></tr>
+  <tr><td>画布平移</td><td>按住鼠标中键拖动整张画布，只看不动内容；插件多的时候方便查看整体布局</td></tr>
 </table>
 
-<p class="note">说明：主机是「底座」语义，不参与逻辑连线；它负责把六路 UART 上的插件编排成一台设备。</p>
+<p class="note">说明：主机是「底座」的角色，不参与逻辑连线。它负责把六个接口上的插件组织成一台完整设备。</p>
 
 <h2>四、属性面板</h2>
-<p>选中任意节点，右侧给出「这是什么、能做什么、怎么买」的信息，避免用户为查一个参数跳出工作台。</p>
+<p>选中任意部件，右侧会给出「这是什么、能做什么、怎么买」，用户查一个参数不用跳出工作台。</p>
 
 <figure>
-  <img src="img/04-property.png" alt="属性面板" style="max-width:320px">
-  <figcaption>图 4　属性面板：图标、名称、型号、品类、能力标识、上报事件 / 可下发参数、作者与购买链接。</figcaption>
+  <img src="img/04-property.png" alt="属性面板">
+  <figcaption>图 4　属性面板：图标、名称、型号、类别、能力标识、能上报的事件、可下发的参数，以及作者和购买方式。</figcaption>
 </figure>
 
-<h2>五、逻辑预览（核心创新点）</h2>
-<p>画布只表达「接线」，真正要下发的是「行为」。逻辑预览把接线翻译成人能读懂、也能改的规则。</p>
+<h2>五、逻辑预览（核心）</h2>
+<p>画布只说明「谁连着谁」，真正要交给设备执行的是「行为」。逻辑预览把接线翻译成人能读懂、也能修改的规则。</p>
 
 <h3>5.1 卡片视图</h3>
 <figure>
   <img src="img/05-logic-cards.png" alt="逻辑卡片">
-  <figcaption>图 5　卡片视图：按「传感器 + 事件」分组，例如「雷达模组·有人靠近 → 开灯 / 语音播报」，动作以胶囊呈现并标注通道与参数。</figcaption>
+  <figcaption>图 5　卡片视图：按「哪个传感器、什么情况」分组，例如「雷达发现有人靠近 → 开灯、语音播报」，右侧标出接在哪一路、参数是什么。</figcaption>
 </figure>
 
-<h3>5.2 流图视图</h3>
+<h3>5.2 流程图视图</h3>
 <figure>
   <img src="img/06-logic-flow.png" alt="逻辑流图">
-  <figcaption>图 6　流图视图：左列是事件源、右列是动作，自动布局、只读连线，用于快速理解数据流走向。</figcaption>
+  <figcaption>图 6　流程图视图：左边是「谁触发」，右边是「做什么」，自动排布，用来快速看懂数据怎么流动。</figcaption>
 </figure>
 
-<h3>5.3 运行与仿真</h3>
+<h3>5.3 试运行</h3>
 <figure>
   <img src="img/07-logic-run.png" alt="逻辑运行">
-  <figcaption>图 7　点击「运行」逐条回放：命中规则高亮、画布上起止插件同时发光、底部输出毫秒级执行轨迹。</figcaption>
+  <figcaption>图 7　点击运行逐条演示：命中的规则会亮起，画布上对应的两个部件同时发光，下方按时间顺序列出每一步发生了什么。</figcaption>
 </figure>
 
 <table>
   <tr><th style="width:22%">能力</th><th>说明</th></tr>
-  <tr><td>自动推断</td><td>未编辑时，按「有事件上报的通道 → 有参数下发的通道」自动生成规则，零配置先看到结果</td></tr>
-  <tr><td>固化为规则</td><td>一键把推断结果转成可编辑数据，写入工程文件</td></tr>
-  <tr><td>增删改</td><td>＋规则：选触发通道 / 事件 / 执行通道；✎ 编辑参数；× 删除</td></tr>
-  <tr><td>参数编辑</td><td>按插件能力渲染控件：开关、数字、下拉、文本，杜绝非法输入</td></tr>
-  <tr><td>双向定位</td><td>点规则卡片，画布上对应插件同时高亮</td></tr>
-  <tr><td>可调高度</td><td>上沿可上下拖动，双击复位</td></tr>
+  <tr><td>自动生成规则</td><td>没有手动改过时，系统按「能上报事件的部件 → 能接受动作的部件」自动配对，零配置先看到结果</td></tr>
+  <tr><td>一键转成可编辑</td><td>把自动结果固化成正式规则，随工程一起保存</td></tr>
+  <tr><td>增删改</td><td>加规则时选触发部件、情况、执行部件；可以改参数，也可以删规则</td></tr>
+  <tr><td>参数按范围填</td><td>开关、数值、下拉选择、文字，按部件能力决定，不会填出非法值</td></tr>
+  <tr><td>双向定位</td><td>点规则卡片，画布上对应的部件会同时高亮</td></tr>
+  <tr><td>高度可调</td><td>上沿可以上下拖动，双击恢复默认高度</td></tr>
 </table>
 
-<h2>六、代码视图与校验</h2>
+<h2>六、代码视图与检查</h2>
 <figure>
-  <img src="img/08-code.png" alt="代码视图" style="max-width:430px">
-  <figcaption>图 8　代码视图：左侧是下发用的 DSL（通道 + 规则），右侧是 8 项静态校验结果，红绿一眼可见。</figcaption>
+  <img src="img/08-code.png" alt="代码视图">
+  <figcaption>图 8　代码视图：左侧是最终要交给设备的完整描述，右侧是八项检查结果，通过是绿色、不通过是红色，一眼能看出问题在哪。</figcaption>
 </figure>
 
-<p>DSL 是「接线 + 行为」的最终产物，也是下发与回读的依据：</p>
-<ul>
-  <li><code>channels</code>：每路 UART 上的插件、能力、事件与参数</li>
-  <li><code>rules</code>：<code>when{uart,event} → then[{uart,action,args}]</code></li>
-</ul>
+<p>检查覆盖：画布是否为空、部件是否都能识别、主机是否在位、接口有没有冲突、插件是否都插好、事件与动作是否匹配、数量有没有超限、是否至少有一个传感器。</p>
 
 <h2>七、工程管理</h2>
 <table>
   <tr><th style="width:22%">能力</th><th>说明</th></tr>
-  <tr><td>新建 / 打开 / 保存</td><td>工具栏三个按钮，支持 Ctrl+S / Ctrl+O / Ctrl+N</td></tr>
-  <tr><td>工程文件</td><td><code>.aipi</code>（JSON）：节点、视角、规则、设备状态，可版本升级</td></tr>
-  <tr><td>自动保存</td><td>改动后 900ms 静默保存；浏览器刷新后自动恢复，且记住文件句柄</td></tr>
-  <tr><td>降级保存</td><td>不支持文件系统 API 的环境自动退回下载，不阻塞流程</td></tr>
-  <tr><td>改名与脏标记</td><td>工程名双击可改，未保存时标题带 ●</td></tr>
+  <tr><td>新建 / 打开 / 保存</td><td>工具栏三个按钮，也可以用键盘快捷键</td></tr>
+  <tr><td>工程文件</td><td>保存为一个小文件，里面记着画布布局、规则和视角，换台电脑打开也一样</td></tr>
+  <tr><td>自动保存</td><td>改动后短暂停顿自动保存；网页意外关掉再打开能恢复，并且记得上次保存到哪个文件</td></tr>
+  <tr><td>兼容降级</td><td>在不支持直接写文件的环境里，自动改为下载文件，不打断使用</td></tr>
+  <tr><td>改名与未保存提醒</td><td>工程名双击可改；有改动未保存时标题会有提示</td></tr>
 </table>
 
-<h2>八、内嵌 DSH 会话</h2>
+<h2>八、内嵌对话</h2>
 <figure>
-  <img src="img/10-chat.png" alt="内嵌会话" style="max-width:430px">
-  <figcaption>图 9　新对话时直接复用 DSH 官方欢迎屏（Logo、探索未至之境、项目与模式选择器）；开始对话后自动切换为原生会话布局。</figcaption>
+  <img src="img/10-chat.png" alt="内嵌会话">
+  <figcaption>图 9　新对话时直接使用 DSH 自带的欢迎界面（标识、口号、项目与模式选择）；开始对话后自动切换成正常的聊天布局。</figcaption>
 </figure>
 
-<p>价值在于「边聊边做」：用户可以直接说「加一个雷达和灯，有人经过就开灯」，由 DSH 理解并落到画布与规则上。</p>
+<p>它的价值是「边聊边做」：用户可以直接说「加一个雷达和一盏灯，有人经过就开灯」，由 AI 理解后自动落到画布和规则上。</p>
 
-<h2>九、Agent 能力（让 AI 真正能操作工作台）</h2>
-<p>工作台不只给人用，也向 DSH 开放了一组工具，AI 可以完整走完「搭画布 → 写规则 → 校验 → 编译 → 下发」：</p>
+<h2>九、AI 能直接操作工作台</h2>
+<p>工作台不只为人工操作设计，也向 AI 开放了一整套操作能力，AI 能自己走完「搭画布 → 写规则 → 检查 → 生成 → 下发」的流程：</p>
 
 <table>
-  <tr><th style="width:26%">工具</th><th>作用</th></tr>
-  <tr><td><code>workbench_state</code></td><td>读画布：节点、UART 占用、规则、插件目录</td></tr>
-  <tr><td><code>workbench_add_plugin</code></td><td>放插件到画布（自动找空闲通道）</td></tr>
-  <tr><td><code>workbench_remove_plugin</code></td><td>移除插件并释放通道</td></tr>
-  <tr><td><code>workbench_set_rules</code></td><td>整体替换逻辑规则</td></tr>
-  <tr><td><code>workbench_validate</code></td><td>静态校验，返回问题清单</td></tr>
-  <tr><td><code>workbench_compile</code></td><td>编译成下发 DSL（含规则）</td></tr>
-  <tr><td><code>workbench_simulate</code></td><td>只读仿真，返回执行步骤</td></tr>
-  <tr><td><code>workbench_save_project</code> / <code>open_project</code></td><td>读写 <code>.aipi</code> 工程</td></tr>
-  <tr><td><code>workbench_serial_ports</code> / <code>push</code> / <code>serial_read</code> / <code>serial_close</code></td><td>枚举串口、下发 AIPI 帧、回读 self-test</td></tr>
+  <tr><th style="width:30%">AI 能做的事</th><th>说明</th></tr>
+  <tr><td>查看当前画布</td><td>读到有哪些部件、插在哪一路、现有规则是什么</td></tr>
+  <tr><td>添加 / 移除插件</td><td>按名字放入插件并自动分配接口；移除时自动释放</td></tr>
+  <tr><td>编写规则</td><td>整体替换逻辑规则，包括触发条件与动作参数</td></tr>
+  <tr><td>检查</td><td>按八项规则检查，返回问题清单</td></tr>
+  <tr><td>生成</td><td>把画布与规则合成最终交给设备的完整描述</td></tr>
+  <tr><td>试运行</td><td>按顺序演示一遍，返回每一步做什么</td></tr>
+  <tr><td>保存 / 打开工程</td><td>直接读写电脑上的工程文件</td></tr>
+  <tr><td>串口相关</td><td>查找设备、下发、查看设备回传的信息、断开连接</td></tr>
 </table>
-
-<p class="note">下发帧格式：<code>'AIPI' | 版本 | 类型 | 长度 | JSON 负载 | 校验和</code>，打包与解包有单元级往返校验。</p>
 
 <h2>十、交互与视觉规范</h2>
 <ul>
-  <li><b>主题</b>：所有颜色取自 DSH 主题令牌，深浅色自动跟随，不写死色值。</li>
-  <li><b>语言</b>：跟随 DSH 的 <code>&lt;html lang&gt;</code>，中英双语即时切换（含导轨名与提示）。</li>
-  <li><b>对齐</b>：顶部工具栏、底部逻辑条同为通栏，不随左右栏折叠而移位；会话区贯穿整高。</li>
-  <li><b>克制</b>：无多余装饰线、无拖拽抓手图标，状态只靠颜色与下划线表达。</li>
+  <li><b>主题</b>：颜色统一取自 DSH，深色/浅色自动跟随，不出现割裂的色块。</li>
+  <li><b>语言</b>：跟随 DSH 的界面语言，中英文即时切换。</li>
+  <li><b>对齐</b>：顶部工具栏与底部逻辑条同宽，不随左右栏收放而移动；对话区贯穿整高。</li>
+  <li><b>克制</b>：不加多余装饰线和拖拽抓手，状态只用颜色与下划线表达。</li>
 </ul>
 
-<h2>十一、当前边界与后续规划</h2>
+<h2>十一、当前状态</h2>
 <table>
   <tr><th style="width:22%">阶段</th><th>内容</th><th style="width:16%">状态</th></tr>
-  <tr><td>已完成</td><td>插件库、画布编排、属性、规则编辑、仿真、代码视图、工程读写、内嵌会话；串口能力以 Agent 工具提供（<code>workbench_serial_*</code> / <code>workbench_push</code>）</td><td>可用</td></tr>
-  <tr><td>演示中</td><td>工具栏「连接设备 / 下发到设备」是交互演示（固定枚举与进度），不是真实串口调用</td><td>演示</td></tr>
-  <tr><td>下一步</td><td>真机 self-test 回读与「预期 vs 实际」对比；规则冲突检测</td><td>待硬件协议</td></tr>
-  <tr><td>规划中</td><td>多主机 / 多设备工程、插件市场（在线安装）、更丰富的流图交互</td><td>未开始</td></tr>
+  <tr><td>已完成</td><td>插件库、画布编排、属性、规则编辑、试运行、代码与检查、工程读写、内嵌对话；串口能力由 AI 调用完成</td><td>可用</td></tr>
+  <tr><td>演示中</td><td>工具栏的「连接设备 / 下发到设备」是交互演示，用固定的进度做示意，不是真实操作设备</td><td>演示</td></tr>
+  <tr><td>下一步</td><td>真实设备的下发与回读、规则冲突检查</td><td>待硬件协议</td></tr>
 </table>
 
 <p class="note">
-  已知限制：
-  ① 会话顶部的「会话标题 / 模式选择器」属于 DSH 会话根组件，插件侧无法取得，因此内嵌会话只呈现内容区与原生 welcome；
-  ② 真机下发依赖 <code>serialport</code>（可选依赖），未安装时串口类工具会给出明确错误而不影响其余功能。
+  两点已知限制：① 对话区顶部的「会话标题 / 模式选择」属于 DSH 自身界面的组成部分，插件侧无法获取，所以只呈现对话内容；② 真实下发依赖电脑上的串口组件，未安装时相关功能会明确提示，不影响其他功能。
 </p>
 
 <h2>十二、后续功能规划（建议稿，均未实现）</h2>
 
-<p>下面三项是面向「从能编排到能验证」的下一步能力。它们共同的前提是：<b>工作台已经把接线与行为结构化成了 DSL</b>，后续工具都是在同一个数据模型上加视图或加执行器，不需要重做画布。</p>
+<p>下面三项是「从能搭到能验证」的下一步。它们都建立在同一个基础上：工作台已经把接线和行为变成了结构化的描述，所以后续功能都是在这份描述上加视图或加执行方式，不需要重做画布。</p>
 
-<h3>12.1 C 语言运行模拟器（主机 + 插件行为模拟）</h3>
+<h3>12.1 固件运行模拟器</h3>
 
-<p><b>要解决的问题</b>：现在的「运行」只是把规则按顺序播一遍，证明不了固件在真实时序下能不能跑通；接了硬件才能验证，成本高、反馈慢。</p>
+<p><b>要解决的问题</b>：现在的「运行」只是把规则按顺序播一遍，证明不了真实固件在设备上能否跑通。接上硬件才能验证，成本高、反馈慢。</p>
 
 <table>
-  <tr><th style="width:18%">层次</th><th>做法</th><th style="width:24%">关键技术</th></tr>
-  <tr><td>CPU 内核</td><td>用指令级模拟器跑真实固件镜像（BL618 / RISC-V、BL602、Cortex-M）</td><td>Unicorn Engine（Node 绑定或 WASM）、Renode（整机级）</td></tr>
-  <tr><td>外设模型</td><td>UART / GPIO / ADC / I²C / PWM 用「桩」实现，行为由插件能力模型驱动（雷达桩按脚本每 2 秒发 person_enter）</td><td>外设模型库 + 事件脚本</td></tr>
-  <tr><td>插件行为</td><td>复用现有 <code>behavior_model</code>，把「真传感器读数」换成「模拟信号」</td><td>已有资产，不需重做</td></tr>
-  <tr><td>工作台联动</td><td>编译 DSL → 生成配置头 → 宿主交叉编译固件 → 载入模拟器 → 单步/连续运行 → trace 回传逻辑面板</td><td>宿主工具链、串口环形缓冲</td></tr>
+  <tr><th style="width:18%">层次</th><th>做法</th></tr>
+  <tr><td>运行核心</td><td>在电脑上模拟芯片执行真实固件，覆盖主机与插件使用的主流芯片</td></tr>
+  <tr><td>外设模拟</td><td>串口、开关量、模拟量等接口用替身实现；传感器按脚本发信号，例如雷达每两秒报一次「有人靠近」</td></tr>
+  <tr><td>行为来源</td><td>复用现有的插件能力描述，把真实读数换成模拟信号</td></tr>
+  <tr><td>与工作台联动</td><td>把当前规则交给模拟器运行，运行过程与结果回传给底部逻辑区，与大屏演示同一套视觉</td></tr>
 </table>
 
-<p><b>分阶段</b>：① DSL 解释执行（现有仿真）→ ② 单固件镜像 + 串口桩 → ③ 多插件外设模型 → ④ 中断与时序级对齐。</p>
+<p><b>分阶段</b>：先用规则解释执行（现在已有）→ 再跑单个固件、只模拟串口 → 再补全多个插件的外设 → 最后做到中断与时序级对齐。</p>
 
-<p class="note"><b>成本与风险</b>：交叉编译工具链体积大（&gt;200 MB），要么随包分发、要么首次使用时下载；外设模型需硬件团队逐条校准，否则「模拟通过、真机失败」；浏览器侧 WASM 方案会限制调试深度。建议先做 ②，用一块真实插件固件跑通「模拟器 → 串口 trace → 工作台显示」。</p>
+<p class="note"><b>成本与风险</b>：编译环境体积大，要么随安装包分发、要么首次使用时下载；外设模型需要与硬件团队逐条核对，否则会出现「模拟通过、真机失败」。建议先做「单个固件 + 串口」的最小闭环。</p>
 
-<h3>12.2 3D 预览</h3>
+<h3>12.2 三维预览</h3>
 
-<p><b>要解决的问题</b>：2D 画布讲的是接线拓扑，给客户或评审演示时缺一个「实物装配感」。</p>
+<p><b>要解决的问题</b>：二维画布讲的是接线关系，给客户或评审演示时少了一点「实物装配」的直观感。</p>
 
 <table>
   <tr><th style="width:18%">项</th><th>方案</th></tr>
-  <tr><td>资产</td><td>插件包内附 <code>model.glb</code> + 接口锚点（位置、朝向、类型）；无模型时用程序化方块占位，保证任何插件都能预览</td></tr>
-  <tr><td>渲染</td><td>Three.js（WebGL），与 2D 画布共用 <code>nodes / uart</code> 状态，选中与接线双向联动</td></tr>
-  <tr><td>交互</td><td>轨道旋转 / 缩放、爆炸视图、点击插件看属性、按 UART 高亮对应线缆</td></tr>
-  <tr><td>性能</td><td>按需加载、LOD、纹理压缩；低端 GPU 自动降级回 2D</td></tr>
+  <tr><td>模型</td><td>每个插件配一个三维模型和接口位置；没有模型的插件用方块占位，保证任何插件都能预览</td></tr>
+  <tr><td>展示</td><td>与二维画布共用同一份数据，可以旋转、缩放、从任意角度观察装配效果</td></tr>
+  <tr><td>互动</td><td>点选部件看属性，点某一路接口高亮对应连线，支持展开视图</td></tr>
+  <tr><td>性能</td><td>按需加载模型；配置较低的电脑自动退回二维视图</td></tr>
 </table>
 
-<p class="note"><b>成本与风险</b>：主要成本不在代码，在 <b>3D 资产</b>——每个插件都要建模并维护接口锚点。建议先做三个主力插件（主机、雷达、灯）验证观感，再决定是否全量。</p>
+<p class="note"><b>成本与风险</b>：主要成本不在软件，在<b>三维模型资产</b>——每个插件都要建模并标注接口位置。建议先做主机、雷达、灯三个主力插件验证观感，再决定是否全量。</p>
 
-<h3>12.3 串口调试器</h3>
+<h3>12.3 串口助手</h3>
 
-<p><b>要解决的问题</b>：串口能力现在只对 Agent 暴露，人要看看日志、发 AT 指令还得开外部工具。</p>
+<p><b>要解决的问题</b>：串口能力现在只交给 AI 使用，人要看看设备输出、发几条指令，还得另外开工具。</p>
 
 <table>
   <tr><th style="width:20%">能力</th><th>说明</th></tr>
-  <tr><td>连接管理</td><td>端口枚举、波特率、DTR/RTS、单一连接（避免与 Agent 工具抢口）</td></tr>
-  <tr><td>收发视图</td><td>文本 / 十六进制双视图、时间戳、自动滚动、环形缓冲</td></tr>
-  <tr><td>发送</td><td>快捷指令、历史记录、定时发送、换行与转义设置</td></tr>
-  <tr><td>脚本</td><td>AT 指令序列（发一条等应答再发下一条），可保存为片段</td></tr>
-  <tr><td>日志</td><td>导出 .log / .txt，与工程关联</td></tr>
+  <tr><td>连接管理</td><td>选择设备与速率，同一时间只占用一个串口，避免和 AI 操作打架</td></tr>
+  <tr><td>收发显示</td><td>文字与十六进制两种视图、带时间戳、自动滚动</td></tr>
+  <tr><td>发送</td><td>常用指令一键发送、历史记录、定时重复发送</td></tr>
+  <tr><td>指令序列</td><td>把一串命令存成片段，一条一条发、等到回应再发下一条</td></tr>
+  <tr><td>日志</td><td>导出成文件，方便发给同事排查</td></tr>
 </table>
 
-<p class="note"><b>复用</b>：宿主侧已有 <code>serialport</code> 与 <code>workbench_serial_*</code>，调试器只是加一层界面与连接互斥管理，是三件里成本最低的。</p>
+<p class="note"><b>复用</b>：电脑侧已经有串口能力，串口助手只是加一层界面和占用管理，是三件里成本最低的。</p>
 
-<h3>12.4 其他候选（按投入产出排序）</h3>
+<h3>12.4 其他候选</h3>
 
 <table>
-  <tr><th style="width:24%">功能</th><th>价值</th><th style="width:24%">依赖</th></tr>
-  <tr><td>逻辑分析仪式波形</td><td>把 UART / GPIO 事件画成时间轴波形，比文字 trace 直观</td><td>模拟器或真机采样回传</td></tr>
-  <tr><td>插件市场安装</td><td>用现成 npm 分发，见 <code>docs/PUBLISH.md</code></td><td>npm 发布账号</td></tr>
-  <tr><td>固件 OTA / 版本管理</td><td>工作台内完成升级与回滚</td><td>真机升级协议</td></tr>
-  <tr><td>真机在线调试</td><td>断点、变量、寄存器</td><td>GDB 桥 + 调试探针</td></tr>
-  <tr><td>团队协作</td><td>工程共享、评论、版本对比</td><td>服务端</td></tr>
+  <tr><th style="width:26%">功能</th><th>价值</th></tr>
+  <tr><td>波形视图</td><td>把接口上的信号画成时间轴波形，比文字记录更直观</td></tr>
+  <tr><td>插件市场安装</td><td>用户在工作台里直接安装新的硬件插件，不用等版本更新</td></tr>
+  <tr><td>固件升级与回滚</td><td>在工作台里完成设备升级，出问题能退回上一版</td></tr>
+  <tr><td>在线调试</td><td>断点、变量、寄存器级的调试能力</td></tr>
+  <tr><td>团队协作</td><td>工程共享、评论、版本对比</td></tr>
 </table>
 
 <h3>12.5 建议的推进顺序</h3>
 
 <table>
   <tr><th style="width:12%">优先级</th><th>功能</th><th>理由</th></tr>
-  <tr><td>P1</td><td>串口调试器</td><td>复用现有串口服务，一到两周可交付，立刻解决「看不到日志」</td></tr>
-  <tr><td>P2</td><td>3D 预览</td><td>演示价值最高，但依赖 3D 资产，先做三个主力插件试水</td></tr>
-  <tr><td>P3</td><td>C 语言模拟器</td><td>投入最大、需硬件团队配合校准；建议先做「单固件 + 串口桩」的最小闭环</td></tr>
+  <tr><td>P1</td><td>串口助手</td><td>复用现成能力，一到两周可交付，立刻解决「看不到设备输出」</td></tr>
+  <tr><td>P2</td><td>三维预览</td><td>演示价值最高，但依赖模型资产，先用三个主力插件试水</td></tr>
+  <tr><td>P3</td><td>固件运行模拟器</td><td>投入最大、需要硬件团队配合校准，先做单固件 + 串口的最小闭环</td></tr>
 </table>
-<h2>十三、安装与分发</h2>
 
-<p>工作台是 DSH 的插件，所以它只有两种到达用户的方式：<b>随桌面端安装包一起装好</b>，或者<b>先装桌面端、再装插件</b>。两种方式共用同一份插件代码，区别只在谁负责把文件放到位。</p>
+<h2>十三、安装方式</h2>
+
+<p>工作台是随 DSH 桌面端使用的一个功能模块，所以到达用户手里只有两种方式：<b>买来就装好的整包</b>，或者<b>先装桌面端、再单独装工作台</b>。两者内容一致，区别只在谁负责把它放到位。</p>
 
 <table>
-  <tr><th style="width:18%">对比项</th><th>方式一：桌面端安装包（内置）</th><th>方式二：插件安装</th></tr>
-  <tr><td>用户操作</td><td>下载并运行安装包，打开即见工作台</td><td>先装 DSH 桌面端，再从插件管理器安装</td></tr>
-  <tr><td>前置条件</td><td>无</td><td>需要 DSH 桌面端（插件宿主）已安装并启动过</td></tr>
-  <tr><td>适合人群</td><td>众筹/量产用户、创客，不希望折腾环境</td><td>已有 DSH 的用户、开发者、内测同学</td></tr>
-  <tr><td>升级方式</td><td>随安装包整体升级，插件与宿主版本天然对齐</td><td>插件单独升级，需注意与宿主版本兼容</td></tr>
-  <tr><td>体积</td><td>安装包变大（含插件与依赖）</td><td>按需安装，只增几十 KB 到几 MB</td></tr>
+  <tr><th style="width:18%">对比项</th><th>方式一：桌面端整包（内置）</th><th>方式二：单独安装</th></tr>
+  <tr><td>用户操作</td><td>下载安装包，打开即见工作台</td><td>先装桌面端，再在插件管理里安装工作台</td></tr>
+  <tr><td>前置条件</td><td>无</td><td>需要先装好 DSH 桌面端</td></tr>
+  <tr><td>适合人群</td><td>众筹与量产用户、创客</td><td>已有桌面端的用户、开发者、内测同学</td></tr>
+  <tr><td>升级方式</td><td>随整包一起升级，界面与功能天然匹配</td><td>工作台单独升级，需注意与桌面端版本匹配</td></tr>
+  <tr><td>体积</td><td>安装包更大</td><td>只增加工作台本身</td></tr>
 </table>
 
-<h3>13.1 方式一：桌面端安装包内置工作台</h3>
-
-<p>在 DSH fork 的构建期把插件编入安装包，做到「装完即用」：</p>
-
+<h3>13.1 方式一：桌面端整包内置工作台</h3>
+<p>在打包桌面端时就把工作台一并打进去，做到「装完即用」：</p>
 <ol>
-  <li>插件以 npm 包形式发布（见 <code>docs/PUBLISH.md</code>），版本号与桌面端发行版本对应</li>
-  <li>打包流水线在构建镜像时执行 <code>dsh plugin --profile desktop add aipi-workbench@&lt;version&gt;</code>，把它写进 desktop profile 的依赖与 <code>cordis.patch.yml</code></li>
-  <li>安装包内同时固化 <code>node_modules</code>，用户机器无需联网安装依赖</li>
-  <li>出厂自检：启动后校验左侧导轨出现「小安派工作台」、面板可打开、13 个工具已注册</li>
+  <li>工作台作为独立组件维护版本，与桌面端发行版本一一对应</li>
+  <li>打包环节自动把它装进桌面端的默认配置，用户无需任何操作</li>
+  <li>依赖一起打包，用户电脑不需要联网下载任何东西</li>
+  <li>出厂前做一次自检：能看到入口、能打开面板、AI 能力已就绪</li>
 </ol>
+<p class="note">注意：桌面端的默认配置由客户端自己管理，外部工具不能直接改动。所以「内置」必须在打包阶段完成，不能在用户电脑上补装。</p>
 
-<p class="note">注意：desktop profile 由 Electron 应用独占管理，CLI 不能直接改动它（<code>dsh plugin --profile desktop</code> 会被拒绝）。所以内置安装必须发生在<b>打安装包时</b>，而不是用户机器上。</p>
-
-<h3>13.2 方式二：先装桌面端，再装插件</h3>
-
-<p>面向已安装 DSH 的用户，走插件的标准分发路径：</p>
-
+<h3>13.2 方式二：先装桌面端，再单独安装工作台</h3>
 <ol>
-  <li><b>装 DSH 桌面端</b>：满足 <code>engines.dsh &gt;= 0.1.7-rc.2</code>，首次启动会生成 desktop profile</li>
-  <li><b>安装插件</b>：在 DSH 的插件管理面板里搜索 <code>aipi-workbench</code> 安装；或使用命令 <code>dsh plugin --profile desktop add aipi-workbench</code></li>
-  <li><b>重启生效</b>：插件的宿主半边要重启应用才会加载（客户端半边相对轻量）</li>
-  <li><b>验证</b>：左侧导轨出现入口图标 → 打开面板 → 拖一个插件到画布 → 切到「代码」看 8 项校验</li>
-  <li><b>卸载</b>：插件管理面板移除，或 <code>dsh plugin --profile desktop remove aipi-workbench</code>，工程文件 <code>.aipi</code> 不受影响</li>
+  <li><b>安装桌面端</b>：首次启动后会自动准备运行环境</li>
+  <li><b>安装工作台</b>：在桌面端的插件管理里搜索「小安派工作台」安装即可</li>
+  <li><b>重启一次</b>：安装后重启客户端，工作台才会完整生效</li>
+  <li><b>验证</b>：左侧出现入口图标 → 打开面板 → 拖一个插件到画布 → 切到「代码」看检查结果</li>
+  <li><b>卸载</b>：在插件管理里移除即可，已保存的工程文件不受影响</li>
 </ol>
-
-<p class="note">插件从 npm registry 安装（默认 <code>registry.npmjs.org</code>，可配私有源或 npmmirror 回退）；也可以给用户一个 tarball 地址或 git 仓库地址，安装器同样接受。</p>
 
 <h3>13.3 版本与兼容</h3>
-
 <table>
   <tr><th style="width:24%">约束</th><th>做法</th></tr>
-  <tr><td>宿主版本</td><td><code>engines.dsh</code> 限定最低宿主版本；插件管理面板会拒绝不满足的安装</td></tr>
-  <tr><td>工程格式</td><td><code>.aipi</code> 带 <code>version</code>，新版本工程在旧插件上打开会明确提示「请升级工作台」，不静默丢数据</td></tr>
-  <tr><td>可选依赖</td><td><code>serialport</code> 是 optionalDependency：装不上不影响插件启动，只让串口类工具报错</td></tr>
-  <tr><td>升级策略</td><td>内置安装包随桌面端整体升级；插件安装方式可单独升级，但宿主半边改动仍需重启</td></tr>
+  <tr><td>桌面端版本</td><td>工作台会声明所支持的最低桌面端版本，版本不匹配时安装会被拒绝并提示</td></tr>
+  <tr><td>工程文件</td><td>工程带版本号；用旧版工作台打开新工程会明确提示「请先升级」，不会悄悄丢内容</td></tr>
+  <tr><td>可选组件</td><td>串口相关组件装不上时，只影响串口功能，工作台本身照常使用</td></tr>
+  <tr><td>升级策略</td><td>整包方式随客户端升级；单独安装方式可单独升级，但重启后生效</td></tr>
 </table>
 
-<h3>13.4 安装验收清单</h3>
-
+<h3>13.4 安装后的验收清单</h3>
 <table>
   <tr><th style="width:30%">检查项</th><th>预期</th></tr>
-  <tr><td>左侧导轨</td><td>出现「小安派工作台」图标与名称（跟随 DSH 语言）</td></tr>
-  <tr><td>面板</td><td>插件库 / 画布 / 属性 / 逻辑区 四个区域正常渲染</td></tr>
-  <tr><td>工具</td><td>模型工具清单里出现 13 个 <code>workbench_*</code> 工具</td></tr>
-  <tr><td>串口</td><td><code>workbench_serial_ports</code> 能枚举出 COM 口（或给出明确的驱动不可用信息）</td></tr>
-  <tr><td>工程</td><td>新建 → 保存为 <code>.aipi</code> → 重新打开，节点与规则一致</td></tr>
+  <tr><td>左侧入口</td><td>出现「小安派工作台」图标与名称，并跟随界面语言</td></tr>
+  <tr><td>面板</td><td>插件库、画布、属性、逻辑区四个区域正常显示</td></tr>
+  <tr><td>AI 能力</td><td>能用说话的方式让 AI 搭一个「雷达开灯」的例子</td></tr>
+  <tr><td>串口</td><td>能看到可用的设备列表（或给出明确的提示）</td></tr>
+  <tr><td>工程</td><td>新建、保存、重新打开后内容一致</td></tr>
 </table>
+
 <hr>
-<p class="note">本报告基于当前代码仓库实际界面逐屏截图生成，截图脚本：<code>scripts/report-shots.mjs</code>。</p>
+<p class="note">本报告基于当前软件的实际界面逐屏截图整理，截图与当前版本保持一致。</p>
 
 </body>
 </html>
-
-
-
-
-
-
-
-

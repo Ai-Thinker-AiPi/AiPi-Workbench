@@ -311,6 +311,66 @@
   <tr><td>P2</td><td>3D 预览</td><td>演示价值最高，但依赖 3D 资产，先做三个主力插件试水</td></tr>
   <tr><td>P3</td><td>C 语言模拟器</td><td>投入最大、需硬件团队配合校准；建议先做「单固件 + 串口桩」的最小闭环</td></tr>
 </table>
+<h2>十三、安装与分发</h2>
+
+<p>工作台是 DSH 的插件，所以它只有两种到达用户的方式：<b>随桌面端安装包一起装好</b>，或者<b>先装桌面端、再装插件</b>。两种方式共用同一份插件代码，区别只在谁负责把文件放到位。</p>
+
+<table>
+  <tr><th style="width:18%">对比项</th><th>方式一：桌面端安装包（内置）</th><th>方式二：插件安装</th></tr>
+  <tr><td>用户操作</td><td>下载并运行安装包，打开即见工作台</td><td>先装 DSH 桌面端，再从插件管理器安装</td></tr>
+  <tr><td>前置条件</td><td>无</td><td>需要 DSH 桌面端（插件宿主）已安装并启动过</td></tr>
+  <tr><td>适合人群</td><td>众筹/量产用户、创客，不希望折腾环境</td><td>已有 DSH 的用户、开发者、内测同学</td></tr>
+  <tr><td>升级方式</td><td>随安装包整体升级，插件与宿主版本天然对齐</td><td>插件单独升级，需注意与宿主版本兼容</td></tr>
+  <tr><td>体积</td><td>安装包变大（含插件与依赖）</td><td>按需安装，只增几十 KB 到几 MB</td></tr>
+</table>
+
+<h3>13.1 方式一：桌面端安装包内置工作台</h3>
+
+<p>在 DSH fork 的构建期把插件编入安装包，做到「装完即用」：</p>
+
+<ol>
+  <li>插件以 npm 包形式发布（见 <code>docs/PUBLISH.md</code>），版本号与桌面端发行版本对应</li>
+  <li>打包流水线在构建镜像时执行 <code>dsh plugin --profile desktop add aipi-workbench@&lt;version&gt;</code>，把它写进 desktop profile 的依赖与 <code>cordis.patch.yml</code></li>
+  <li>安装包内同时固化 <code>node_modules</code>，用户机器无需联网安装依赖</li>
+  <li>出厂自检：启动后校验左侧导轨出现「小安派工作台」、面板可打开、13 个工具已注册</li>
+</ol>
+
+<p class="note">注意：desktop profile 由 Electron 应用独占管理，CLI 不能直接改动它（<code>dsh plugin --profile desktop</code> 会被拒绝）。所以内置安装必须发生在<b>打安装包时</b>，而不是用户机器上。</p>
+
+<h3>13.2 方式二：先装桌面端，再装插件</h3>
+
+<p>面向已安装 DSH 的用户，走插件的标准分发路径：</p>
+
+<ol>
+  <li><b>装 DSH 桌面端</b>：满足 <code>engines.dsh &gt;= 0.1.7-rc.2</code>，首次启动会生成 desktop profile</li>
+  <li><b>安装插件</b>：在 DSH 的插件管理面板里搜索 <code>aipi-workbench</code> 安装；或使用命令 <code>dsh plugin --profile desktop add aipi-workbench</code></li>
+  <li><b>重启生效</b>：插件的宿主半边要重启应用才会加载（客户端半边相对轻量）</li>
+  <li><b>验证</b>：左侧导轨出现入口图标 → 打开面板 → 拖一个插件到画布 → 切到「代码」看 8 项校验</li>
+  <li><b>卸载</b>：插件管理面板移除，或 <code>dsh plugin --profile desktop remove aipi-workbench</code>，工程文件 <code>.aipi</code> 不受影响</li>
+</ol>
+
+<p class="note">插件从 npm registry 安装（默认 <code>registry.npmjs.org</code>，可配私有源或 npmmirror 回退）；也可以给用户一个 tarball 地址或 git 仓库地址，安装器同样接受。</p>
+
+<h3>13.3 版本与兼容</h3>
+
+<table>
+  <tr><th style="width:24%">约束</th><th>做法</th></tr>
+  <tr><td>宿主版本</td><td><code>engines.dsh</code> 限定最低宿主版本；插件管理面板会拒绝不满足的安装</td></tr>
+  <tr><td>工程格式</td><td><code>.aipi</code> 带 <code>version</code>，新版本工程在旧插件上打开会明确提示「请升级工作台」，不静默丢数据</td></tr>
+  <tr><td>可选依赖</td><td><code>serialport</code> 是 optionalDependency：装不上不影响插件启动，只让串口类工具报错</td></tr>
+  <tr><td>升级策略</td><td>内置安装包随桌面端整体升级；插件安装方式可单独升级，但宿主半边改动仍需重启</td></tr>
+</table>
+
+<h3>13.4 安装验收清单</h3>
+
+<table>
+  <tr><th style="width:30%">检查项</th><th>预期</th></tr>
+  <tr><td>左侧导轨</td><td>出现「小安派工作台」图标与名称（跟随 DSH 语言）</td></tr>
+  <tr><td>面板</td><td>插件库 / 画布 / 属性 / 逻辑区 四个区域正常渲染</td></tr>
+  <tr><td>工具</td><td>模型工具清单里出现 13 个 <code>workbench_*</code> 工具</td></tr>
+  <tr><td>串口</td><td><code>workbench_serial_ports</code> 能枚举出 COM 口（或给出明确的驱动不可用信息）</td></tr>
+  <tr><td>工程</td><td>新建 → 保存为 <code>.aipi</code> → 重新打开，节点与规则一致</td></tr>
+</table>
 <hr>
 <p class="note">本报告基于当前代码仓库实际界面逐屏截图生成，截图脚本：<code>scripts/report-shots.mjs</code>。</p>
 

@@ -65,16 +65,40 @@ const ROUTE_RESULT = '/aipi-workbench/agent/result';
 async function fetchManifestFromSource(source) {
     const src = String(source || '').trim();
     if (!src) throw new Error('来源为空');
+
+    // 1) 本地目录 / 本地文件：直接读，不联网（共创作者本机调试用）
+    const isLocal = /^(?:[a-zA-Z]:[\\/]|\\\\|\/)/.test(src);
+    if (isLocal) {
+        const target = /aipi-plugin\.json$/i.test(src) ? src : join(src, 'aipi-plugin.json');
+        if (!existsSync(target)) throw new Error('本地目录里没有 aipi-plugin.json：' + target);
+        const manifest = JSON.parse(readFileSync(target, 'utf8'));
+        if (!manifest || !manifest.id) throw new Error('清单缺少 id');
+        manifest.installedFrom = target;
+        return { manifest, url: target };
+    }
+
     const urls = [];
-    if (/^https?:\/\//i.test(src) || /^data:/i.test(src)) {
+
+    // 2) GitHub：blob 链接取 raw 原文；仓库地址试 main / master 下的清单
+    const ghFile = /^https?:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/([^/]+)\/(.+)$/i.exec(src);
+    const ghRepo = /^https?:\/\/github\.com\/([^/]+)\/([^/#?]+?)(?:\.git)?\/?$/i.exec(src);
+    if (ghFile) {
+        urls.push('https://raw.githubusercontent.com/' + ghFile[1] + '/' + ghFile[2] + '/' + ghFile[3] + '/' + ghFile[4]);
+    } else if (ghRepo) {
+        urls.push('https://raw.githubusercontent.com/' + ghRepo[1] + '/' + ghRepo[2] + '/main/aipi-plugin.json');
+        urls.push('https://raw.githubusercontent.com/' + ghRepo[1] + '/' + ghRepo[2] + '/master/aipi-plugin.json');
+    } else if (/^https?:\/\//i.test(src) || /^data:/i.test(src)) {
+        // 3) 任意 http(s) / data 链接
         urls.push(src);
     } else if (/^(@[a-z0-9][\w.-]*\/)?[a-z0-9][\w.-]*(\/[\w.-]+)?$/i.test(src)) {
+        // 4) npm 包名：经 unpkg 取包内清单，失败回退 jsdelivr
         const pkg = src.replace(/\/+$/, '');
         urls.push('https://unpkg.com/' + pkg + '/aipi-plugin.json');
         urls.push('https://cdn.jsdelivr.net/npm/' + pkg + '/aipi-plugin.json');
     } else {
-        throw new Error('来源格式不支持：只接受 http(s) 链接、data URL 或 npm 包名');
+        throw new Error('来源格式不支持：只接受包名、GitHub 地址、本地目录或 http(s) 链接');
     }
+
     let lastError = '';
     for (const url of urls) {
         try {

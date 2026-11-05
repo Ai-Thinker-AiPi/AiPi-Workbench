@@ -522,7 +522,8 @@ window.__ModuleLoader__.load({
         // ── 硬件插件目录（能力名与 06_工程资产/v0/data/registry.json 同源）──
         // ── 硬件插件目录（能力名与 06_工程资产/v0/data/registry.json 同源）──
         // *En 字段是英文界面用的文案；缺了会回退中文
-        const CATALOG = [
+        // 兜底目录：宿主没提供注册表（或读取失败）时仍能离线使用；正常情况由宿主清单覆盖
+        let CATALOG = [
             {
                 id: 'aipi-hub', name: 'AiPi-NodeMCU-Hub', nameEn: 'AiPi-NodeMCU-Hub',
                 cat: '主机', catEn: 'Host', icon: 'hub',
@@ -736,6 +737,7 @@ window.__ModuleLoader__.load({
 .aipi-col.left.collapsed .aipi-cats,
 .aipi-col.left.collapsed .aipi-grid,
 .aipi-col.left.collapsed .aipi-hd-title{display:none}
+.aipi-col.left .aipi-hd{position:relative}
 .aipi-col.left.collapsed .aipi-hd{justify-content:center;padding:8px 0}
 .aipi-collapse-left{width:28px;height:28px;padding:0;border-radius:7px;color:var(--muted);margin-left:auto;
   display:grid;place-items:center;line-height:0}
@@ -864,6 +866,61 @@ window.__ModuleLoader__.load({
   overflow:hidden;text-overflow:ellipsis}
 .aipi-card .tag{position:absolute;top:6px;right:6px;font-size:9px;color:var(--muted);
   background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+/* 添加插件入口：胶囊按钮 */
+.aipi-wb .aipi-addbtn{height:22px;padding:0 9px;border-radius:999px;flex:none;margin-left:8px;margin-right:auto;
+  background:#f9fafb;color:#0f1012;
+  font-size:11px;font-weight:500;display:inline-flex;align-items:center;gap:3px;border:0;cursor:pointer;
+  white-space:nowrap;line-height:1}
+.aipi-wb .aipi-addbtn:hover{background:#ffffff}
+.aipi-addbtn .plus{font-size:12px;font-weight:400;line-height:1}
+.aipi-hd .aipi-collapse-left{margin-left:0}
+
+/* 添加插件弹窗：严格对齐 DSH 的 Modal 与按钮/输入框尺寸（数值取自 DSH 前端样式） */
+.aipi-mask{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;
+  padding:max(24px,var(--dsh-frame-overlay-top,24px)) 24px;
+  background:var(--dsw-alias-bg-mask-1,rgba(0,0,0,.55));
+  backdrop-filter:var(--dsw-mask-blur,blur(2px));-webkit-backdrop-filter:var(--dsw-mask-blur,blur(2px))}
+.aipi-dialog{box-sizing:border-box;position:relative;z-index:1;display:flex;flex-direction:column;gap:20px;
+  width:min(560px,100%);max-height:min(800px,100%);padding:0 0 24px;overflow:hidden;border:0;
+  border-radius:var(--dsw-radius-panel,14px);background:var(--dsw-alias-bg-layer-2,var(--panel));
+  box-shadow:var(--dsw-elevation-prominent,0 24px 64px rgba(0,0,0,.45))}
+.aipi-dialog-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:22px 14px 12px 24px}
+.aipi-dialog-title{margin:0;font-size:16px;line-height:24px;font-weight:500;color:var(--dsw-alias-label-primary,inherit)}
+.aipi-dialog-close{flex:none;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;
+  border:none;border-radius:var(--dsw-radius-sm,8px);background:transparent;cursor:pointer;
+  color:var(--dsw-alias-label-secondary,var(--muted));font:16px/1 sans-serif;padding:0}
+.aipi-dialog-close:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(255,255,255,.07))}
+.aipi-dialog-desc{margin:0;padding:0 24px;font-size:14px;line-height:22px;font-weight:400;
+  color:var(--dsw-alias-label-primary,inherit)}
+.aipi-dialog-content{display:flex;flex-direction:column;width:100%;min-height:0;overflow-y:auto}
+.aipi-dialog-body{display:flex;flex-direction:column;gap:12px;min-width:0;margin-top:20px;padding:0 24px}
+.aipi-dialog-field{display:flex;flex-direction:column;gap:6px;font-size:13px}
+.aipi-dialog-input{height:40px;padding:0 14px;font:inherit;font-size:13px;outline:none;
+  border:.5px solid var(--dsw-alias-border-l4,var(--line));border-radius:var(--dsw-radius-md,12px);
+  background:var(--dsw-alias-bg-layer-3,var(--canvas));color:var(--dsw-alias-label-primary,inherit)}
+.aipi-dialog-input:focus{border-color:var(--dsw-alias-state-business-primary,var(--acc));
+  box-shadow:inset 0 0 0 .5px var(--dsw-alias-state-business-primary,var(--acc))}
+.aipi-dialog-input::placeholder{color:var(--dsw-alias-label-dimmed,var(--muted))}
+.aipi-dialog-guide-toggle{display:inline-flex;align-items:center;gap:4px;align-self:flex-start;margin-top:4px;padding:0;
+  border:0;background:none;cursor:pointer;font:inherit;font-size:12.5px;
+  color:var(--dsw-alias-label-secondary,var(--muted))}
+.aipi-dialog-guide-toggle:hover{color:var(--dsw-alias-label-primary,inherit)}
+.aipi-dialog-chevron{display:inline-block;transition:transform .16s}
+.aipi-dialog-guide-toggle[aria-expanded="true"] .aipi-dialog-chevron{transform:rotate(180deg)}
+.aipi-dialog-guide{display:flex;flex-direction:column;gap:10px;padding:8px 14px;
+  border:.5px solid var(--dsw-alias-border-l4,var(--line));border-radius:var(--dsw-radius-lg,12px);
+  background:var(--dsw-alias-bg-layer-1,var(--canvas))}
+.aipi-dialog-guide-hint{margin:6px 0 0;font-size:12px;line-height:18px;color:var(--dsw-alias-label-tertiary,var(--muted))}
+.aipi-dialog-footer{display:flex;flex-direction:column;gap:20px;padding:0 24px;min-width:0}
+.aipi-dialog-safety{margin:0;padding:10px 12px;font-size:12px;line-height:18px;
+  border-radius:var(--dsw-radius-md,12px);background:var(--dsw-alias-state-warn-tertiary,rgba(255,190,90,.12));
+  color:var(--dsw-alias-label-secondary,var(--muted))}
+.aipi-wb .aipi-dialog-run{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;
+  width:100%;min-height:36px;padding:0 14px;border:none;border-radius:var(--dsw-radius-md,12px);cursor:pointer;
+  font-size:14px;line-height:22px;background:#f9fafb;color:#0f1012}
+.aipi-wb .aipi-dialog-run:hover:not(:disabled){background:#ffffff}
+.aipi-wb .aipi-dialog-run:disabled{cursor:not-allowed;opacity:.4}
+.aipi-dialog-msg{margin:0;font-size:12px;line-height:18px;color:var(--dsw-alias-label-tertiary,var(--muted))}
 .aipi-tool{display:flex;align-items:center;gap:8px;height:44px;padding:0 12px;flex:none;position:relative;
   border-bottom:1px solid var(--line);
   /* 底色用 DSH 原本的，避免和外部差一档出现横条接缝 */
@@ -2130,6 +2187,102 @@ window.__ModuleLoader__.load({
                 step();
             }, [logicRules, runningLogic]);
 
+            // ── 硬件插件注册表：目录来自宿主（内置清单 + 已安装目录），不再写死在界面代码里 ──
+            const [catalogRev, setCatalogRev] = React.useState(0);
+            const [pluginDirOpen, setPluginDirOpen] = React.useState(false);
+            const [pluginSource, setPluginSource] = React.useState('');
+            const [pluginGuide, setPluginGuide] = React.useState(false);
+            const [pluginMsg, setPluginMsg] = React.useState('');
+            const [pluginUpdates, setPluginUpdates] = React.useState({});
+
+            const reloadCatalog = React.useCallback(async () => {
+                try {
+                    const res = await fetch('/aipi-workbench/plugins', { headers: { accept: 'application/json' } });
+                    if (!res.ok) return;
+                    const data = await res.json();
+                    if (data && Array.isArray(data.plugins) && data.plugins.length) {
+                        CATALOG = data.plugins;
+                        setCatalogRev((n) => n + 1);
+                    }
+                } catch { /* 没有路由（纯浏览器预览）就用内置兜底 */ }
+            }, []);
+
+            React.useEffect(() => { reloadCatalog(); }, [reloadCatalog]);
+
+            const checkUpdates = React.useCallback(async () => {
+                setPluginMsg('');
+                try {
+                    const res = await fetch('/aipi-workbench/plugins/updates', { headers: { accept: 'application/json' } });
+                    const data = await res.json();
+                    const map = {};
+                    (data && data.updates ? data.updates : []).forEach((u) => { map[u.id] = u; });
+                    setPluginUpdates(map);
+                    const n = Object.keys(map).filter((k) => map[k].outdated).length;
+                    setPluginMsg(n ? n + ' 个插件有新版本' : '插件都是最新版本');
+                } catch {
+                    setPluginMsg('版本检查不可用（宿主没有提供接口）');
+                }
+            }, []);
+
+            const [pluginInstalling, setPluginInstalling] = React.useState(false);
+            const installFromSource = React.useCallback(async () => {
+                const src = String(pluginSource || '').trim();
+                if (!src || pluginInstalling) return;
+                setPluginInstalling(true);
+                setPluginMsg('');
+                try {
+                    const res = await fetch('/aipi-workbench/plugins/install', {
+                        method: 'POST',
+                        headers: { 'content-type': 'application/json' },
+                        body: JSON.stringify({ source: src }),
+                    });
+                    const data = await res.json();
+                    if (data.ok) {
+                        setPluginMsg(tt('已安装 ' + data.installed.name + '（v' + data.installed.version + '）', 'Installed ' + data.installed.name + ' v' + data.installed.version));
+                        setPluginSource('');
+                        await reloadCatalog();
+                    } else {
+                        setPluginMsg(tt('安装失败：' + (data.error || '未知错误'), 'Failed: ' + (data.error || 'unknown')));
+                    }
+                } catch (e) {
+                    setPluginMsg(tt('安装失败：' + String((e && e.message) || e), String((e && e.message) || e)));
+                } finally {
+                    setPluginInstalling(false);
+                }
+            }, [pluginSource, pluginInstalling, reloadCatalog, tt]);
+
+            const installPlugin = React.useCallback(async (manifest) => {
+                try {
+                    const res = await fetch('/aipi-workbench/plugins/install', {
+                        method: 'POST',
+                        headers: { 'content-type': 'application/json' },
+                        body: JSON.stringify({ manifest }),
+                    });
+                    const data = await res.json();
+                    if (!data.ok) { setPluginMsg('安装失败：' + (data.error || '未知错误')); return false; }
+                    setPluginMsg('已注册 ' + manifest.name + '（' + manifest.id + '）');
+                    await reloadCatalog();
+                    return true;
+                } catch (e) {
+                    setPluginMsg('安装失败：' + String((e && e.message) || e));
+                    return false;
+                }
+            }, [reloadCatalog]);
+
+            const removePlugin = React.useCallback(async (id) => {
+                try {
+                    const res = await fetch('/aipi-workbench/plugins/install', {
+                        method: 'POST',
+                        headers: { 'content-type': 'application/json' },
+                        body: JSON.stringify({ remove: id }),
+                    });
+                    const data = await res.json();
+                    setPluginMsg(data.ok ? '已删除 ' + id : '删除失败：' + (data.error || '未知错误'));
+                    await reloadCatalog();
+                } catch (e) {
+                    setPluginMsg('删除失败：' + String((e && e.message) || e));
+                }
+            }, [reloadCatalog]);
             // ── Agent 通道：浏览器这侧的命令执行器 ────────────────────────────
             // 宿主 index.js 把命令排进队列，这里轮询取走、执行、回执。
             const AGENT_POLL = '/aipi-workbench/agent/poll';
@@ -2325,7 +2478,7 @@ window.__ModuleLoader__.load({
                     },
                     // 点击卡片只在右侧看它的属性；放进画布仍然是拖拽（或面板里的「放到画布」）
                     onClick: () => { setCardSel(p.id); setSel(null); setWireSel(null); },
-                    title: pl(p).name + ' ' + t('dragTip'),
+                    title: pl(p).name + (p.version ? ' · v' + p.version : '') + ' ' + t('dragTip'),
                 };
             }
 
@@ -2413,29 +2566,33 @@ window.__ModuleLoader__.load({
                         className: 'aipi-col left' + (leftCollapsed ? ' collapsed' : ''),
                         style: { width: leftCollapsed ? RAIL_W : leftW },
                     },
-                        // 标题右侧是折叠按钮（原来的数量去掉了）
-                        h('div', { className: 'aipi-hd' }, h('span', { className: 'aipi-hd-title' }, t('hardware')),
+                        // 标题行：左边标题，紧跟一枚胶囊「添加插件」，右边是折叠按钮
+                        h('div', { className: 'aipi-hd' },
+                            h('span', { className: 'aipi-hd-title' }, t('hardware')),
+                            !leftCollapsed && h('button', {
+                                className: 'aipi-addbtn pill',
+                                onClick: () => { setPluginMsg(''); setPluginDirOpen(true); },
+                            }, h('span', { className: 'plus' }, '+'), tt('添加插件', 'Add plugin')),
                             h('button', {
                                 className: 'aipi-collapse-left',
                                 title: leftCollapsed ? t('expandPanel') : t('collapsePanel'),
                                 onClick: () => setLeftCollapsed(!leftCollapsed),
                             }, h('span', { className: 'aipi-collapse-ico' + (leftCollapsed ? ' flipped' : '') },
-                                // 用 React 元素直接画 path（不走 innerHTML，避免任何环境把它当字符串吞掉）
                                 h('svg', {
                                     viewBox: '92 92 840 840',
                                     width: 16,
                                     height: 16,
                                     fill: 'currentColor',
                                     'aria-hidden': 'true',
-                                }, h('path', { d: PANEL_ICON_PATH }))))),
+                                }, h('path', { d: PANEL_ICON_PATH })))),
+                        ),
                         h('div', { className: 'aipi-cats' },
                             CATS.map((c) => h('button', {
                                 key: c,
                                 className: 'aipi-cat' + (c === filter ? ' on' : ''),
                                 onClick: () => setFilter(c),
                             }, catLabel(c))),
-                        ),
-                        h('div', { className: 'aipi-grid' },
+                        ),                        h('div', { className: 'aipi-grid' },
                             list.map((p) => h('div', Object.assign({ key: p.id }, cardProps(p, p.capType === 'host')),
                                 h('div', { className: 'tag' }, pl(p).cat),
                                 h('div', { className: 'thumb' }, h(Ico, { name: p.icon, size: 42 })),
@@ -2949,6 +3106,61 @@ window.__ModuleLoader__.load({
                                 h('span', null, x.text)))),
                     ),
                 ),
+                pluginDirOpen && h('div', { className: 'aipi-mask', onClick: () => setPluginDirOpen(false) },
+                    h('div', { className: 'aipi-dialog', onClick: (e) => e.stopPropagation(), role: 'dialog', 'aria-modal': 'true' },
+                        h('div', { className: 'aipi-dialog-hd' },
+                            h('h2', { className: 'aipi-dialog-title' }, tt('添加插件', 'Add plugin')),
+                            h('button', {
+                                type: 'button',
+                                className: 'aipi-dialog-close',
+                                'aria-label': tt('关闭', 'Close'),
+                                onClick: () => setPluginDirOpen(false),
+                            }, '×')),
+                        h('p', { className: 'aipi-dialog-desc' },
+                            tt('输入插件的包名、GitHub 仓库地址或本地目录路径。',
+                                "Enter the plugin's package name, GitHub repository address, or local directory path.")),
+                        h('div', { className: 'aipi-dialog-content' },
+                            h('div', { className: 'aipi-dialog-body' },
+                                h('div', { className: 'aipi-dialog-field' },
+                                    h('input', {
+                                        type: 'text',
+                                        className: 'aipi-dialog-input',
+                                        autoFocus: true,
+                                        value: pluginSource,
+                                        placeholder: '例如 aipi-plugin-xxx  /  https://github.com/author/repo  /  D:\\path',
+                                        onChange: (e) => setPluginSource(e.target.value),
+                                        onKeyDown: (e) => { if (e.key === 'Enter') installFromSource(); },
+                                    })),
+                                h('button', {
+                                    type: 'button',
+                                    className: 'aipi-dialog-guide-toggle',
+                                    'aria-expanded': pluginGuide ? 'true' : 'false',
+                                    onClick: () => setPluginGuide(!pluginGuide),
+                                },
+                                h('span', { className: 'aipi-dialog-chevron' }, '⌄'),
+                                tt('插件安装引导和示例', 'Install guide and examples')),
+                                pluginGuide && h('div', { className: 'aipi-dialog-guide' },
+                                    h('div', { className: 'aipi-dialog-guide-hint' },
+                                        tt('· npm 包：把 aipi-plugin.json 放在包根目录',
+                                            'npm: put aipi-plugin.json at the package root')),
+                                    h('div', { className: 'aipi-dialog-guide-hint' },
+                                        tt('· GitHub：仓库根目录放 aipi-plugin.json，填仓库地址即可',
+                                            'GitHub: put aipi-plugin.json at the repo root, then enter the repo address')),
+                                    h('div', { className: 'aipi-dialog-guide-hint' },
+                                        tt('· 本地目录：填绝对路径，目录里要有 aipi-plugin.json',
+                                            'Local: an absolute path containing aipi-plugin.json')))),
+                        h('div', { className: 'aipi-dialog-footer' },
+                            h('p', { className: 'aipi-dialog-safety' },
+                                tt('请确认插件来源可信。插件在本机以你的权限运行，来源不明的插件可能损坏工作台或读取你的数据。',
+                                    'Install only plugins you trust: they run with your permissions and can damage the workbench or leak your data.')),
+                            h('button', {
+                                type: 'button',
+                                className: 'aipi-dialog-run',
+                                disabled: !pluginSource.trim() || pluginInstalling,
+                                onClick: installFromSource,
+                            }, pluginInstalling ? tt('安装中…', 'Installing…') : tt('安装', 'Install')),
+                            pluginMsg && h('p', { className: 'aipi-dialog-msg' }, pluginMsg))),
+                )),
             );
         }
 

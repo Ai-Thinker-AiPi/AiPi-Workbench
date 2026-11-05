@@ -43,6 +43,17 @@
   ],
   "author": "Ai-Thinker",
   "license": "MIT",
+  "homepage": "https://aipi.ai-thinker.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ai-Thinker-AiPi/aipi-workbench.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Ai-Thinker-AiPi/aipi-workbench/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "optionalDependencies": {
     "serialport": "^13.0.0"
   }

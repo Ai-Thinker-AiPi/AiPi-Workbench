@@ -243,11 +243,80 @@
   ② 真机下发依赖 <code>serialport</code>（可选依赖），未安装时串口类工具会给出明确错误而不影响其余功能。
 </p>
 
+<h2>十二、后续功能规划（建议稿，均未实现）</h2>
+
+<p>下面三项是面向「从能编排到能验证」的下一步能力。它们共同的前提是：<b>工作台已经把接线与行为结构化成了 DSL</b>，后续工具都是在同一个数据模型上加视图或加执行器，不需要重做画布。</p>
+
+<h3>12.1 C 语言运行模拟器（主机 + 插件行为模拟）</h3>
+
+<p><b>要解决的问题</b>：现在的「运行」只是把规则按顺序播一遍，证明不了固件在真实时序下能不能跑通；接了硬件才能验证，成本高、反馈慢。</p>
+
+<table>
+  <tr><th style="width:18%">层次</th><th>做法</th><th style="width:24%">关键技术</th></tr>
+  <tr><td>CPU 内核</td><td>用指令级模拟器跑真实固件镜像（BL618 / RISC-V、BL602、Cortex-M）</td><td>Unicorn Engine（Node 绑定或 WASM）、Renode（整机级）</td></tr>
+  <tr><td>外设模型</td><td>UART / GPIO / ADC / I²C / PWM 用「桩」实现，行为由插件能力模型驱动（雷达桩按脚本每 2 秒发 person_enter）</td><td>外设模型库 + 事件脚本</td></tr>
+  <tr><td>插件行为</td><td>复用现有 <code>behavior_model</code>，把「真传感器读数」换成「模拟信号」</td><td>已有资产，不需重做</td></tr>
+  <tr><td>工作台联动</td><td>编译 DSL → 生成配置头 → 宿主交叉编译固件 → 载入模拟器 → 单步/连续运行 → trace 回传逻辑面板</td><td>宿主工具链、串口环形缓冲</td></tr>
+</table>
+
+<p><b>分阶段</b>：① DSL 解释执行（现有仿真）→ ② 单固件镜像 + 串口桩 → ③ 多插件外设模型 → ④ 中断与时序级对齐。</p>
+
+<p class="note"><b>成本与风险</b>：交叉编译工具链体积大（&gt;200 MB），要么随包分发、要么首次使用时下载；外设模型需硬件团队逐条校准，否则「模拟通过、真机失败」；浏览器侧 WASM 方案会限制调试深度。建议先做 ②，用一块真实插件固件跑通「模拟器 → 串口 trace → 工作台显示」。</p>
+
+<h3>12.2 3D 预览</h3>
+
+<p><b>要解决的问题</b>：2D 画布讲的是接线拓扑，给客户或评审演示时缺一个「实物装配感」。</p>
+
+<table>
+  <tr><th style="width:18%">项</th><th>方案</th></tr>
+  <tr><td>资产</td><td>插件包内附 <code>model.glb</code> + 接口锚点（位置、朝向、类型）；无模型时用程序化方块占位，保证任何插件都能预览</td></tr>
+  <tr><td>渲染</td><td>Three.js（WebGL），与 2D 画布共用 <code>nodes / uart</code> 状态，选中与接线双向联动</td></tr>
+  <tr><td>交互</td><td>轨道旋转 / 缩放、爆炸视图、点击插件看属性、按 UART 高亮对应线缆</td></tr>
+  <tr><td>性能</td><td>按需加载、LOD、纹理压缩；低端 GPU 自动降级回 2D</td></tr>
+</table>
+
+<p class="note"><b>成本与风险</b>：主要成本不在代码，在 <b>3D 资产</b>——每个插件都要建模并维护接口锚点。建议先做三个主力插件（主机、雷达、灯）验证观感，再决定是否全量。</p>
+
+<h3>12.3 串口调试器</h3>
+
+<p><b>要解决的问题</b>：串口能力现在只对 Agent 暴露，人要看看日志、发 AT 指令还得开外部工具。</p>
+
+<table>
+  <tr><th style="width:20%">能力</th><th>说明</th></tr>
+  <tr><td>连接管理</td><td>端口枚举、波特率、DTR/RTS、单一连接（避免与 Agent 工具抢口）</td></tr>
+  <tr><td>收发视图</td><td>文本 / 十六进制双视图、时间戳、自动滚动、环形缓冲</td></tr>
+  <tr><td>发送</td><td>快捷指令、历史记录、定时发送、换行与转义设置</td></tr>
+  <tr><td>脚本</td><td>AT 指令序列（发一条等应答再发下一条），可保存为片段</td></tr>
+  <tr><td>日志</td><td>导出 .log / .txt，与工程关联</td></tr>
+</table>
+
+<p class="note"><b>复用</b>：宿主侧已有 <code>serialport</code> 与 <code>workbench_serial_*</code>，调试器只是加一层界面与连接互斥管理，是三件里成本最低的。</p>
+
+<h3>12.4 其他候选（按投入产出排序）</h3>
+
+<table>
+  <tr><th style="width:24%">功能</th><th>价值</th><th style="width:24%">依赖</th></tr>
+  <tr><td>逻辑分析仪式波形</td><td>把 UART / GPIO 事件画成时间轴波形，比文字 trace 直观</td><td>模拟器或真机采样回传</td></tr>
+  <tr><td>插件市场安装</td><td>用现成 npm 分发，见 <code>docs/PUBLISH.md</code></td><td>npm 发布账号</td></tr>
+  <tr><td>固件 OTA / 版本管理</td><td>工作台内完成升级与回滚</td><td>真机升级协议</td></tr>
+  <tr><td>真机在线调试</td><td>断点、变量、寄存器</td><td>GDB 桥 + 调试探针</td></tr>
+  <tr><td>团队协作</td><td>工程共享、评论、版本对比</td><td>服务端</td></tr>
+</table>
+
+<h3>12.5 建议的推进顺序</h3>
+
+<table>
+  <tr><th style="width:12%">优先级</th><th>功能</th><th>理由</th></tr>
+  <tr><td>P1</td><td>串口调试器</td><td>复用现有串口服务，一到两周可交付，立刻解决「看不到日志」</td></tr>
+  <tr><td>P2</td><td>3D 预览</td><td>演示价值最高，但依赖 3D 资产，先做三个主力插件试水</td></tr>
+  <tr><td>P3</td><td>C 语言模拟器</td><td>投入最大、需硬件团队配合校准；建议先做「单固件 + 串口桩」的最小闭环</td></tr>
+</table>
 <hr>
 <p class="note">本报告基于当前代码仓库实际界面逐屏截图生成，截图脚本：<code>scripts/report-shots.mjs</code>。</p>
 
 </body>
 </html>
+
 
 
 

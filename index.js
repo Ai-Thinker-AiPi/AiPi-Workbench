@@ -83,7 +83,7 @@ export function sum16(buf) {
 }
 
 /** 把 DSL 打成一帧。 */
-function frameDsl(dsl) {
+export function frameDsl(dsl) {
     const payload = Buffer.from(JSON.stringify(dsl), 'utf8');
     const head = Buffer.alloc(10);
     head.write('AIPI', 0, 'ascii');
@@ -247,7 +247,23 @@ export function apply(ctx, config = {}) {
     try {
         if (!ctx?.tools || typeof ctx.tools.register !== 'function') return;
 
-        ctx.tools.register({
+        /**
+         * 跑一条浏览器命令并统一处理失败：工具里 9 处相同的
+         * `if (!r.ok) return pack('X失败：' …)` 收拢到这里。
+         * @param op 命令名 @param args 参数 @param label 失败时的中文前缀
+         */
+        const runCmd = async (op, args, label) => {
+            const r = await enqueue(op, args || {});
+            if (!r.ok) return { failed: true, out: pack(label + '失败：' + (r.error || '未知错误'), { error: r.error }) };
+            return { failed: false, data: r.data || {} };
+        };
+        // 工具注册统一走 mount：dev 路由靠 TOOL_IMPL 也能调到全部工具，而不只是串口那几个
+        const mount = (def) => {
+            TOOL_IMPL.set(def.name, def.execute);
+            ctx.tools.register(def);
+        };
+
+        mount({
             name: 'workbench_state',
             description: '读取小安派工作台当前状态：画布上的主机与插件、每路 UART 占用、逻辑规则、插件目录（可用 id）。'
                 + '做任何改动前先读一次，改完再读一次确认。',
@@ -261,7 +277,7 @@ export function apply(ctx, config = {}) {
             },
         });
 
-        ctx.tools.register({
+        mount({
             name: 'workbench_add_plugin',
             description: '往画布上放一个硬件插件（按插件目录里的 id）。插件会自动插到主机空闲的 UART；主机已存在时再加主机会被拒绝。',
             parameters: {
@@ -282,7 +298,7 @@ export function apply(ctx, config = {}) {
             },
         });
 
-        ctx.tools.register({
+        mount({
             name: 'workbench_remove_plugin',
             description: '从画布移除一个插件（按 uid），它占用的 UART 随之释放。',
             parameters: {
@@ -299,7 +315,7 @@ export function apply(ctx, config = {}) {
             },
         });
 
-        ctx.tools.register({
+        mount({
             name: 'workbench_set_rules',
             description: '整体替换工作台的逻辑规则。每条规则 = 触发通道上某个事件 → 一个或多个执行通道上的动作（可带参数）。'
                 + '事件名与动作名必须来自插件目录的能力定义，否则校验会失败。',
@@ -342,47 +358,48 @@ export function apply(ctx, config = {}) {
             },
         });
 
-        ctx.tools.register({
+        mount({
             name: 'workbench_validate',
             description: '按当前画布与规则跑一遍静态校验：主机是否存在、插件是否都接到通道、规则引用的通道是否存在、以及内置的工程校验项。返回 passed 与 issues 列表。',
             parameters: { type: 'object', properties: {}, additionalProperties: false },
             output: OUTPUT,
             execute: async () => {
-                const r = await enqueue('validate');
-                if (!r.ok) return pack('校验失败：' + (r.error || '未知错误'), { error: r.error });
-                const d = r.data || {};
+                const r = await runCmd('validate', {}, '校验');
+                if (r.failed) return r.out;
+                const d = r.data;
                 const n = (d.issues || []).length;
+                return pack((d.passed ? '校验通过' : '校验未通过') + '（' + n + ' 条问题）', d);
                 return pack((d.passed ? '校验通过' : '校验未通过') + '（' + n + ' 条问题）', d);
             },
         });
 
-        ctx.tools.register({
+        mount({
             name: 'workbench_compile',
             description: '把当前工作台编译成下发用的 DSL（通道、插件、规则），返回 dsl 与规模摘要。编译不写盘、不下发。',
             parameters: { type: 'object', properties: {}, additionalProperties: false },
             output: OUTPUT,
             execute: async () => {
-                const r = await enqueue('compile');
-                if (!r.ok) return pack('编译失败：' + (r.error || '未知错误'), { error: r.error });
+                const r = await runCmd('compile', {}, '编译');
+                if (r.failed) return r.out;
                 const s = (r.data && r.data.summary) || {};
-                return pack('已编译：' + (s.nodes || 0) + ' 节点 / ' + (s.rules || 0) + ' 规则', r.data || {});
+                return pack('已编译：' + (s.nodes || 0) + ' 节点 / ' + (s.rules || 0) + ' 规则', r.data);
             },
         });
 
-        ctx.tools.register({
+        mount({
             name: 'workbench_simulate',
             description: '按当前规则跑一次只读仿真，返回按时间排序的执行步骤（谁触发、执行了什么）。不连硬件。',
             parameters: { type: 'object', properties: {}, additionalProperties: false },
             output: OUTPUT,
             execute: async () => {
-                const r = await enqueue('simulate');
-                if (!r.ok) return pack('仿真失败：' + (r.error || '未知错误'), { error: r.error });
+                const r = await runCmd('simulate', {}, '仿真');
+                if (r.failed) return r.out;
                 const steps = (r.data && r.data.steps) || [];
                 return pack('仿真：' + steps.length + ' 步', { steps });
             },
         });
 
-        ctx.tools.register({
+        mount({
             name: 'workbench_save_project',
             description: '把当前工作台导出成 .aipi 工程文件并写到宿主磁盘。path 省略时写到当前工作目录下 <工程名>.aipi。',
             parameters: {
@@ -408,7 +425,7 @@ export function apply(ctx, config = {}) {
             },
         });
 
-        ctx.tools.register({
+        mount({
             name: 'workbench_open_project',
             description: '从宿主磁盘读一个 .aipi 工程并载入工作台（替换当前画布与规则）。',
             parameters: {
@@ -434,11 +451,6 @@ export function apply(ctx, config = {}) {
             },
         });
 
-        // ── 串口工具 ──────────────────────────────────────────────
-        const mount = (def) => {
-            TOOL_IMPL.set(def.name, def.execute);
-            ctx.tools.register(def);
-        };
 
         mount({
             name: 'workbench_serial_ports',

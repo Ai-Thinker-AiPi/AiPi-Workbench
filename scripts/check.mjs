@@ -38,6 +38,7 @@ const React = {
     useRef: () => ({ current: null }),
     useEffect: () => {},
     useMemo: (fn) => fn(),
+    memo: (fn) => fn,            // 真实 React 有 memo，这里给个恒等实现
     useCallback: (fn) => fn,
 };
 const mod = loaded.factory((name) => {
@@ -100,7 +101,7 @@ console.log('  disposer       已释放 ' + freed.length + ' 个座位');
 // ── 宿主半边：工具与路由 ──────────────────────────────────────────────
 // index.js 是 ESM；这里把 export 关键字去掉后在 vm 里跑，验证：
 //   1. apply 不返回对象（返回对象会被 cordis 判为 Invalid effect）；
-//   2. 注册了 4 个工具、3 条路由。
+//   2. 注册了 13 个工具、3 条路由。
 const hostSrc = readFileSync(join(here, '..', 'index.js'), 'utf8')
     .replace(/^import\s+.*$/gm, '')
     .replace(/export\s+const\s+/g, 'const ')

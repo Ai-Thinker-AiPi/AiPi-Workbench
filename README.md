@@ -192,3 +192,16 @@ Agent ──tool──▶ index.js ──队列──▶ GET /aipi-workbench/age
 ```
 
 自测：`node scripts/check.mjs` 里有打包/解包往返断言（magic、长度、payload、校验和、总长）。
+
+## 单文件界面预览
+
+不想装宿主、只想看界面时，可以生成一个**自包含的 HTML**（内联 React 与插件代码，双击即开、离线可用）：
+
+```powershell
+node scripts/make-preview.mjs            # 产物：docs/preview.html
+```
+
+- 首次使用需准备 React 18 的 UMD 两份文件（`react.js` / `react-dom.js`），脚本会提示放哪里
+- 预览页复用真实 `lib/client.js`，只是把宿主面（`__ModuleLoader__` / `require('react')` / `ctx.slots`）mock 掉
+- 会话区是静态占位（真实环境里是 DSH 原生会话），并补了一套与深色 DSH 等价的主题变量
+- 页面顶部有错误面板：渲染失败会直接显示原因，不会白屏

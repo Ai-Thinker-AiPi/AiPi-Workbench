@@ -247,6 +247,8 @@ node scripts/make-preview.mjs            # 产物：docs/preview.html
 ### 注册方式
 
 - **界面**：插件库标题栏的「＋」→ 填名称 / id / 版本 / 分类 / 能力 / 事件 / 参数 / 描述 / 图标 / npm 包名 → 注册；面板里还能看到「已注册 + 版本」列表、检查更新、删除自装插件
+插件面向用户共创：写一份清单即可分享，详见 [docs/PLUGIN-AUTHORING.md](docs/PLUGIN-AUTHORING.md)（含字段说明、GitHub 链接与 npm 两种分享方式、模板）。
+
 - **接口**：宿主提供三条路由，供界面与脚本使用
   - `GET  /aipi-workbench/plugins` 列出合并后的插件
   - `POST /aipi-workbench/plugins/install` 传 `{ manifest }` 注册、传 `{ remove: id }` 删除（内置不可删）

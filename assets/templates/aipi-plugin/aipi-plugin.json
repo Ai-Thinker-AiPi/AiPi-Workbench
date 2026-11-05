@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "my-plugin",
+  "name": "我的插件",
+  "nameEn": "My plugin",
+  "version": "0.1.0",
+  "category": "传感器",
+  "icon": "chip",
+  "npmName": "",
+  "homepage": "",
+  "author": "",
+  "description": "一句话说明这个插件做什么。",
+  "descriptionEn": "One line about what this plugin does.",
+  "capability": {
+    "cap": "sensor.read_something",
+    "type": "sensor",
+    "events": ["something_changed"],
+    "params": []
+  }
+}

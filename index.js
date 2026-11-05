@@ -56,6 +56,44 @@ const ROUTE_RESULT = '/aipi-workbench/agent/result';
 //   · 内置：随包发布的 assets/plugins/builtin.json
 //   · 已装：$DSH_HOME/aipi-workbench/plugins/<id>/aipi-plugin.json
 // 这样用户可以从外部仓库或 npm 安装插件，界面只负责读取与展示。
+/**
+ * 从外部来源取插件清单，供「共创」场景使用：
+ *   · http(s) URL —— 直接取 JSON（放 GitHub raw 就能分享）
+ *   · npm 包名    —— 经 unpkg / jsdelivr 取包内的 aipi-plugin.json（不需要解包 tarball）
+ * 只取清单文本，不执行任何远端代码。
+ */
+async function fetchManifestFromSource(source) {
+    const src = String(source || '').trim();
+    if (!src) throw new Error('来源为空');
+    const urls = [];
+    if (/^https?:\/\//i.test(src) || /^data:/i.test(src)) {
+        urls.push(src);
+    } else if (/^(@[a-z0-9][\w.-]*\/)?[a-z0-9][\w.-]*(\/[\w.-]+)?$/i.test(src)) {
+        const pkg = src.replace(/\/+$/, '');
+        urls.push('https://unpkg.com/' + pkg + '/aipi-plugin.json');
+        urls.push('https://cdn.jsdelivr.net/npm/' + pkg + '/aipi-plugin.json');
+    } else {
+        throw new Error('来源格式不支持：只接受 http(s) 链接、data URL 或 npm 包名');
+    }
+    let lastError = '';
+    for (const url of urls) {
+        try {
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), 8000);
+            const res = await fetch(url, { signal: ctrl.signal });
+            clearTimeout(timer);
+            if (!res.ok) { lastError = 'HTTP ' + res.status + ' ' + url; continue; }
+            const text = await res.text();
+            const manifest = JSON.parse(text);
+            if (!manifest || !manifest.id) throw new Error('清单缺少 id');
+            manifest.installedFrom = url;
+            return { manifest, url };
+        } catch (error) {
+            lastError = String((error && error.message) || error) + ' ' + url;
+        }
+    }
+    throw new Error('取不到插件清单：' + lastError);
+}
 const ROUTE_PLUGINS = '/aipi-workbench/plugins';
 const ROUTE_PLUGIN_INSTALL = '/aipi-workbench/plugins/install';
 const ROUTE_PLUGIN_UPDATES = '/aipi-workbench/plugins/updates';
@@ -325,7 +363,17 @@ export function apply(ctx, config = {}) {
                             json(response, 200, { ok: true, removed: id });
                             return;
                         }
-                        const manifest = body && body.manifest;
+                        // 两种写法：直接给清单（界面表单），或给一个外部来源（共创分享）
+                        let manifest = body && body.manifest;
+                        if (!manifest && body && body.source) {
+                            try {
+                                const got = await fetchManifestFromSource(body.source);
+                                manifest = got.manifest;
+                            } catch (error) {
+                                json(response, 400, { ok: false, error: String(error.message || error) });
+                                return;
+                            }
+                        }
                         if (!manifest || !manifest.id) { json(response, 400, { ok: false, error: '清单缺少 id' }); return; }
                         if (!/^[a-z0-9][a-z0-9._-]{1,63}$/i.test(String(manifest.id))) {
                             json(response, 400, { ok: false, error: 'id 只能包含字母、数字、点、下划线和短横线' });

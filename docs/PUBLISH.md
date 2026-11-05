@@ -6,8 +6,8 @@ DSH 的插件市场不是独立站点，它由 `dsh-plugin-manager` 提供：**�
 
 | 形式 | 例子 |
 |---|---|
-| registry 包名 | `aipi-workbench` / `aipi-workbench@0.4.0` |
-| tarball URL | `https://…/aipi-workbench-0.4.0.tgz` |
+| registry 包名 | `aipi-workbench` / `aipi-workbench@0.0.1` |
+| tarball URL | `https://…/aipi-workbench-0.0.1.tgz` |
 | git 仓库 | `github:Ai-Thinker-AiPi/aipi-workbench` |
 | 本地绝对路径 | `D:\…\AiPi-Workbench`（开发调试用） |
 
@@ -54,7 +54,7 @@ npm publish                   # 首次发公开包，publishConfig 已声明 pub
 发完可以顺手打 tag：
 
 ```powershell
-git tag v0.4.0; git push origin v0.4.0
+git tag v0.0.1; git push origin v0.0.1
 ```
 
 ## 三、安装验证（等价于用户从市场装）
@@ -75,7 +75,7 @@ dsh plugin --profile pkgsmoke add aipi-workbench
 
 ```powershell
 npm pack
-dsh plugin --profile pkgsmoke add D:\path\to\aipi-workbench-0.4.0.tgz
+dsh plugin --profile pkgsmoke add D:\path\to\aipi-workbench-0.0.1.tgz
 ```
 
 验收点：
@@ -113,5 +113,5 @@ README 首图建议指向仓库内已提交的截图：
 
 - [ ] npm 账号与发布权限（`npm login` 或提供 token）
 - [ ] 确认包名：`aipi-workbench` 还是 `@ai-thinker/aipi-workbench`
-- [ ] 确认首发版本号（建议 `0.4.0` 直接发）
+- [ ] 确认首发版本号（已定为 `0.0.1`）
 - [ ] 是否同步发布到 npmmirror（npm 发完通常会被镜像自动同步）

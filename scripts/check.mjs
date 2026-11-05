@@ -104,6 +104,7 @@ console.log('  disposer       已释放 ' + freed.length + ' 个座位');
 //   2. 注册了 13 个工具、3 条路由。
 const hostSrc = readFileSync(join(here, '..', 'index.js'), 'utf8')
     .replace(/^import\s+.*$/gm, '')
+    .replace(/import\.meta\.url/g, "'file:///aipi-workbench/index.js'")
     .replace(/export\s+const\s+/g, 'const ')
     .replace(/export\s+function\s+/g, 'function ');
 

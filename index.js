@@ -15,8 +15,10 @@
  *   · 本文件不碰 React 状态，只做转发与超时。
  */
 
-import { readFileSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync, rmSync, statSync, copyFileSync } from 'node:fs';
+import { resolve, join, basename } from 'node:path';
+import { homedir } from 'node:os';
+import { fileURLToPath } from 'node:url';
 
 /** 插件名，cordis 用它做主键之一。 */
 export const name = 'aipi-workbench';
@@ -48,6 +50,86 @@ function pack(summary, payload) {
 
 const ROUTE_POLL = '/aipi-workbench/agent/poll';
 const ROUTE_RESULT = '/aipi-workbench/agent/result';
+// ── 硬件插件注册表 ──────────────────────────────────────────────────
+//
+// 硬件插件不再是写死在界面代码里的常量，而是「一份清单 + 若干个 json 文件」：
+//   · 内置：随包发布的 assets/plugins/builtin.json
+//   · 已装：$DSH_HOME/aipi-workbench/plugins/<id>/aipi-plugin.json
+// 这样用户可以从外部仓库或 npm 安装插件，界面只负责读取与展示。
+const ROUTE_PLUGINS = '/aipi-workbench/plugins';
+const ROUTE_PLUGIN_INSTALL = '/aipi-workbench/plugins/install';
+const ROUTE_PLUGIN_UPDATES = '/aipi-workbench/plugins/updates';
+
+const pluginRoot = () => join(process.env.DSH_HOME || join(homedir(), '.dsh'), 'aipi-workbench', 'plugins');
+const builtinFile = () => fileURLToPath(new URL('./assets/plugins/builtin.json', import.meta.url));
+
+/** 清单 → 界面用的目录项（字段名保持与客户端一致）。 */
+function toCatalogEntry(m, source) {
+    const cap = (m.capability || {});
+    return {
+        id: String(m.id || ''),
+        name: String(m.name || m.id || ''),
+        nameEn: String(m.nameEn || m.name || m.id || ''),
+        cat: String(m.category || '其它'),
+        catEn: String(m.categoryEn || m.category || 'Other'),
+        icon: m.icon || 'chip',
+        iconSvg: m.iconSvg || null,
+        cap: String(cap.cap || ''),
+        capType: String(cap.type || 'sensor'),
+        io: { out: Array.isArray(cap.events) ? cap.events : [], in: Array.isArray(cap.params) ? cap.params : [] },
+        author: m.author || '',
+        authorEn: m.authorEn || m.author || '',
+        price: m.price || '',
+        sku: m.model || '',
+        iface: m.iface || '',
+        uarts: Number(m.uarts) || 6,
+        desc: m.description || '',
+        descEn: m.descriptionEn || m.description || '',
+        version: String(m.version || '0.0.0'),
+        npmName: m.npmName || '',
+        homepage: m.homepage || '',
+        source,
+    };
+}
+
+/** 读内置清单：文件缺失时返回空数组，不影响已安装插件。 */
+const builtinIds = () => new Set(readBuiltin().map((p) => p.id));
+
+/** 读内置清单：文件缺失时返回空数组，不影响已安装插件。 */
+function readBuiltin() {
+    try {
+        const raw = JSON.parse(readFileSync(builtinFile(), 'utf8'));
+        return (Array.isArray(raw) ? raw : []).map((m) => toCatalogEntry(m, 'builtin'));
+    } catch { return []; }
+}
+
+/** 读已安装目录：每个子目录一个 aipi-plugin.json。 */
+function readInstalled() {
+    const dir = pluginRoot();
+    if (!existsSync(dir)) return [];
+    const out = [];
+    for (const name of readdirSync(dir)) {
+        const file = join(dir, name, 'aipi-plugin.json');
+        if (!existsSync(file)) continue;
+        try {
+            const m = JSON.parse(readFileSync(file, 'utf8'));
+            const entry = toCatalogEntry(m, 'installed');
+            if (entry.id) out.push(entry);
+        } catch { /* 单个坏清单不影响其它插件 */ }
+    }
+    return out;
+}
+
+/** 合并：已安装的同 id 覆盖内置（允许用户升级内置插件的数据）。 */
+function readAll() {
+    const builtin = readBuiltin();
+    const installed = readInstalled();
+    const byId = new Map();
+    for (const e of builtin) byId.set(e.id, e);
+    for (const e of installed) byId.set(e.id, e);
+    return [...byId.values()];
+}
+
 const ROUTE_DEV = '/aipi-workbench/agent/dev';
 
 /** 等待浏览器执行的最长时间（毫秒）：面板没开时不要卡住模型。 */
@@ -218,6 +300,69 @@ export function apply(ctx, config = {}) {
                     }
                     json(response, 200, { ok: true });
                 }, 'aipi-workbench: agent result');
+
+                // 插件注册表：列表
+                publish(ROUTE_PLUGINS, (request, response) => {
+                    if (request.method !== 'GET') { json(response, 405, { ok: false }); return; }
+                    try {
+                        json(response, 200, { ok: true, plugins: readAll(), dir: pluginRoot() });
+                    } catch (error) {
+                        json(response, 500, { ok: false, error: String(error.message || error) });
+                    }
+                }, 'aipi-workbench: plugins');
+
+                // 插件注册表：安装 / 删除（只接受清单或目录，不执行任何插件代码）
+                publish(ROUTE_PLUGIN_INSTALL, async (request, response) => {
+                    if (request.method !== 'POST') { json(response, 405, { ok: false }); return; }
+                    const body = await readBody(request);
+                    try {
+                        if (body && body.remove) {
+                            const id = String(body.remove);
+                            const target = join(pluginRoot(), id);
+                            if (builtinIds().has(id)) { json(response, 400, { ok: false, error: '内置插件不能删除' }); return; }
+                            if (!existsSync(target)) { json(response, 404, { ok: false, error: '没有这个插件' }); return; }
+                            rmSync(target, { recursive: true, force: true });
+                            json(response, 200, { ok: true, removed: id });
+                            return;
+                        }
+                        const manifest = body && body.manifest;
+                        if (!manifest || !manifest.id) { json(response, 400, { ok: false, error: '清单缺少 id' }); return; }
+                        if (!/^[a-z0-9][a-z0-9._-]{1,63}$/i.test(String(manifest.id))) {
+                            json(response, 400, { ok: false, error: 'id 只能包含字母、数字、点、下划线和短横线' });
+                            return;
+                        }
+                        if (!manifest.name) { json(response, 400, { ok: false, error: '清单缺少名称' }); return; }
+                        if (!manifest.capability || !manifest.capability.cap) { json(response, 400, { ok: false, error: '清单缺少能力标识' }); return; }
+                        const dir = join(pluginRoot(), String(manifest.id));
+                        mkdirSync(dir, { recursive: true });
+                        writeFileSync(join(dir, 'aipi-plugin.json'), JSON.stringify(manifest, null, 2), 'utf8');
+                        json(response, 200, { ok: true, installed: toCatalogEntry(manifest, 'installed') });
+                    } catch (error) {
+                        json(response, 500, { ok: false, error: String(error.message || error) });
+                    }
+                }, 'aipi-workbench: plugin install');
+
+                // 版本检查：对声明了 npmName 的插件查一次 npm 上的最新版本
+                publish(ROUTE_PLUGIN_UPDATES, async (request, response) => {
+                    if (request.method !== 'GET') { json(response, 405, { ok: false }); return; }
+                    const list = readAll().filter((p) => p.npmName);
+                    const out = [];
+                    for (const p of list) {
+                        try {
+                            const ctrl = new AbortController();
+                            const timer = setTimeout(() => ctrl.abort(), 4000);
+                            const res = await fetch('https://registry.npmjs.org/' + encodeURIComponent(p.npmName) + '/latest', { signal: ctrl.signal });
+                            clearTimeout(timer);
+                            if (!res.ok) { out.push({ id: p.id, current: p.version, latest: null, outdated: false }); continue; }
+                            const meta = await res.json();
+                            const latest = String((meta && meta.version) || '');
+                            out.push({ id: p.id, current: p.version, latest, outdated: !!latest && latest !== p.version });
+                        } catch {
+                            out.push({ id: p.id, current: p.version, latest: null, outdated: false });
+                        }
+                    }
+                    json(response, 200, { ok: true, updates: out });
+                }, 'aipi-workbench: plugin updates');
 
                 // 本机调试入口：直接像工具一样跑一条命令（给自测脚本用）
                 publish(ROUTE_DEV, async (request, response) => {

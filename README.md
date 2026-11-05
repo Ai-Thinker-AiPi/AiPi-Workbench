@@ -205,3 +205,51 @@ node scripts/make-preview.mjs            # 产物：docs/preview.html
 - 预览页复用真实 `lib/client.js`，只是把宿主面（`__ModuleLoader__` / `require('react')` / `ctx.slots`）mock 掉
 - 会话区是静态占位（真实环境里是 DSH 原生会话），并补了一套与深色 DSH 等价的主题变量
 - 页面顶部有错误面板：渲染失败会直接显示原因，不会白屏
+
+## 硬件插件注册机制
+
+硬件插件不再写死在界面代码里：目录来自**宿主侧的注册表**，界面只负责读取与展示。
+
+### 清单格式（`aipi-plugin.json`）
+
+```json
+{
+  "schema": 1,
+  "id": "my-sensor",
+  "name": "光照传感器",
+  "nameEn": "Light sensor",
+  "version": "0.3.0",
+  "category": "传感器",
+  "icon": "temp",
+  "iconSvg": "<svg…>",
+  "npmName": "aipi-plugin-my-sensor",
+  "description": "…",
+  "capability": {
+    "cap": "sensor.read_lux",
+    "type": "sensor",
+    "events": ["lux_change"],
+    "params": []
+  }
+}
+```
+
+字段说明：`id` 唯一且只含字母/数字/点/下划线/短横线；`version` 用于版本检查；`npmName` 可选，填了才能在「检查更新」里查到 npm 上的新版本；`icon` 可用内置图标键，`iconSvg` 可直接给 SVG。
+
+### 存放位置
+
+| 来源 | 路径 |
+|---|---|
+| 内置 | 随包的 `assets/plugins/builtin.json` |
+| 已安装 | `$DSH_HOME/aipi-workbench/plugins/<id>/aipi-plugin.json` |
+
+同 id 时已安装的覆盖内置，方便更新内置插件的数据。
+
+### 注册方式
+
+- **界面**：插件库标题栏的「＋」→ 填名称 / id / 版本 / 分类 / 能力 / 事件 / 参数 / 描述 / 图标 / npm 包名 → 注册；面板里还能看到「已注册 + 版本」列表、检查更新、删除自装插件
+- **接口**：宿主提供三条路由，供界面与脚本使用
+  - `GET  /aipi-workbench/plugins` 列出合并后的插件
+  - `POST /aipi-workbench/plugins/install` 传 `{ manifest }` 注册、传 `{ remove: id }` 删除（内置不可删）
+  - `GET  /aipi-workbench/plugins/updates` 对声明了 npm 包的插件查最新版本
+
+插件是**纯数据**，注册过程中不执行任何插件代码；读取失败或没有宿主路由时，界面回退到内置目录，保证离线可用。

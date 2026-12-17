@@ -1,0 +1,5 @@
+[build-dist] 清理并复制 Electron 运行时 → D:\Users\Seahi\Desktop\项目文档\下一代开源硬件\AiPi-Workbench\standalone\dist\AiPi-Workbench-win32-x64
+[patch-exe-icon] icon/version embedded: D:\Users\Seahi\Desktop\项目文档\下一代开源硬件\AiPi-Workbench\standalone\dist\AiPi-Workbench-win32-x64\AiPi-Workbench.exe
+[build-dist] 完成：D:\Users\Seahi\Desktop\项目文档\下一代开源硬件\AiPi-Workbench\standalone\dist\AiPi-Workbench-win32-x64\AiPi-Workbench.exe
+[build-dist] files=100 bytes=386491027 (368.6 MB)
+[build-dist] exe sha256=3AAE4FD845C1E6F7EE189992A835FD9E9E3647F3310C7B442F98F113783903F6

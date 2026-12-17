@@ -1,257 +1,138 @@
-# 小安派工作台 · AiPi Workbench
+# 小安派工作台 · AiPi Workbench（独立 Electron 应用）
 
-安信可「小安派」工作台，以 **DSH 插件**形态提供：装进 DeepSeek Harness 桌面端后，左侧导轨多一个入口「小安派工作台」，点开占满主区域。
+> 工程交接先读：[HANDOFF.md](HANDOFF.md)（产品规划入口、主要功能、架构地图、构建/测试、已知限制与后续建议）；需求见 [REQUIREMENTS.md](REQUIREMENTS.md)。
 
-> AiPi = 小安派，安信可的开源硬件品牌线。包名 / loader id / bundle id 统一为 `aipi-workbench`。
+> 2026-12-15 方向变更：小安派工作台现在是**独立 Electron 桌面应用**，不再作为 DeepSeek Harness 的插件。
+> 运行时不需要 DSH、不读取 DSH 账号/会话/profile；旧 DSH 插件代码仍留在仓库中作 legacy（见文末）。
+> 当前状态：S1–S4 全部完成，每个里程碑都经独立 Tester + Reviewer 双 PASS（计划与记录：[docs/standalone-electron/PLAN.md](docs/standalone-electron/PLAN.md)）。
 
-## 它长什么样
+## 交接资料索引（先读这几份）
 
-```
-┌ 硬件插件库 ┬──── 工作区 ────┬ 属性 ┬── AI 对话 ──┐
-│ 主机 · 底座 │ 预览 | 代码     │ 作者 │            │
-│ 分类筛选    │ 连接 支持 下发  │ 购买 │  DSH 原生   │
-│ 卡片×8      │   可拖拽画布    │ 能力 │  会话（真） │
-└────────────┴────────────────┴──────┴────────────┘
-```
+| 文档 | 用途 |
+|---|---|
+| [HANDOFF.md](HANDOFF.md) | 工程师交接指南：产品、架构、运行/构建/测试、已验证边界与已知限制 |
+| [REQUIREMENTS.md](REQUIREMENTS.md) | 需求基线（回填版）：功能/非功能状态、非目标、待确认问题 |
+| [BACKLOG.md](BACKLOG.md) | 交接后待办：按优先级拆好的任务、完成标准与依赖 |
+| [docs/DECISIONS.md](docs/DECISIONS.md) | 已定决策与待拍板的 9 个问题（含建议默认） |
+| [docs/standalone-electron/ACCEPTANCE-CHECKLIST.md](docs/standalone-electron/ACCEPTANCE-CHECKLIST.md) | 普通 Windows 桌面验收记录模板（补齐未验证项） |
+| [docs/GIT-BASELINE.md](docs/GIT-BASELINE.md) | 当前 git 状态、提交分组、tag 与推送步骤 |
+| [docs/LEGACY-MIGRATION.md](docs/LEGACY-MIGRATION.md) | 旧 DSH 插件（legacy）隔离 / 搬迁方案 |
+| [CHANGELOG.md](CHANGELOG.md) | 版本记录（从 0.1.0 基线开始） |
 
-- **左栏**：主机（AiPi-NodeMCU-Hub）单独置顶，下面按分类（传感器 / 控制类 / 电机类 / AI语音）排列硬件插件，每张卡是「预览图 + 底部名字」。
-- **中间**：顶部左边「预览 | 代码」切换，右边「连接设备 / 支持 / 下发到设备」；下面是画布。其中「连接设备 / 下发到设备」目前是**演示动画**（写死的枚举与进度），真实下发走 Agent 工具 workbench_push（见下文「Agent 通道」），两者不要混淆。
-- **画布的模型**：主机（AiPi-NodeMCU-Hub）是底座，有 **6 路双向 UART**；插件不是彼此连线，而是**插到主机的某一路 UART 上**。插件拖进画布会自动占用最小空闲通道（1→6），插件自带一左一右两个 Type-C 口（双向），从任一个口拖到主机的 Type-C 口即可指定通道；6 路占满后拒绝再接并提示。
-- **右栏（属性）**：选中节点后显示作者、能力、可下发参数、价格与购买方式；**没选中时整列收起**，宽度让给对话。
-- **最右（对话）**：内嵌 **DSH 的真实会话**，默认 604px，左侧分隔条可拖拽调整宽度。
+## 快速开始（开发）
 
-## 最右那条对话是真的
-
-DSH 的中心面板（`main`）同一时刻只能显示一个面板，聊天占的是保留键 `conversation`，我们占 `aipi-wb`。
-插件**不能**把别人的插槽渲染进自己的面板（会抛 `SlotOwnershipError`），所以聊天框不是仿的、也不是塞 iframe。
-
-实现方式是渲染 DSH 的**工厂槽** `conversation.content`——`client-ui-subagent` 就是这么把会话挂进侧栏标签页的：
-
-```js
-props.renderFactorySlot('conversation.content', { variant: 'embedded', phase: 'active', hero: false })
+```powershell
+cd standalone
+pnpm install        # 或 npm install
+# 若 node_modules/electron/dist/electron.exe 不存在：
+node node_modules/electron/install.js
+npm start
 ```
 
-前提是宿主把 `renderFactorySlot` 传给 `main` 座位的组件。**没给就在面板上如实显示**（列出当前可用的 props），不静默失败。
+- **本机实测（2026-12-15）**：Electron 44.11.5 不加 `--no-sandbox` 启动会崩溃（exit -2147483645 / 0x80000003）；打包 exe 双击也是同样现象。因此在本机可用 `npm run dev`（等价 `npm start` 但自动给 Electron 加 `--no-sandbox`），或给 `npm start` 先设 `AIPI_NO_SANDBOX=1`；打包版请双击同目录的 `启动小安派工作台.cmd`（内部加 `--no-sandbox`）。其他 Windows 机器是否同样需要未验证。
+- **本机 agent 的 Windows 沙箱里**（Electron 子进程还写不了 AppData/Temp）需要：
 
-## 目录结构
+```powershell
+$env:AIPI_NO_SANDBOX='1'
+$env:AIPI_WORKBENCH_USER_DATA="$PWD\.userdata-dev"
+npm start
+```
+
+  `launch.cjs` 只在显式 `AIPI_NO_SANDBOX=1` / `AIPI_WORKBENCH_DEV=1` 时加 `--no-sandbox`；产品默认不加。
+- 用 Task Scheduler 交互令牌 + `--no-sandbox` + 工作区隔离 userData 的探针可以启动打包应用（页面可达）；但**同一探针下默认 `%APPDATA%` 仍被拒写**（当前 agent 环境的限制），所以默认 AppData 与普通桌面双击流程仍只能由你桌面试用验证。所有自动测试用隔离 userData。
+
+## 打包（Windows x64 便携版）
+
+```powershell
+cd standalone
+npm run build:dist
+```
+
+产物：`standalone/dist/AiPi-Workbench-win32-x64/AiPi-Workbench.exe`（Electron 44.11.5，100 个文件，约 368.6 MB 目录；自带 `resources/app`；
+不需要 Node、不需要 DSH、不需要安装）。`standalone/dist/BUILD-INFO.json` 记录版本、可执行文件 SHA-256、文件数等。打包脚本是 `standalone/build-dist.cjs`（等价 electron-packager 的目录组装：复制 Electron 运行时 + 独立应用资源，不依赖额外打包器）。
+
+> **本机双击 `AiPi-Workbench.exe` 没窗口？** 请双击同目录的 `启动小安派工作台.cmd`（内容：`AiPi-Workbench.exe --no-sandbox`，使用 `%~dp0`，中文路径可用）。也可命令行 `AiPi-Workbench.exe --no-sandbox`。
+
+打包后验收（需要已构建）：
+
+```powershell
+cd standalone
+npm run test:s4
+```
+
+`test:s4` 直接启动打包产物（不经过开发入口），核对：`resources/app` 资源完整、测试钩子在打包态禁用、用隔离 userData 经 session 回退载入工程、最近文件下拉打开工程、加插件并保存到授权路径、用本地 mock provider 在打包应用里完成聊天、无 console 错误。29 项 PASS；
+截图 `docs/standalone-electron/screenshots/s4-packaged.png`。
+
+## 安装包（Inno Setup 6）
+
+```powershell
+cd standalone
+npm run build:installer   # 需要 Inno Setup 6；先 npm run build:dist；或 npm run build:all
+```
+
+产物：`standalone/dist/installer/AiPi-Workbench-Setup-0.1.0.exe`（114,987,440 字节，约 109.7 MB），脚本 [standalone/installer.iss](standalone/installer.iss)。
+默认按当前用户安装到 `%LOCALAPPDATA%\Programs\AiPi Workbench`（不需要管理员），创建开始菜单快捷方式、可选桌面快捷方式（默认勾选）、卸载器；快捷方式与安装后启动项均带 `--no-sandbox`（本机必须）。
+安装包和卸载器未做代码签名。`build-installer.cjs` 会在 `%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe` 等常见位置找 ISCC，可用环境变量 `ISCC` 指定。
+
+## 日常测试
+
+在 `standalone/` 下：
+
+| 命令 | 覆盖 | 结果（本轮） |
+|---|---|---|
+| `npm run test:smoke` | S1 独立壳：页面/9 插件/默认画布/代码视图/弹窗/独立插件 API 等 | 28 PASS |
+| `npm run test:s2` | S2 工程文件/自动恢复/窗口状态/单实例/安全/关闭确认/布局等 | 80 PASS |
+| `npm run test:s3` | S3 独立 AI 对话（本地 mock OpenAI 兼容 provider；错误/重试/会话/重启） | 57 PASS |
+| `npm run test:s4` | S4 打包产物验收（需先 `build:dist`） | 29 PASS |
+
+测试证据在 `docs/standalone-electron/milestones/`（每里程碑 `S*-evidence.md`、独立 `S*-test.md`、`S*-review.md`；证据输出 `milestones/evidence/`）。
+S1–S3 每个里程碑都经过独立 Tester + Reviewer 双 PASS；详见 PLAN §9。根 `node scripts/check.mjs`（旧 DSH 插件的静态检查）目前仍通过。
+
+## 功能（S1–S3）
+
+- **独立 Electron 壳 + 核心工作台**：保留原工作台界面（画布、9 个内置硬件插件、属性、规则、代码/预览等）；Electron 主进程起仅监听 `127.0.0.1` 随机端口的本地宿主服务，安全窗口（contextIsolation、禁 nodeIntegration、sandbox、CSP 最小化）；
+  每启动会话 token（HttpOnly cookie）保护页面/API，校验 Host/Origin/Content-Type；独立插件注册表（清单白名单、Windows 保留名、内置 id 不可覆盖）。
+- **工程文件与数据生命周期**：原生 Electron 主进程完成 `.aipi` 打开/保存（只允许覆盖经对话框/会话授权过的路径）、`userData/autosave.aipi` 自动保存草稿（跨随机端口/重启恢复）、`session.json` 文件绑定与规范指纹（dirty 按最近显式保存/打开比较，不含自动适应的 view）、最近文件下拉、保存路径显示、未保存关闭确认、窗口大小/位置记忆、单实例锁、权限默认拒绝。
+- **独立 AI 对话面板**（替换 DSH 会话占位）：自有欢迎区、消息气泡、新对话/会话切换、Provider 设置（默认 DeepSeek `https://api.deepseek.com` / `deepseek-chat`，可填任意 OpenAI 兼容 baseURL/model/apiKey）、无 Key 引导、错误重试（401/429/网络/超时）、非流式主进程请求。对话历史与设置只落本机 userData。
+- 非目标：不生成可执行逻辑文件；不做 AI 自动改画布/工具编排/RAG；不改 AiPi-OS。工具栏「连接设备/下发到设备」仍是原 UI 演示。
+
+## 数据位置与隐私
+
+默认应用数据目录：`%APPDATA%\aipi-workbench`（可用 `AIPI_WORKBENCH_USER_DATA` 覆盖，测试用）：
+
+- `autosave.aipi` 草稿；`session.json` 上次文件绑定/基线；`recent-files.json` 最近文件；`window-state.json` 窗口状态。
+- `plugins/` 已安装的自定义插件清单；`chat-settings.json` Provider 设置（**API Key 明文存本地 userData**，未用 OS 密钥链；不写日志）；`chat-state.json` 对话历史。
+- 不读写 `%DSH_HOME%`、不加载 DSH 账号/会话。旧 DSH 插件若仍被安装则是另一套 legacy，不会参与独立应用运行。
+
+## 已知限制 / 未验证
+
+- **普通桌面默认启动、默认 AppData 路径、真实 OS 原生保存/打开对话框与关闭确认框的真人点击**未在本 agent 沙箱验证（自动测试用未打包测试钩子/运行期 dialog 桩/固定路径或会话授权路径；打包后测试钩子禁用）。本机实测必须加 `--no-sandbox` 才启动（打包版用 `启动小安派工作台.cmd`）。
+- **真实 DeepSeek/第三方 provider 未验证**：本机没有 API Key，只用本地 mock OpenAI 兼容服务测了请求/错误/重试/历史。真实 HTTPS 连通性与模型名/配额未验证。
+- API Key 明文存本地 userData；非流式；无停止生成/删除会话入口；`getSettings` 会把 apiKey 回传渲染层用于设置表单；响应体无严格上限；>10 万字符回复会截断；损坏 state 静默重置；200 会话上限通过全局错误提示且无删除入口。
+- 打包态验收用种子化的 session/recent 工程绕过原生文件对话框；未测多显示器边缘、最大化恢复、长路径等系统级边界。
+- 已知非阻塞 UI/数据残余：1180 宽窗口 `.aipi-saved-path` 与居中工程名有约 68px 重叠；`writeDraft` 与 `saveSession` 两个 IPC 非原子；窗口状态上限/退出时 server close await 未做；tipLinked 文案仍写「自动保存到该文件」；`view` 不参与 dirty；部分测试有恒真截图断言/固定桩。
+- 更完整未验证清单见各里程碑证据与测试/评审报告。
+
+## 目录
 
 ```
 AiPi-Workbench/
-├─ index.js            宿主半边（Host）：目前只做装配日志，预留串口/校验/下发
-├─ lib/client.js       浏览器半边（Client）：整块工作台界面，手写 bundle，无构建
-├─ cordis.patch.yml    bundle patch：往 profile 里插一条 loader 行
-├─ package.json        dsh.bundle / dsh.client 声明
-├─ scripts/check.mjs   静态装配检查（npm run check）
-└─ assets/             设计参考稿（design-reference.html）
+├─ standalone/                 独立 Electron 应用（主交付）
+│  ├─ main.cjs / preload.cjs   主进程（窗口/文件 IPC/会话授权/关闭确认/单实例）与最小 preload
+│  ├─ server.cjs               127.0.0.1 随机端口本地宿主（静态/插件 API/agent 空轮询）
+│  ├─ chat-host.cjs            S3 对话宿主（设置/历史/主进程 HTTP）
+│  ├─ renderer/                index.html、boot.js、start.js、chat.js、theme.css、vendor(React 18 UMD)
+│  ├─ build-dist.cjs           S4 便携打包脚本
+│  ├─ smoke-test.cjs / s2-test.cjs / s3-test.cjs / s4-test.cjs
+│  └─ README.md                独立应用开发/测试说明
+├─ lib/client.js               工作台界面（DSH 插件时代共享；独立版由 renderer/start.js 以最小适配启动）
+├─ assets/ plugins 清单等      工作台插件库资源
+├─ docs/standalone-electron/   新方向计划与 S1–S4 证据、测试、评审报告
+├─ docs/legacy-dsh-plugin.md   旧 DSH 插件版 README 存档
+├─ index.js / package.json / cordis.patch.yml / locale/   旧 DSH 插件（legacy）
+└─ docs/PUBLISH.md             旧 DSH 插件发布说明（历史，已标注）
 ```
 
-## 怎么装进 DSH
+## 旧 DSH 插件（legacy）
 
-插件是标准的三件套：`package.json` 的 `dsh.bundle.patch` + `dsh.client`、一条 `cordis.patch.yml` 插入行、一个能被模块加载器接住的 `lib/client.js`。
-
-**装到哪个 profile**：`desktop`（Electron 桌面端）这名字由 Electron 把持，CLI 明确拒绝对它做插件管理。所以本地联调一律用 `web` profile，装好后用 `dsh web` 打开验证；要进桌面端，走「自有 fork 在构建期打包」这条路（见项目文档《上位机软件》§2.2）。
-
-```sh
-# 1) 本地连到 web profile（pnpm 转发）
-dsh plugin --profile web add "D:\Users\Seahi\Desktop\项目文档\下一代开源硬件\AiPi-Workbench"
-
-# 2) 把包名加进 profile 的 bundles
-#    %DSH_HOME%\profiles\web\package.json → dsh.profile.bundles 里加 "aipi-workbench"
-
-# 3) 起 web
-dsh web
-```
-
-## 工程文件（`.aipi`）
-
-工具条左侧：**新建 / 打开 / 保存**，快捷键 `Ctrl+N` / `Ctrl+O` / `Ctrl+S`（`Ctrl+Shift+S` 另存为）。
-
-工程就是一份 JSON（`format: aipi-workbench-project`, `version: 1`）：
-
-```json
-{ "meta": { "name": "自动迎宾装置" },
-  "nodes": [{ "pluginId": "axk-radar", "x": 22, "y": 62, "rot": 0, "uart": 1, "side": "right" }],
-  "view": { "mode": "preview", "leftWidth": 232, "chatWidth": 404 },
-  "device": { "connected": false } }
-```
-
-连线**不单独存**——由每个插件的 `uart`（占用主机第几路）和 `side`（从哪个 Type-C 口出线）推导，避免两处真值打架。
-
-**自动保存**：改动后 900ms 落盘。有文件句柄（走过一次「保存」）就写回原文件；没有句柄则写 `localStorage`，下次打开自动恢复并提示。
-
-## 多语言
-
-界面语言**跟随 DSH**：读 `<html lang>`（DSH 切语言时会改它），用 `MutationObserver` 监听变化实时重渲染。
-
-- 词表在 `lib/client.js` 的 `STRINGS`（`zh` / `en`），`t('key', {n})` 取词
-- 插件目录自带英文名（`nameEn` / `descEn` / `catEn` / `authorEn`），`pl(p)` 按语言取
-- 目前覆盖：工具条、插件库与分类、画布节点/主机接口文案、属性面板、主要提示与 toast；
-  校验清单和少数长提示仍是中文，后续补
-
-## 开发
-
-客户端 `lib/client.js` 是**手写 bundle**：没有 `import`/`export`、没有 JSX、没有构建步骤。整份文件包在
-
-```js
-window.__ModuleLoader__.load({ id: 'aipi-workbench', factory: (require) => { ... } })
-```
-
-里，只能用 `require('react')`。改完存盘，配合宿主的客户端插件 HMR 可以直接刷新面板；没有 HMR 就刷新页面。
-
-装配自检（不启动 DSH 也能跑）：
-
-```sh
-npm run check   # 校验 bundle id、apply/inject、两个座位、导轨名、disposer 释放
-```
-
-生成单文件预览页（不启动 DSH 也能看界面）：
-
-```sh
-# 用 DSH 的 preview 工具，或手工：
-# preview gen(plugin=<本目录>) → assets/preview.html
-```
-
-## 现在做到哪一步（诚实版）
-
-**真的能用**：拖拽加节点、插件按 6 路 UART 插到主机（自动分配 / 拖拽换通道 / 超额拒绝）、选中与属性面板、**点插件栏卡片也在右侧看属性**、**选中节点按空格旋转 90°（文字始终正向）**、预览/代码切换、静态校验 8 条、模拟设备连接与下发进度、内嵌真实会话。
-
-**还是假的**：
-- 工具栏的「连接设备 / 下发到设备」**是模拟**（浏览器拿不到 COM 口）；真实串口能力在宿主半边，通过 workbench_serial_* / workbench_push 提供；
-- 能力清单是内置目录（能力名与 `06_工程资产/v0/data/registry.json` 同源），**没有真正枚举底板插件**；
-- 代码页的 DSL 是由画布关系即时拼的骨架，**不是真正的编译器输出**；
-- 除主机与雷达/灯/语音外的 5 个插件是占位条目，作者与价格均为示例。
-
-这些都要等宿主半边接上串口、注册表、校验与仿真之后才有意义——不要在演示里说成已完成。
-
-## 许可
-
-MIT
-
-## Agent 通道（让 DSH 直接操作工作台）
-
-宿主半边 `index.js` 把工作台暴露成工具，浏览器半边 `lib/client.js` 轮询执行：
-
-```
-Agent ──tool──▶ index.js ──队列──▶ GET /aipi-workbench/agent/poll
-                     ▲                        │
-                     └── POST /result ◀── 执行（React 状态）──┘
-```
-
-| 工具 | 作用 |
-|---|---|
-| `workbench_state` | 读画布：主机与插件、每路 UART 占用、规则、插件目录（可用 id + 事件/参数） |
-| `workbench_add_plugin` | 放一个插件到画布（自动找空闲 UART） |
-| `workbench_remove_plugin` | 移除插件并释放通道 |
-| `workbench_set_rules` | 整体替换逻辑规则（`uart/event/then[{uart,action,args}]`） |
-
-约束与坑：
-
-- **面板没打开时命令没人执行**：工具会等 12s 然后返回「工作台没有响应」，不会假装成功。
-- **只能有一个实例轮询**：工作台可能被挂载多份（侧栏预览 / 主画布），多个轮询者会把命令随机分到不同的状态副本（实测 `nodes` 在 3/4 之间跳）。现在只有可见实例能拿到通道（`window.__aipiAgentOwner`）。
-- 工具输出统一是 `{ summary, json }`：DSH 要求每个工具声明 `output.schema + render`，所以结构化数据放在 `json` 字符串里。
-- `/agent/dev` 是本机自测入口，和工具走同一条队列，方便用脚本验证整条链路。
-
-### 工具清单（13 个）
-
-| 工具 | 作用 |
-| --- | --- |
-| workbench_state | 读画布：主机与插件、每路 UART、规则、插件目录（可用 id + 事件/参数） |
-| workbench_add_plugin | 放一个插件到画布（自动找空闲 UART） |
-| workbench_remove_plugin | 移除插件并释放通道 |
-| workbench_set_rules | 整体替换逻辑规则 |
-| workbench_validate | 静态校验，返回 passed 与 issues |
-| workbench_compile | 编译成下发 DSL（channels + rules）并返回摘要 |
-| workbench_simulate | 只读仿真，返回按时间排序的执行步骤 |
-| workbench_save_project | 导出 .aipi 并写到宿主磁盘 |
-| workbench_open_project | 从宿主磁盘读 .aipi 并载入工作台 |
-
-一条最小闭环（Agent 视角）：
-
-1. workbench_state 看画布与目录
-2. workbench_add_plugin 摆上雷达与灯
-3. workbench_set_rules 写规则
-4. workbench_validate 校验通过
-5. workbench_compile 拿 DSL
-6. workbench_save_project 存盘
-
-### 串口服务
-
-宿主侧用 `serialport`（`optionalDependencies`，装不上插件照常启动）提供四个工具：
-
-| 工具 | 作用 |
-| --- | --- |
-| workbench_serial_ports | 枚举 COM 口 |
-| workbench_push | 编译 → 打 AIPI 帧 → 写串口 → 读回 self-test；`dry:true` 只打包 |
-| workbench_serial_read | 打开串口读 N 毫秒日志 |
-| workbench_serial_close | 关闭连接 |
-
-帧格式（`export function frameDsl` 可直接单测）：
-
-```
-'AIPI' | ver(1) | type(1=DSL) | len(u32 LE) | payload(UTF-8 JSON) | checksum(u16 LE = 字节和)
-```
-
-自测：`node scripts/check.mjs` 里有打包/解包往返断言（magic、长度、payload、校验和、总长）。
-
-## 单文件界面预览
-
-不想装宿主、只想看界面时，可以生成一个**自包含的 HTML**（内联 React 与插件代码，双击即开、离线可用）：
-
-```powershell
-node scripts/make-preview.mjs            # 产物：docs/preview.html
-```
-
-- 首次使用需准备 React 18 的 UMD 两份文件（`react.js` / `react-dom.js`），脚本会提示放哪里
-- 预览页复用真实 `lib/client.js`，只是把宿主面（`__ModuleLoader__` / `require('react')` / `ctx.slots`）mock 掉
-- 会话区是静态占位（真实环境里是 DSH 原生会话），并补了一套与深色 DSH 等价的主题变量
-- 页面顶部有错误面板：渲染失败会直接显示原因，不会白屏
-
-## 硬件插件注册机制
-
-硬件插件不再写死在界面代码里：目录来自**宿主侧的注册表**，界面只负责读取与展示。
-
-### 清单格式（`aipi-plugin.json`）
-
-```json
-{
-  "schema": 1,
-  "id": "my-sensor",
-  "name": "光照传感器",
-  "nameEn": "Light sensor",
-  "version": "0.3.0",
-  "category": "传感器",
-  "icon": "temp",
-  "iconSvg": "<svg…>",
-  "npmName": "aipi-plugin-my-sensor",
-  "description": "…",
-  "capability": {
-    "cap": "sensor.read_lux",
-    "type": "sensor",
-    "events": ["lux_change"],
-    "params": []
-  }
-}
-```
-
-字段说明：`id` 唯一且只含字母/数字/点/下划线/短横线；`version` 用于版本检查；`npmName` 可选，填了才能在「检查更新」里查到 npm 上的新版本；`icon` 可用内置图标键，`iconSvg` 可直接给 SVG。
-
-### 存放位置
-
-| 来源 | 路径 |
-|---|---|
-| 内置 | 随包的 `assets/plugins/builtin.json` |
-| 已安装 | `$DSH_HOME/aipi-workbench/plugins/<id>/aipi-plugin.json` |
-
-同 id 时已安装的覆盖内置，方便更新内置插件的数据。
-
-### 注册方式
-
-- **界面**：插件库标题栏的「＋」→ 填名称 / id / 版本 / 分类 / 能力 / 事件 / 参数 / 描述 / 图标 / npm 包名 → 注册；面板里还能看到「已注册 + 版本」列表、检查更新、删除自装插件
-插件面向用户共创：写一份清单即可分享，详见 [docs/PLUGIN-AUTHORING.md](docs/PLUGIN-AUTHORING.md)（含字段说明、GitHub 链接与 npm 两种分享方式、模板）。
-
-- **接口**：宿主提供三条路由，供界面与脚本使用
-  - `GET  /aipi-workbench/plugins` 列出合并后的插件
-  - `POST /aipi-workbench/plugins/install` 传 `{ manifest }` 注册、传 `{ remove: id }` 删除（内置不可删）
-  - `GET  /aipi-workbench/plugins/updates` 对声明了 npm 包的插件查最新版本
-
-插件是**纯数据**，注册过程中不执行任何插件代码；读取失败或没有宿主路由时，界面回退到内置目录，保证离线可用。
+2026-12-15 16:31 前的工作台以 DSH 插件形态交付；该路线已归档。根 `index.js`、`package.json`、`cordis.patch.yml`、`locale/` 与相关文档仍保留，供旧 profile 回退/参考；独立应用不引用它们。旧文档见 [docs/legacy-dsh-plugin.md](docs/legacy-dsh-plugin.md) 与 [docs/desktop-adaptation/PLAN.md](docs/desktop-adaptation/PLAN.md)（历史归档）；旧 DSH 插件发布说明见 [docs/PUBLISH.md](docs/PUBLISH.md)（已标历史，不再是当前发布路径）。

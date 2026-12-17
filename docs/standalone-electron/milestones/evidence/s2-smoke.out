@@ -1,0 +1,81 @@
+PASS 独立应用启动（userData 在隔离目录）
+PASS 单实例：第二次启动很快退出且不开放第二窗口 :: exited=0 cdp=false
+PASS 单实例：第一个实例仍存活且页面可交互
+PASS 初始画布 4 个节点 :: 4
+PASS 全新 userData 首次启动等待布局稳定后不误显示 dirty :: 未命名工程
+PASS 初始草稿已由 autosave 防抖写出
+PASS B8 全新工程干净关闭后重开仍不 dirty（未命名草稿恢复） :: 未命名工程
+PASS 未授权 path 不能绕过保存对话框写任意文件 :: {"ok":false,"error":"未授权的文件路径：只能覆盖经保存/打开对话框授权过的文件"}
+PASS 点「保存」成功
+PASS 原生保存桩写出 .aipi 文件 :: D:\Users\Seahi\Desktop\项目文档\下一代开源硬件\AiPi-Workbench\standalone\.smoke-s2-4HRepE\roundtrip.aipi
+PASS 保存文件是合法 aipi 工程（4 节点） :: nodes=4
+PASS 保存后工程名是文件名而非完整路径
+PASS 首次保存文件内 meta.name 也是 roundtrip（不滞后） :: roundtrip
+PASS 保存后 dirty 指示清除 :: roundtrip
+PASS 工具栏显示已保存完整路径 :: D:\Users\Seahi\Desktop\项目文档\下一代开源硬件\AiPi-Workbench\standalone\.smoke-s2-4HRepE\roundtrip.aipi
+PASS 最近文件记录含 roundtrip.aipi :: [{"path":"D:\\Users\\Seahi\\Desktop\\项目文档\\下一代开源硬件\\AiPi-Workbench\\standalone\\.smoke-s2-4HRepE\\roundtrip.aipi","name":"roundtrip.aipi"}]
+PASS 最近文件下拉已出现
+PASS 点插件卡片后出现「放到画布」
+PASS 加到画布后 5 个节点 :: 5
+PASS 自动保存草稿写入 userData/autosave.aipi（900ms 防抖） :: D:\Users\Seahi\Desktop\项目文档\下一代开源硬件\AiPi-Workbench\standalone\.smoke-s2-4HRepE\autosave.aipi
+PASS 草稿内容与画布一致（5 节点）
+PASS 改画布后草稿已自动保存，但文件 dirty 标记仍在 :: roundtrip •
+PASS 自动保存草稿后磁盘 .aipi 仍是旧 4 节点（草稿≠已保存文件）
+PASS 再次点「保存」覆盖同一文件（无需新对话框）
+PASS 保存文件更新为 5 节点
+PASS 保存文件的 meta.name 是 roundtrip :: roundtrip
+PASS 第二次保存后 dirty 标记清除 :: roundtrip
+PASS 无 console error / 未捕获异常（第一次会话）
+PASS 窗口状态文件已写（窗口/位置记忆的基础） :: D:\Users\Seahi\Desktop\项目文档\下一代开源硬件\AiPi-Workbench\standalone\.smoke-s2-4HRepE\window-state.json
+PASS 窗口状态含 width/height/maximized :: {"x":560,"y":270,"width":1440,"height":900,"maximized":false}
+PASS 重启后恢复窗口大小/位置 :: {"x":180,"y":140,"w":1180,"h":760}
+PASS 重启后（新随机端口）草稿自动恢复为 5 节点 :: 5
+PASS 重启后会话基线加载：工程名 roundtrip 且 dirty 清除 :: roundtrip
+PASS 1180 宽窗口工具栏按钮保持单行（最近文件/路径控件不挤成竖排） :: [{"t":"新建","top":7,"h":29},{"t":"打开","top":7,"h":29},{"t":"保存","top":7,"h":29},{"t":"连接设备","top":6,"h":31},{"t":"支持","top":6,"h":31},{"t":"下发到设备","top":6,"h":31}]
+PASS 重启后点「保存」仍覆盖会话里的同一已授权文件
+PASS 重启后保存写入成功（文件 savedAt 更新）
+PASS 重启后再加插件到 6 节点
+PASS 重启后编辑显示 dirty 标记（草稿保存不清 dirty）
+PASS 最近文件下拉可选并触发打开
+PASS 从最近文件打开 savedFile 后回到 5 节点 :: 5
+PASS 打开后工程名 roundtrip 且不含路径 :: roundtrip
+PASS 无 console error / 未捕获异常（重启会话）
+PASS 拒绝安装覆盖内置插件的同名 id :: {"ok":false,"error":"内置插件 id 不可覆盖；请使用不同的 id"}
+PASS 拒绝 capability.events 含非字符串 :: {"ok":false,"error":"capability.events 的元素必须是非空字符串（≤80 字符）"}
+PASS 拒绝 Windows 保留名 / 尾部点 id :: {"ok":false,"error":"id 只能包含字母、数字、点、下划线和短横线，且不能是 Windows 保留名或以点结尾"}
+PASS 拒绝 Windows 保留名变体 CON.txt :: {"ok":false,"error":"id 只能包含字母、数字、点、下划线和短横线，且不能是 Windows 保留名或以点结尾"}
+PASS 拒绝 Windows 保留名变体 con.foo :: {"ok":false,"error":"id 只能包含字母、数字、点、下划线和短横线，且不能是 Windows 保留名或以点结尾"}
+PASS 拒绝 Windows 保留名变体 COM1.txt :: {"ok":false,"error":"id 只能包含字母、数字、点、下划线和短横线，且不能是 Windows 保留名或以点结尾"}
+PASS 拒绝 Windows 保留名变体 aux.log :: {"ok":false,"error":"id 只能包含字母、数字、点、下划线和短横线，且不能是 Windows 保留名或以点结尾"}
+PASS 后端拒绝删除内置插件 :: {"ok":false,"error":"内置插件不能删除"}
+PASS 内置目录未被污染（9 个，雷达名字原样） :: {"count":9,"radar":"雷达模组"}
+PASS icon="__proto__" 被归一化为安全图标（不再白屏） :: {"ok":true,"installed":{"id":"bad-icon","name":"Bad icon","nameEn":"Bad icon","cat":"其它","catEn":"其它","icon":"relay","iconSvg":null,"cap":"x.y","capType":"sensor","io":{"out":["a"]
+PASS 安装带 __proto__ icon 的清单后重载页面不白屏
+PASS 旧/坏已装清单读取时也被规范化（icon 安全） :: {"count":11,"legacy":"relay"}
+PASS 清理后插件回到 9 个 :: {"count":9}
+PASS 页面获得了 HttpOnly 会话 cookie :: cookie ok
+PASS 无 token/cookie 打不开页面 (403) :: 403
+PASS 无 cookie 的 API 请求被拒 (401) :: 401
+PASS Host: evil.example 被拒 (403) :: 403 forbidden host
+PASS Origin 为 https://evil.example 的 POST 被拒 (403) :: status=403
+PASS text/plain 的 POST 被拒 (415) :: status=415
+PASS 同源 JSON POST + cookie 可安装（加 csrf-evil 成功） :: {"ok":true,"installed":{"id":"csrf-evil","name":"x","nameEn":"x","cat":"其它","catEn":"其它","icon":"relay","iconSvg":null,"cap":"x.y","capType":"sensor","io":{"out
+PASS 合法安装后列表 count=10 且 csrf-evil 在 :: {"count":10,"id":"csrf-evil"}
+PASS 读取含非法 rule 的 .aipi：点「打开」(stub path) 成功派发
+PASS 非法 rule 不导致白屏，工作台仍渲染
+PASS 读取坏 rule 后无 console error / 未捕获异常
+PASS S2 截图保存 :: D:\Users\Seahi\Desktop\项目文档\下一代开源硬件\AiPi-Workbench\docs\standalone-electron\screenshots\s2-save-open.png
+PASS race：初启 A 保存 4 节点
+PASS race：A 保存为 5 节点
+PASS R2 打开 B 后 80ms 内退出：草稿已立即 flush 为 B（4 节点） :: nodes=4
+PASS R2 退出时 session 已指向 B.aipi :: D:\Users\Seahi\Desktop\项目文档\下一代开源硬件\AiPi-Workbench\standalone\.smoke-s2-4HRepE\race\B.aipi
+PASS R2 重启后显示 B 的 4 节点（不被 A 旧草稿污染） :: B
+PASS R2 重启后保存路径为 B.aipi
+PASS R1 草稿缺失：重启回退到 session 文件 B 的 4 节点 :: 4 B
+PASS R1 草稿缺失：不以默认画布 dirty 状态绑定 B（不会覆盖真文件） :: B
+PASS R1 草稿损坏：重启同样回退到 B 文件 4 节点且不 dirty :: 4 B
+PASS R4 修改后为 5 节点并 dirty
+PASS B6 关闭确认选「放弃更改并关闭」后窗口真的关闭、进程退出 :: exitCode=0
+PASS R4 放弃更改时草稿被丢弃 :: missing
+PASS R4 重启后不恢复已放弃的 5 节点草稿：回到 B 的 4 节点 :: 4 B
+SUMMARY {"total":80,"failed":0,"screenshot":"D:\\Users\\Seahi\\Desktop\\项目文档\\下一代开源硬件\\AiPi-Workbench\\docs\\standalone-electron\\screenshots\\s2-save-open.png","userData":"D:\\Users\\Seahi\\Desktop\\项目文档\\下一代开源硬件\\AiPi-Workbench\\standalone\\.smoke-s2-4HRepE"}

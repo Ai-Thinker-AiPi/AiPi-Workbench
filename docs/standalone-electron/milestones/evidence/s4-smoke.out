@@ -1,0 +1,30 @@
+PASS 打包产物存在（AiPi-Workbench.exe） :: D:\Users\Seahi\Desktop\项目文档\下一代开源硬件\AiPi-Workbench\standalone\dist\AiPi-Workbench-win32-x64\AiPi-Workbench.exe
+PASS BUILD-INFO 记录 Electron 44.11.5 / Product :: {"electron":"44.11.5","version":"0.1.0","files":100,"bytes":386491027}
+PASS BUILD-INFO totalFiles/totalBytes 等于产物实际总数（含元数据） :: {"files":100,"bytes":386491027}
+PASS 可执行文件 SHA-256 与 BUILD-INFO 一致 :: 3AAE4FD845C1E6F7EE189992A835FD9E9E3647F3310C7B442F98F113783903F6
+PASS 产物使用 resources/app（不再有 default_app.asar）
+PASS resources/app/package.json main 指向 standalone/main.cjs
+PASS 打包资源包含 lib/client.js、assets、icon
+PASS 打包产物没有打包 node_modules（不依赖开发依赖）
+PASS 随产物提供带 --no-sandbox 的双击启动器（%~dp0 处理中文路径）
+PASS 打包应用启动并渲染 .aipi-wb
+PASS 打包应用 page URL 是本地随机端口
+PASS getInfo：standalone=true，rootDir 在打包 resources/app 内 :: {"rootDir":"D:\\Users\\Seahi\\Desktop\\项目文档\\下一代开源硬件\\AiPi-Workbench\\standalone\\dist\\AiPi-Workbench-win32-x64\\resources\\app","electron":"44.11.5"}
+PASS 打包 UI：9 插件卡片
+PASS 打包应用启动日志是 standalone host 且没有 DSH 路径
+PASS DSH 哨兵目录未被创建（不读写 DSH）
+PASS 打包构建禁用了测试钩子 closeWindow（ok:false） :: {"ok":false,"error":"only available in unpackaged test builds"}
+PASS 打包构建未授权 path 被拒且不写文件 :: {"ok":false,"error":"未授权的文件路径：只能覆盖经保存/打开对话框授权过的文件"}
+PASS 打包应用启动通过 session 回退载入 recent.aipi（2 节点） :: 2
+PASS 载入后工程名 recent、无 dirty 且显示保存路径
+PASS 打包应用可把插件放到画布（2→3 节点）
+PASS 打包应用可从最近文件下拉重新打开 recent.aipi（3→2 节点） :: 2
+PASS 再次到 3 节点并点击保存（走 session 授权路径）
+PASS 打包应用保存覆盖 recent.aipi 为 3 节点（无原生对话框）
+PASS 打包应用可保存 provider 设置（userData）
+PASS 打包应用独立聊天经主进程收到 mock 回复 :: packaged mock reply: 打包聊天测试
+PASS 打包聊天历史写入 userData/chat-state.json
+PASS 打包应用 console error / 未捕获异常为空
+PASS 打包态忽略 AIPI_WORKBENCH_TEST_SAVE_PATH（测试钩子未生效）
+PASS 打包应用截图保存 :: D:\Users\Seahi\Desktop\项目文档\下一代开源硬件\AiPi-Workbench\docs\standalone-electron\screenshots\s4-packaged.png
+SUMMARY {"total":29,"failed":0,"screenshot":"D:\\Users\\Seahi\\Desktop\\项目文档\\下一代开源硬件\\AiPi-Workbench\\docs\\standalone-electron\\screenshots\\s4-packaged.png","userData":"D:\\Users\\Seahi\\Desktop\\项目文档\\下一代开源硬件\\AiPi-Workbench\\standalone\\.smoke-s4-edinOT"}

@@ -1,0 +1,33 @@
+PASS app 启动并开放 CDP :: Chrome/152.0.7977.169
+PASS 页面标题 :: 小安派工作台
+PASS 页面 URL 是本地 127.0.0.1 的随机端口（非 DSH 端口） :: http://127.0.0.1:58626/?token=…
+PASS .aipi-wb 渲染且唯一 :: 1
+PASS 插件库卡片 9 个 :: 9
+PASS 默认画布（主机 + 雷达/灯/语音，已接 3/6）
+PASS 逻辑区有 4 条自动推断规则 :: 逻辑
+4 条规则
+固化为规则
+＋ 规则
+卡片
+PASS 独立对话占位存在（不渲染 DSH 会话）
+PASS 页面自身错误收集为空 :: []
+PASS preload 只暴露最小 app-info :: {"name":"AiPi Workbench","version":"0.1.0","electron":"44.11.5","platform":"win32","userDataDir":"D:\\Users\\Seahi\\Desktop\\项目文档\\下一代开源硬件\\AiPi-Workbench\\standalone\\.smoke-bBoRi
+PASS 切到「代码」显示 code 视图并可切回 :: codeClicked=true codeShown=true
+PASS 点温湿度插件卡片后属性显示其能力
+PASS 「添加插件」弹窗可开可关 :: add=true open=true close=true closed=true
+PASS 插件 API 返回 9 个内置插件 :: {"ok":true,"count":9,"dir":"D:\\Users\\Seahi\\Desktop\\项目文档\\下一代开源硬件\\AiPi-Workbench\\standalone\\.smoke-bBoRiR\\plugins"}
+PASS 插件安装目录在临时 userData 下 :: D:\Users\Seahi\Desktop\项目文档\下一代开源硬件\AiPi-Workbench\standalone\.smoke-bBoRiR\plugins
+PASS POST /plugins/install 可安装本地清单 :: {"ok":true,"installed":{"id":"smoke-custom","name":"冒烟测试插件","nameEn":"冒烟测试插件","cat":"传感器","catEn":"传感器","icon":"relay","iconSvg":null,"cap":"sensor.smoke","capType":"sensor","io":{
+PASS 安装后列表含 smoke-custom (count=10) :: {"count":10,"has":true}
+PASS 可移除自装插件（回到 9 个） :: {"ok":true,"removed":"smoke-custom"}
+PASS GET /plugins/updates 返回 ok/数组（无 npmName 时无需联网） :: {"ok":true,"updates":[]}
+PASS agent poll 返回空队列数组（独立版无 Agent） :: []
+PASS standalone/package.json 不是 DSH 插件（无 dsh 字段） :: null
+PASS 真实浏览器控制台 error 为空
+PASS 未捕获异常为空
+PASS 截图已保存 :: D:\Users\Seahi\Desktop\项目文档\下一代开源硬件\AiPi-Workbench\docs\standalone-electron\screenshots\s1-standalone.png
+PASS 真实浏览器 console warning 为空（含 Electron CSP 警告）
+PASS 启动日志含 standalone host 且无 DSH :: [aipi-workbench] standalone host: http://127.0.0.1:58626/ userData: D:\Users\Seahi\Desktop\项目文档\下一代开源硬件\AiPi-Workbench\standalone\.smoke-bBoRiR
+PASS stdout/env 无 DSH 路径泄漏
+PASS electron 主进程/页面均在运行 :: exitCode=null
+SUMMARY {"total":28,"failed":0,"screenshot":"D:\\Users\\Seahi\\Desktop\\项目文档\\下一代开源硬件\\AiPi-Workbench\\docs\\standalone-electron\\screenshots\\s1-standalone.png","userData":"D:\\Users\\Seahi\\Desktop\\项目文档\\下一代开源硬件\\AiPi-Workbench\\standalone\\.smoke-bBoRiR","port":58624}

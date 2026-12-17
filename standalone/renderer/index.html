@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'">
+  <title>小安派工作台</title>
+  <link rel="icon" href="/icon.svg">
+  <link rel="stylesheet" href="/renderer/theme.css">
+</head>
+<body>
+  <div id="root"></div>
+  <div id="standalone-errors" aria-live="polite"></div>
+  <script src="/renderer/vendor/react.js"></script>
+  <script src="/renderer/vendor/react-dom.js"></script>
+  <script src="/renderer/boot.js"></script>
+  <script src="/lib/client.js"></script>
+  <script src="/renderer/chat.js"></script>
+  <script src="/renderer/start.js"></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+{
+  "name": "aipi-workbench-app",
+  "productName": "AiPi Workbench",
+  "version": "0.1.0",
+  "description": "小安派工作台 · 独立 Electron 桌面应用（不依赖 DeepSeek Harness）",
+  "private": true,
+  "type": "commonjs",
+  "main": "main.cjs",
+  "scripts": {
+    "dev": "node dev-launch.cjs",
+    "start": "node launch.cjs",
+    "start:direct": "electron .",
+    "test": "node smoke-test.cjs && node s2-test.cjs && node s3-test.cjs",
+    "test:smoke": "node smoke-test.cjs",
+    "test:s2": "node s2-test.cjs",
+    "test:s3": "node s3-test.cjs",
+    "build:dist": "node build-dist.cjs",
+    "build:installer": "node build-installer.cjs",
+    "build:all": "node build-dist.cjs && node build-installer.cjs",
+    "test:s4": "node s4-test.cjs"
+  },
+  "devDependencies": {
+    "electron": "44.11.5",
+    "rcedit": "5.0.2"
+  },
+  "dependencies": {
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

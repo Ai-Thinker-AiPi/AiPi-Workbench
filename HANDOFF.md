@@ -148,7 +148,7 @@ node ..\scripts\check.mjs   # 旧 DSH 插件静态检查（目前仍通过）
 - `writeDraft` 与 `saveSession` 是两个独立 IPC，非原子（崩溃在中间可能 draft 与 session 不一致）；`will-quit` 关 server 未 await；window-state 无上限；`tipLinked` 文案仍写“自动保存到该文件”。
 - `getSettings` 回传 apiKey；响应体无硬上限；>10 万字符模型回复截断边界；200 会话上限提示用全局 `fatal` 且**无删除会话入口**；损坏 state 被静默重置无备份；空会话保存 Key 的 hint 已修。
 - 一些测试含弱断言/截图恒真项；S4-test 的 `AIPI_WORKBENCH_TEST_SAVE_PATH` 检查没有走到 hook 分支（由 `closeWindow`/静态核对弥补）。详见各 `S*-review.md` 的 “残余/非阻塞”章节。
-- 当前未提交 git：整个 `standalone/`、`docs/standalone-electron/` 等新文件在 workspace 中；`git status` 有大量改动，无 tag/commit。**建议接手第一件事是 review diff 后提交基线/tag。**
+- 当前基线已提交并推送：2026-12-17 完成 4 个提交（`e15c785` 独立应用 → `86c1814` legacy 归档 → `8ac1186` 交接文档 → `2a24f57` CI），已打 tag `v0.1.0`（指向 `2a24f57`）并推送 `origin/main`；工作树 clean。后续提交请按 `docs/GIT-BASELINE.md` 的规范继续。
 
 ## 6. 建议的后续规划（非已排期里程碑，供交接讨论）
 

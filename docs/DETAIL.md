@@ -1,0 +1,1 @@
+![AiPi Workbench open in a DSH 0.3.0-rc.2 test instance: hardware plugin library on the left, a six-UART hub canvas in the middle, and the embedded conversation pane on the right](desktop-preview.png)

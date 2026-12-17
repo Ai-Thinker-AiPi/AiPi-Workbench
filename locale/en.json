@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "AiPi Workbench",
+    "description": "A visual hardware workbench for Ai-Thinker AiPi boards. Open it from the “AiPi Workbench” entry in the left rail: place the six-UART hub and hardware plugins on the canvas, edit event-to-action rules, and preview the wiring. Projects can be saved and reopened as .aipi files; AI sessions can use workbench tools to read and edit the same canvas. The connect-device and push buttons are still demonstrations; executable logic-file output is not implemented yet.",
+    "detail": "docs/DETAIL.md"
+  }
+}

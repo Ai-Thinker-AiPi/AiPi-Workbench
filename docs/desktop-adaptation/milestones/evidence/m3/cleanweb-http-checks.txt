@@ -1,0 +1,4 @@
+root_status=200
+boot_has_aipi=True
+plugins_ok=True plugins_count=9
+serial_dev_ok=True summary=串口：2 个 error=

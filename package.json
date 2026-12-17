@@ -1,13 +1,15 @@
 {
   "name": "aipi-workbench",
-  "version": "0.0.1",
-  "description": "小安派工作台（AiPi Workbench，DSH 插件）：左侧硬件插件库、中间编排画布、右侧属性，右栏内嵌 DSH 的真实会话；把硬件插件拖进画布连线，生成逻辑并下发到底板。",
+  "version": "0.0.2",
+  "description": "小安派工作台（AiPi Workbench，DSH 插件）：左侧硬件插件库、中间编排画布、右侧属性，右栏内嵌 DSH 的真实会话；连接设备/下发目前是交互演示，尚不生成可执行逻辑文件。",
   "type": "module",
   "main": "index.js",
   "exports": {
     ".": "./index.js",
     "./client": "./lib/client.js",
     "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
     "./package.json": "./package.json"
   },
   "files": [
@@ -15,13 +17,27 @@
     "lib",
     "cordis.patch.yml",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "assets/plugins/builtin.json",
+    "assets/templates/aipi-plugin/aipi-plugin.json",
+    "locale/en.json",
+    "locale/zh.json",
+    "icon.svg",
+    "docs/DETAIL.md",
+    "docs/DETAIL.zh.md",
+    "docs/desktop-preview.png",
+    "docs/PLUGIN-AUTHORING.md",
+    "scripts/check.mjs"
   ],
   "engines": {
-    "dsh": ">=0.1.7-rc.2"
+    "dsh": "^0.3.0-rc.2"
   },
   "scripts": {
-    "check": "node scripts/check.mjs"
+    "check": "node scripts/check.mjs",
+    "check:legacy": "node scripts/check.mjs",
+    "app:dev": "npm --prefix standalone run dev",
+    "app:test": "npm --prefix standalone test",
+    "app:build": "npm --prefix standalone run build:all"
   },
   "dsh": {
     "bundle": {

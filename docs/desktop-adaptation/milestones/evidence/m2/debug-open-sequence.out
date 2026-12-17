@@ -1,0 +1,20 @@
+rail click: ok
+after rail: {"url":"http://127.0.0.1:3198/","wb":true,"wbLen":725,"bodyTail":"=开\n语音播报\nAi-WV01-32S 语音 · UART3 · prompt=\n雷达模组\n有人离开\nUART1\n开灯\n灯 / 继电器 · UART2 · on=开\n语音播报\nAi-WV01-32S 语音 · UART3 · prompt=","hasErr":false}
+dev workbench_state 141ms => ok=true 工作台：4 个节点、0 条规则
+=== open rule-test ===
+dev workbench_open_project 354ms => ok=true 已载入 D:\Users\Seahi\AppData\Local\Temp\aipi-dsh-m2\desktop-rule-test.aipi
+dev workbench_state 158ms => ok=true 工作台：5 个节点、1 条规则
+dom after rule-test: {"url":"http://127.0.0.1:3198/","wb":true,"wbLen":644,"bodyTail":"标准模式\n暂无子任务\n描述你想要构建的内容, / 调用指令, @ 文件或对话\n工作区内修改\n请选择模型\n逻辑\n1 条规则\n＋ 规则\n卡片\n流图\n运行\n雷达模组\n有人靠近\nUART1\n✎\n×\n开灯\n灯 / 继电器 · UART2 · on=开","hasErr":false}
+=== open baseline ===
+dev workbench_open_project 284ms => ok=true 已载入 D:\Users\Seahi\AppData\Local\Temp\aipi-dsh-m2\desktop-baseline.aipi
+dev workbench_state 145ms => ok=true 工作台：4 个节点、0 条规则
+dom after baseline: {"url":"http://127.0.0.1:3198/","wb":true,"wbLen":749,"bodyTail":"=开\n语音播报\nAi-WV01-32S 语音 · UART3 · prompt=\n雷达模组\n有人离开\nUART1\n开灯\n灯 / 继电器 · UART2 · on=开\n语音播报\nAi-WV01-32S 语音 · UART3 · prompt=","hasErr":false}
+=== open rule-test-2 ===
+dev workbench_open_project 264ms => ok=true 已载入 D:\Users\Seahi\AppData\Local\Temp\aipi-dsh-m2\desktop-rule-test.aipi
+dev workbench_state 159ms => ok=true 工作台：5 个节点、1 条规则
+dom after rule-test-2: {"url":"http://127.0.0.1:3198/","wb":true,"wbLen":644,"bodyTail":"标准模式\n暂无子任务\n描述你想要构建的内容, / 调用指令, @ 文件或对话\n工作区内修改\n请选择模型\n逻辑\n1 条规则\n＋ 规则\n卡片\n流图\n运行\n雷达模组\n有人靠近\nUART1\n✎\n×\n开灯\n灯 / 继电器 · UART2 · on=开","hasErr":false}
+=== open baseline-2 ===
+dev workbench_open_project 294ms => ok=true 已载入 D:\Users\Seahi\AppData\Local\Temp\aipi-dsh-m2\desktop-baseline.aipi
+dev workbench_state 156ms => ok=true 工作台：4 个节点、0 条规则
+dom after baseline-2: {"url":"http://127.0.0.1:3198/","wb":true,"wbLen":749,"bodyTail":"=开\n语音播报\nAi-WV01-32S 语音 · UART3 · prompt=\n雷达模组\n有人离开\nUART1\n开灯\n灯 / 继电器 · UART2 · on=开\n语音播报\nAi-WV01-32S 语音 · UART3 · prompt=","hasErr":false}
+logs: []

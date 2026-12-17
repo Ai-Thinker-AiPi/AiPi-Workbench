@@ -1,0 +1,85 @@
+{
+  "format": "aipi-workbench-project",
+  "version": 1,
+  "savedAt": "2026-12-15T07:19:22.993Z",
+  "meta": {
+    "name": ""
+  },
+  "host": {
+    "id": "aipi-hub",
+    "uarts": 6
+  },
+  "nodes": [
+    {
+      "uid": "n2",
+      "pluginId": "aipi-hub",
+      "x": 243,
+      "y": 299,
+      "rot": 0,
+      "uart": null,
+      "side": "right"
+    },
+    {
+      "uid": "n1",
+      "pluginId": "axk-radar",
+      "x": 100,
+      "y": 570,
+      "rot": 0,
+      "uart": 1,
+      "side": "right"
+    },
+    {
+      "uid": "n3",
+      "pluginId": "axk-light",
+      "x": 534,
+      "y": 551,
+      "rot": 0,
+      "uart": 2,
+      "side": "right"
+    },
+    {
+      "uid": "n4",
+      "pluginId": "axk-wv01-32s",
+      "x": 130,
+      "y": 104,
+      "rot": 0,
+      "uart": 3,
+      "side": "right"
+    },
+    {
+      "uid": "n101",
+      "pluginId": "axk-temp",
+      "x": 508,
+      "y": 177,
+      "rot": 180,
+      "uart": 4,
+      "side": "right"
+    }
+  ],
+  "view": {
+    "mode": "preview",
+    "leftWidth": 232,
+    "chatWidth": 620
+  },
+  "logic": {
+    "rules": [
+      {
+        "id": "r1",
+        "uart": 1,
+        "event": "person_enter",
+        "then": [
+          {
+            "uart": 2,
+            "action": "light.set",
+            "args": {
+              "on": true
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "device": {
+    "connected": false
+  }
+}

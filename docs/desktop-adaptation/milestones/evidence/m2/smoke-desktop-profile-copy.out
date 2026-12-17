@@ -1,0 +1,14 @@
+URL: http://127.0.0.1:3198/
+BODY0: "新会话\nCtrl\n+\nAlt\n+\nN\n插件\n自动化任务\n小安派工作台\nWSL\n更多\n工作区\n默认工作区\n新会话\n更多\n探索未至之境\n预览版\n默认工作区\n标准模式\n暂无子任务\n描述你想要构建的内容, / 调用指令, @ 文件或对话\n工作区内修改\n请选择模型\n预览版说明\n\nDeepSeek Harness 目前的 0.2 版本仍处于预览阶段，还有许多地方需要持续改进和打磨，希望听取广大开发者和用户的反馈建议。现在，新的桌面端面向广泛用户，开发者相关的进阶功能可在配置中开启使用。预计 DeepSeek Harness 的产品功能以及插件 API 都会继续快速迭代、持续演化，并逐渐趋于稳定。\n\n我们期待与全球用户和开发者一起，在开源、可复用、可组合的基础设施之上，共同探索智能上限。欢迎大家用 DeepSeek Harness 将想法变成现实，与社区一起丰富插件生态。\n\n继续"
+shot 10-loaded.png
+click 继续 => BUTTON O0EOaW_button O0EOaW_primary O0EOaW_md XVcKbW_primary
+shot 11-after-continue.png
+BODY1: "新会话\nCtrl\n+\nAlt\n+\nN\n插件\n自动化任务\n小安派工作台\nWSL\n更多\n工作区\n默认工作区\n新会话\n更多\n探索未至之境\n预览版\n默认工作区\n标准模式\n暂无子任务\n描述你想要构建的内容, / 调用指令, @ 文件或对话\n工作区内修改\n请选择模型\n开始使用\n\n登录 DeepSeek 账号，或添加 API Key，即可开始使用。你的项目和文件保存在本地。\n\n添加 API Key\n登录"
+rail click => {"cls":"wtg9ga_panelRow","x":11,"y":190,"w":258,"h":32}
+AFTER RAIL: {"wb":true,"wbCount":1}
+shot 12-after-rail.png
+CHAT INSPECT: {"notes":[],"factories":["conversation.content","directory.browser","directory.browser.native"],"slots":["conversation.hero.frame","conversation.session","conversation.composer","conversation.hero.brand.mark","conversation.hero.workspace","conversation.hero.workspace.directoryFlow","conversation.hero.agentPreset","conversation.hero.options","conversation.input.dock","conversation.composer.bar","conversation.input.overlay","conversation.input.attachments","conversation.input.placeholder","conversation.input.permission","conversation.input.plan","conversation.input.left","conversation.input.right","conversation.input.model","conversation.input.activity"],"chatWrap":true,"chatText":"探索未至之境\n预览版\n默认工作区\n标准模式\n暂无子任务\n描述你想要构建的内容, / 调用指令, @ 文件或对话\n请选择模型","hasComposer":true,"composerText":"探索未至之境\n预览版\n默认工作区\n标准模式\n暂无子任务\n描述你想要构建的内容, / 调用指令, @ 文件或对话\n请选择模型","wbLen":725,"tail":"ype-C 6\n×\nAiPi-NodeMCU-Hub\n已接 3 / 6\n×\n雷达模组\nUART1\n×\n灯 / 继电器\nUART2\n×\nAi-WV01-32S 语音\nUART3\n属性\n雷达模组\naxk-radar\n分类\n传感器\n说明\n24GHz 人体感应，输出靠近/离开事件与距离。\n作者\n安信可官方\n能力\nradar.person_detect\nsensor\n可上报事件\nperson_enter\nperson_leave\n购买方式\n¥29\nAiPi-Radar-24G\n去官方店铺购买\n从画布移除\n探索未至之境\n预览版\n默认工作区\n标准模式\n暂无子任务\n描述你想要构建的内容, / 调用指令, @ 文件或对话\n请选择模型\n逻辑\n4 条规则\n固化为规则\n＋ 规则\n卡片\n流图\n运行\n雷达模组\n有人靠近\nUART1\n开灯\n灯 / 继电器 · UART2 · on=开\n语音播报\nAi-WV01-32S 语音 · UART3 · prompt=\n雷达模组\n有人离开\nUART1\n开灯\n灯 / 继电器 · UART2 · on=开\n语音播报\nAi-WV01-32S 语音 · UART3 · prompt="}
+MAIN anchors: []
+PANEL text: ["SCRIPT globalThis[\"__DSH_BOOT__\"] = {\"rev\":\"a7b5754ce5b8\",\"release\"","STYLE /* 配色全部取自 DSH 自己的语义令牌（--dsw-alias-*），深浅色主题由宿主切换，\n   插件不再自己写死","SPAN 小安派工作台","SPAN 硬件插件"]
+CONSOLE: []
+EXCEPTIONS: []

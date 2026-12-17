@@ -1,0 +1,61 @@
+{
+  "format": "aipi-workbench-project",
+  "version": 1,
+  "savedAt": "2026-12-15T07:19:13.989Z",
+  "meta": {
+    "name": ""
+  },
+  "host": {
+    "id": "aipi-hub",
+    "uarts": 6
+  },
+  "nodes": [
+    {
+      "uid": "n2",
+      "pluginId": "aipi-hub",
+      "x": 243,
+      "y": 299,
+      "rot": 0,
+      "uart": null,
+      "side": "right"
+    },
+    {
+      "uid": "n1",
+      "pluginId": "axk-radar",
+      "x": 16,
+      "y": 40,
+      "rot": 0,
+      "uart": 1,
+      "side": "right"
+    },
+    {
+      "uid": "n3",
+      "pluginId": "axk-light",
+      "x": 16,
+      "y": 180,
+      "rot": 0,
+      "uart": 2,
+      "side": "right"
+    },
+    {
+      "uid": "n4",
+      "pluginId": "axk-wv01-32s",
+      "x": 329,
+      "y": 104,
+      "rot": 0,
+      "uart": 3,
+      "side": "right"
+    }
+  ],
+  "view": {
+    "mode": "preview",
+    "leftWidth": 232,
+    "chatWidth": 620
+  },
+  "logic": {
+    "rules": []
+  },
+  "device": {
+    "connected": false
+  }
+}

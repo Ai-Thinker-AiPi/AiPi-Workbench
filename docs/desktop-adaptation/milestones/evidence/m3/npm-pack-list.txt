@@ -1,0 +1,16 @@
+package/assets/plugins/builtin.json
+package/assets/templates/aipi-plugin/aipi-plugin.json
+package/cordis.patch.yml
+package/docs/desktop-preview.png
+package/docs/DETAIL.md
+package/docs/DETAIL.zh.md
+package/docs/PLUGIN-AUTHORING.md
+package/icon.svg
+package/index.js
+package/lib/client.js
+package/LICENSE
+package/locale/en.json
+package/locale/zh.json
+package/package.json
+package/README.md
+package/scripts/check.mjs

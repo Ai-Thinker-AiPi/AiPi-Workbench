@@ -41,7 +41,7 @@ npm run test:smoke
 npm run test:s2
 ```
 
-`s2-test.cjs` 用隔离 userData 跑 80 项断言：单实例（第二次启动很快退出不另开窗口）、点「保存」经主进程 IPC 写 `.aipi`（4 节点，首次保存就写对 `meta.name`）、
+`s2-test.cjs` 用隔离 userData 跑 86 项断言：单实例（第二次启动很快退出不另开窗口）、点「保存」经主进程 IPC 写 `.aipi`（4 节点，首次保存就写对 `meta.name`）、
 「放到画布」加到 5 节点后自动保存草稿到 `userData/autosave.aipi`（此时磁盘 `.aipi` 仍是旧 4 节点且显示 dirty •）、
 再点保存覆盖同一文件并清 dirty、**关闭后用新随机端口重启自动恢复 5 节点且 dirty 基线恢复**、重启后点保存仍覆盖会话里的同一已授权文件（不重弹框）、
 从「最近文件」下拉重新打开已存文件回到 5 节点、工具栏显示保存路径、点「打开」（对话框桩）载入含非法 rule 的 `.aipi` 不白屏、窗口大小/位置恢复、
@@ -49,6 +49,7 @@ npm run test:s2
 会话 token（无 cookie 页面 403、API 401）、Host/Origin/Content-Type 检查（恶意外站 POST 403、text/plain 415、同源 cookie JSON POST 成功）。
 第二轮 gate 回归还覆盖：草稿缺失/损坏时回退到 session 指向的已保存文件（不再用默认画布覆盖真文件）、打开新文件后 80ms 内退出仍保持新文件的草稿/session 一致、
 原始关闭确认的「放弃更改并关闭」真的关闭窗口并丢草稿/重启不再恢复、1180 宽窗口工具栏单行布局、全新 userData 首启与未命名草稿重开均不误 dirty。
+B-03 还覆盖：1180 重启、1180 动态缩到 1024、对话栏拖到允许边界、1024 重开与 1024 长工程名下，工程名的可见矩形不与保存路径或右侧控件相交；长名在中间列内省略。
 截图 `../docs/standalone-electron/screenshots/s2-save-open.png`。
 
 > 说明：自动测试只在**未打包**时用测试环境变量 `AIPI_WORKBENCH_TEST_SAVE_PATH` / `AIPI_WORKBENCH_TEST_OPEN_PATH` 让主进程的文件对话框处理器直接返回固定路径

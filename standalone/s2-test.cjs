@@ -123,6 +123,37 @@ async function waitUntil(fn, timeout = 6000, interval = 150) {
     return false;
 }
 
+async function measureToolbarLayout(app) {
+    return JSON.parse(await app.ev(`JSON.stringify((() => {
+        const rect = (sel) => {
+            const el = document.querySelector(sel);
+            if (!el) return null;
+            const r = el.getBoundingClientRect();
+            return { x: +r.x.toFixed(1), y: +r.y.toFixed(1), w: +r.width.toFixed(1), h: +r.height.toFixed(1), right: +r.right.toFixed(1), bottom: +r.bottom.toFixed(1), scrollWidth: el.scrollWidth, clientWidth: el.clientWidth };
+        };
+        const wrap = rect('.aipi-proj-wrap');
+        const path = rect('.aipi-saved-path');
+        const name = rect('.aipi-proj-name');
+        const right = rect('.aipi-tool-right');
+        const overlapW = wrap && path ? Math.max(0, Math.min(wrap.right, path.right) - Math.max(wrap.x, path.x)) : -1;
+        const overlapH = wrap && path ? Math.max(0, Math.min(wrap.bottom, path.bottom) - Math.max(wrap.y, path.y)) : -1;
+        const overlapRightW = wrap && right ? Math.max(0, Math.min(wrap.right, right.right) - Math.max(wrap.x, right.x)) : -1;
+        const overlapRightH = wrap && right ? Math.max(0, Math.min(wrap.bottom, right.bottom) - Math.max(wrap.y, right.y)) : -1;
+        return {
+            innerWidth, outerWidth, wrap, path, name, right,
+            overlapW: +overlapW.toFixed(1), overlapH: +overlapH.toFixed(1),
+            overlapArea: overlapW > 0 && overlapH > 0 ? +(overlapW * overlapH).toFixed(1) : 0,
+            overlapRightW: +overlapRightW.toFixed(1), overlapRightH: +overlapRightH.toFixed(1),
+            overlapRightArea: overlapRightW > 0 && overlapRightH > 0 ? +(overlapRightW * overlapRightH).toFixed(1) : 0,
+        };
+    })())`));
+}
+
+function toolbarLayoutOk(m) {
+    return !!(m && m.wrap && m.path && m.name && m.right && m.wrap.w > 0 && m.name.w > 0 && m.path.w > 0
+        && m.overlapArea === 0 && m.overlapRightArea === 0);
+}
+
 (async () => {
     const userData = fs.mkdtempSync(path.join(APP_DIR, '.smoke-s2-'));
     const savedFile = path.join(userData, 'roundtrip.aipi');
@@ -162,7 +193,14 @@ async function waitUntil(fn, timeout = 6000, interval = 150) {
         // --- Save via toolbar (dialog stub writes savedFile)
         const clickText = (text) => app.ev(`(() => { const b=[...document.querySelectorAll('button,a')].find(x => (x.innerText||'').trim() === ${JSON.stringify(text)} && x.getBoundingClientRect().width > 0); if(!b) return false; b.click(); return true; })()`);
         check('点「保存」成功', await clickText('保存'));
-        check('原生保存桩写出 .aipi 文件', await waitUntil(() => fs.existsSync(savedFile), 5000), savedFile);
+        // 文件存在时异步 writeFile 可能尚未写完；等到内容可解析后再读，避免竞态误报。
+        const firstSaveReadable = await waitUntil(() => {
+            try {
+                const j = JSON.parse(fs.readFileSync(savedFile, 'utf8'));
+                return j.format === 'aipi-workbench-project' && Array.isArray(j.nodes) && j.nodes.length === 4;
+            } catch { return false; }
+        }, 5000);
+        check('原生保存桩写出 .aipi 文件', firstSaveReadable, savedFile);
         let saved = null; try { saved = JSON.parse(fs.readFileSync(savedFile, 'utf8')); } catch { /* ignore */ }
         check('保存文件是合法 aipi 工程（4 节点）', !!saved && saved.format === 'aipi-workbench-project' && Array.isArray(saved.nodes) && saved.nodes.length === 4, saved ? `nodes=${saved.nodes.length}` : 'no json');
         check('保存后工程名是文件名而非完整路径', (await app.ev('(document.querySelector(".aipi-proj-name")||{}).innerText || ""')).includes('roundtrip') && !(await app.ev('(document.querySelector(".aipi-proj-name")||{}).innerText || ""')).includes('\\'));
@@ -220,6 +258,33 @@ async function waitUntil(fn, timeout = 6000, interval = 150) {
         const toolbarLayout = JSON.parse(await app2.ev('JSON.stringify([...document.querySelectorAll(".aipi-tool .aipi-btn")].map(b=>({t:(b.innerText||"").trim(), top:Math.round(b.getBoundingClientRect().top), h:Math.round(b.getBoundingClientRect().height)})))'));
         const toolbarSpan = toolbarLayout.length ? Math.max(...toolbarLayout.map((x) => x.top)) - Math.min(...toolbarLayout.map((x) => x.top)) : 999;
         check('1180 宽窗口工具栏按钮保持单行（最近文件/路径控件不挤成竖排）', toolbarLayout.length >= 3 && toolbarSpan <= 3 && toolbarLayout.every((x) => x.h < 36), JSON.stringify(toolbarLayout).slice(0, 200));
+        const layout1180 = await measureToolbarLayout(app2);
+        check('B-03 1180 宽窗口工程名与保存路径可见矩形不相交', toolbarLayoutOk(layout1180), JSON.stringify(layout1180));
+        // 从宽窗口直接缩到最小宽度时，对话栏也必须在渲染前让出空间。
+        await app2.ev('window.resizeTo(1024, 760); true');
+        await waitUntil(() => app2.ev('outerWidth === 1024'), 2500);
+        await sleep(500);
+        const layoutResized1024 = await measureToolbarLayout(app2);
+        check('B-03 从 1180 直接缩到 1024 后工程名与保存路径仍不相交', toolbarLayoutOk(layoutResized1024) && layoutResized1024.outerWidth === 1024, JSON.stringify(layoutResized1024));
+        await app2.ev('window.resizeTo(1180, 760); true');
+        await waitUntil(() => app2.ev('outerWidth === 1180'), 2500);
+        await sleep(300);
+        await app2.ev(`document.querySelector('.aipi-resizer.chat-rz').dispatchEvent(new MouseEvent('dblclick', { bubbles:true })); true`);
+        await sleep(200);
+        // 对话栏允许向右拖宽的边界下，居中工程名也不能压到右侧控件。
+        const chatDragStart = JSON.parse(await app2.ev(`(() => { const r=document.querySelector('.aipi-resizer.chat-rz').getBoundingClientRect(); return JSON.stringify({ x:r.x+r.width/2, y:r.y+r.height/2 }); })()`));
+        await app2.ev(`document.querySelector('.aipi-resizer.chat-rz').dispatchEvent(new PointerEvent('pointerdown', { bubbles:true, pointerId:1, isPrimary:true, button:0, clientX:${chatDragStart.x}, clientY:${chatDragStart.y} })); true`);
+        await sleep(150);
+        await app2.ev(`window.dispatchEvent(new PointerEvent('pointermove', { bubbles:true, pointerId:1, isPrimary:true, buttons:1, clientX:20, clientY:300 })); true`);
+        await sleep(250);
+        await app2.ev(`window.dispatchEvent(new PointerEvent('pointerup', { bubbles:true, pointerId:1, isPrimary:true, clientX:20, clientY:300 })); true`);
+        await sleep(300);
+        const chatWidthAfterDrag = await app2.ev('document.querySelector(".aipi-col.chat").getBoundingClientRect().width');
+        check('B-03 前置：1180 宽窗口对话栏已拖到允许的最宽位置', chatWidthAfterDrag > 400, chatWidthAfterDrag);
+        const layout1180WideChat = await measureToolbarLayout(app2);
+        check('B-03 1180 宽窗口对话栏拖到最宽后，工程名不与保存路径或右侧控件重叠', toolbarLayoutOk(layout1180WideChat), JSON.stringify(layout1180WideChat));
+        await app2.ev(`document.querySelector('.aipi-resizer.chat-rz').dispatchEvent(new MouseEvent('dblclick', { bubbles:true })); true`);
+        await sleep(300);
         const clickText2 = (text) => app2.ev(`(() => { const b=[...document.querySelectorAll('button,a')].find(x => (x.innerText||'').trim() === ${JSON.stringify(text)} && x.getBoundingClientRect().width > 0); if(!b) return false; b.click(); return true; })()`);
         const beforeSavedAt = JSON.parse(fs.readFileSync(savedFile, 'utf8')).savedAt;
         check('重启后点「保存」仍覆盖会话里的同一已授权文件', await clickText2('保存'));
@@ -310,6 +375,32 @@ async function waitUntil(fn, timeout = 6000, interval = 150) {
         fs.mkdirSync(path.dirname(SHOT), { recursive: true });
         fs.writeFileSync(SHOT, Buffer.from(shot.result.data, 'base64'));
         check('S2 截图保存', true, SHOT);
+
+        // B-03：最小支持宽度 1024 下重新启动，工程名不能压住保存路径；长工程名也只能在中间列内省略。
+        try { if (app2) killApp(app2); } catch { /* ignore */ }
+        app2 = null;
+        fs.writeFileSync(wstate, JSON.stringify({ x: 180, y: 140, width: 1024, height: 760, maximized: false }), 'utf8');
+        app3 = await launchApp(userData, testEnv);
+        await waitUntil(() => app3.ev('!!document.querySelector(".aipi-saved-path")'), 3000);
+        const layout1024 = await measureToolbarLayout(app3);
+        check('B-03 1024 宽窗口工程名与保存路径可见矩形不相交', toolbarLayoutOk(layout1024), JSON.stringify(layout1024));
+        await app3.ev(`(async () => {
+            document.querySelector('.aipi-proj-wrap').dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+            await new Promise((r) => setTimeout(r, 100));
+            const input = document.querySelector('.aipi-proj-input');
+            const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+            setter.call(input, '这是一个很长很长很长的工程名称用于测试窄窗口下是否与保存路径重叠');
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+            await new Promise((r) => setTimeout(r, 100));
+            input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+            return true;
+        })()`);
+        await sleep(300);
+        const layout1024Long = await measureToolbarLayout(app3);
+        check('B-03 1024 宽窗口长工程名在中间列内省略，不压保存路径', toolbarLayoutOk(layout1024Long) && layout1024Long.name.scrollWidth > layout1024Long.name.clientWidth, JSON.stringify(layout1024Long));
+        try { if (app3) killApp(app3); } catch { /* ignore */ }
+        app3 = null;
+        await sleep(300);
 
         // ===== 第二轮 gate 回归（R1 草稿缺失/损坏、R2 打开后 900ms 内退出、B6/R4 关闭确认放弃）=====
         try { if (app2) killApp(app2); } catch { /* ignore */ }

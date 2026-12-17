@@ -81,11 +81,11 @@ npm run build:installer   # 需要 Inno Setup 6；先 npm run build:dist；或 n
 | 命令 | 覆盖 | 结果（本轮） |
 |---|---|---|
 | `npm run test:smoke` | S1 独立壳：页面/9 插件/默认画布/代码视图/弹窗/独立插件 API 等 | 28 PASS |
-| `npm run test:s2` | S2 工程文件/自动恢复/窗口状态/单实例/安全/关闭确认/布局等 | 80 PASS |
+| `npm run test:s2` | S2 工程文件/自动恢复/窗口状态/单实例/安全/关闭确认/布局等（含 B-03 工具栏几何断言） | 86 PASS |
 | `npm run test:s3` | S3 独立 AI 对话（本地 mock OpenAI 兼容 provider；错误/重试/会话/重启） | 57 PASS |
 | `npm run test:s4` | S4 打包产物验收（需先 `build:dist`） | 29 PASS |
 
-测试证据在 `docs/standalone-electron/milestones/`（每里程碑 `S*-evidence.md`、独立 `S*-test.md`、`S*-review.md`；证据输出 `milestones/evidence/`）。
+测试证据在 `docs/standalone-electron/milestones/`（每里程碑 `S*-evidence.md`、独立 `S*-test.md`、`S*-review.md`；B-03 修复见 `B03-toolbar-overlap.md`；证据输出 `milestones/evidence/`）。
 S1–S3 每个里程碑都经过独立 Tester + Reviewer 双 PASS；详见 PLAN §9。根 `node scripts/check.mjs`（旧 DSH 插件的静态检查）目前仍通过。
 
 ## 功能（S1–S3）
@@ -110,7 +110,7 @@ S1–S3 每个里程碑都经过独立 Tester + Reviewer 双 PASS；详见 PLAN 
 - **真实 DeepSeek/第三方 provider 未验证**：本机没有 API Key，只用本地 mock OpenAI 兼容服务测了请求/错误/重试/历史。真实 HTTPS 连通性与模型名/配额未验证。
 - API Key 明文存本地 userData；非流式；无停止生成/删除会话入口；`getSettings` 会把 apiKey 回传渲染层用于设置表单；响应体无严格上限；>10 万字符回复会截断；损坏 state 静默重置；200 会话上限通过全局错误提示且无删除入口。
 - 打包态验收用种子化的 session/recent 工程绕过原生文件对话框；未测多显示器边缘、最大化恢复、长路径等系统级边界。
-- 已知非阻塞 UI/数据残余：1180 宽窗口 `.aipi-saved-path` 与居中工程名有约 68px 重叠；`writeDraft` 与 `saveSession` 两个 IPC 非原子；窗口状态上限/退出时 server close await 未做；tipLinked 文案仍写「自动保存到该文件」；`view` 不参与 dirty；部分测试有恒真截图断言/固定桩。
+- 已知非阻塞 UI/数据残余：`writeDraft` 与 `saveSession` 两个 IPC 非原子；窗口状态上限/退出时 server close await 未做；tipLinked 文案仍写「自动保存到该文件」；`view` 不参与 dirty；部分测试有恒真截图断言/固定桩。
 - 更完整未验证清单见各里程碑证据与测试/评审报告。
 
 ## 目录

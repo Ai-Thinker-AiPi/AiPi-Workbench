@@ -79,7 +79,7 @@
 ├─ build-installer.cjs   找 ISCC.exe 并调 installer.iss
 ├─ installer.iss         Inno Setup 6 安装包脚本（含 TestMode 测试分支）
 ├─ smoke-test.cjs        S1 自动验收（28 项）
-├─ s2-test.cjs           S2 自动验收（80 项）
+├─ s2-test.cjs           S2 自动验收（86 项）
 ├─ s3-test.cjs           S3 自动验收（57 项，本地 mock provider）
 └─ s4-test.cjs           S4 打包产物验收（29 项，直接启动 dist exe）
 ```
@@ -117,7 +117,7 @@
 cd standalone
 npm run dev            # 开发预览：= npm start + 自动 --no-sandbox（本机必须；不设 userData 时默认 %APPDATA%\aipi-workbench）
 npm run test:smoke     # 28 PASS
-npm run test:s2        # 80 PASS
+npm run test:s2        # 86 PASS
 npm run test:s3        # 57 PASS（本地 mock provider，无需外网/API key）
 npm run build:dist     # 生成 dist/AiPi-Workbench-win32-x64（约 369MB / 100 文件）
 npm run test:s4        # 29 PASS（直接测打包 exe，需先 build:dist）
@@ -134,7 +134,7 @@ node ..\scripts\check.mjs   # 旧 DSH 插件静态检查（目前仍通过）
 
 ## 5. 已验证到什么程度 / 主要限制（接手优先知道）
 
-**已通过**：S1–S4 每个里程碑经独立 Tester + Reviewer 双 PASS（多轮修复后）；最新自动测试 28/80/57/29 PASS；根 `scripts/check.mjs` 通过。独立评审确认过无 DSH 运行时依赖、token/Host/Origin/Content-Type 防护、授权路径限制、清单校验、打包自包含等。
+**已通过**：S1–S4 每个里程碑经独立 Tester + Reviewer 双 PASS（多轮修复后）；接手后 B-03 修复后的最新自动测试 28/86/57/29 PASS；根 `scripts/check.mjs` 通过。独立评审确认过无 DSH 运行时依赖、token/Host/Origin/Content-Type 防护、授权路径限制、清单校验、打包自包含等。
 
 **未验证 / 不能宣称已好**：
 - **普通桌面真实流程未完整走查**：默认 `%APPDATA%`、原生 `.aipi` 保存/打开对话框、关闭确认框的真人点击、开始菜单/桌面快捷方式、卸载器；本机仅在隔离 userData + 运行期 dialog 桩/会话授权路径下验过。
@@ -144,7 +144,6 @@ node ..\scripts\check.mjs   # 旧 DSH 插件静态检查（目前仍通过）
 - 旧 DSH 插件源码/文档只保留 legacy；不要把 `docs/PUBLISH.md` 的旧 DSH 发布流程当独立应用发布路径。
 
 **已知非阻塞缺陷/技术债（来自 S2/S3/S4 评审，生产前建议处理）**：
-- 1180 宽窗口时工具栏 `.aipi-saved-path` 与居中工程名仍可能重叠（约 68px）；`1024` 时更明显。
 - `writeDraft` 与 `saveSession` 是两个独立 IPC，非原子（崩溃在中间可能 draft 与 session 不一致）；`will-quit` 关 server 未 await；window-state 无上限；`tipLinked` 文案仍写“自动保存到该文件”。
 - `getSettings` 回传 apiKey；响应体无硬上限；>10 万字符模型回复截断边界；200 会话上限提示用全局 `fatal` 且**无删除会话入口**；损坏 state 被静默重置无备份；空会话保存 Key 的 hint 已修。
 - 一些测试含弱断言/截图恒真项；S4-test 的 `AIPI_WORKBENCH_TEST_SAVE_PATH` 检查没有走到 hook 分支（由 `closeWindow`/静态核对弥补）。详见各 `S*-review.md` 的 “残余/非阻塞”章节。
@@ -153,7 +152,7 @@ node ..\scripts\check.mjs   # 旧 DSH 插件静态检查（目前仍通过）
 ## 6. 建议的后续规划（非已排期里程碑，供交接讨论）
 
 1. **P0 真实桌面收尾**：在一台干净 Windows 上走普通 token 全流程（安装器→开始菜单/桌面快捷方式→默认 AppData→原生对话框/关闭确认→卸载），把未验证项变实测；代码签名。
-2. **P0 稳定性/安全债**：修 1180 布局重叠；合并 draft+session 为单次原子写入并检查返回值；state 损坏备份；给响应体大小上限/取消生成；敏感 Key 不回传渲染层或改用安全存储；补删除会话；补 installer 回归。
+2. **P0 稳定性/安全债**：合并 draft+session 为单次原子写入并检查返回值；state 损坏备份；给响应体大小上限/取消生成；敏感 Key 不回传渲染层或改用安全存储；补删除会话；补 installer 回归。
 3. **P1 产品闭环**：实现设备/Agent 通道（替换空 agent poll，接本地串口/CLI，使「连接设备/下发」变真）；让逻辑规则能真正下发；给 `.aipi` 版本迁移策略与更多插件。
 4. **P1 AI 增强**：在独立对话基础上接入受控画布工具（AI 生成/修改工程需要结构化 diff 和确认）；流式输出；上下文/历史管理；可能加 RAG。非目标里明确没有要求自动改画布，需要产品先定义。
 5. **P2 工程化**：把 3000 行的 `lib/client.js` 拆成可维护模块（或至少加测试/类型）；补端到端 UI 回归；考虑 electron-builder + 自动更新/多语言/多平台；清理 legacy DSH 路径或明确生命周期。

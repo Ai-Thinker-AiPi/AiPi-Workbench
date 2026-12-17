@@ -11,7 +11,6 @@
 |---|---|---|---|---|
 | B-01 | 普通 Windows 桌面全流程实测并留验收记录 | HANDOFF §5：默认 `%APPDATA%`、原生保存/打开/关闭确认、开始菜单/桌面快捷方式、卸载器均未由普通 token 真人验证；本机必须加 `--no-sandbox` | 在一台干净 Windows 按 `docs/standalone-electron/ACCEPTANCE-CHECKLIST.md` 逐项走完，PASS 项附截图；FAIL 项转本表；另一台机器复验是否仍需 `--no-sandbox` | 测试机；Q-06 |
 | B-02 | 发布流程与产物归档 | `dist/` 被 `.gitignore` 忽略；无 tag / GitHub Release / CHANGELOG；`BUILD-INFO.json` 不入库；exe 与安装器未签名 | 打 `v0.1.0` tag；Release 附安装包、便携包、SHA-256、`BUILD-INFO.json`；写明签名状态与 SmartScreen 预期 | Q-07 |
-| B-03 | 修复 1180 / 1024 宽工具栏重叠 | S2-review R3：1180 宽时 `.aipi-saved-path` 与居中工程名重叠 68×28px，1024 宽 110×28px；现有测试只验按钮高度，未验「可见文本矩形不相交」 | Given 窗口宽 1024 / 1180、带保存路径的工程，When 渲染完成，Then 工程名与保存路径的可见矩形不相交；补 CDP 断言 | 无 |
 | B-04 | `writeDraft` + `saveSession` 合并为一次事务 | S2-review #2：两者是独立 IPC，`session-save` 失败返回值未检查，崩溃在中间可能「新草稿 + 旧 session 路径」 | Given 保存/打开/退出在任一时刻中断，When 重启，Then 草稿与 session 指向同一工程或回退到一致基线；主进程单 IPC 落盘并检查返回值，补故障注入测试 | 无 |
 | B-05 | API Key 不再回传渲染层 | S3-review R2：`getSettings()` 把 `apiKey` 回传用于设置表单；任一渲染层脚本可读到 key | `getSettings` 只返回 `{baseUrl, model, hasApiKey}`；保存时留空表示不修改；补断言「key 不出现在页面可读设置对象与 DOM」；中期评估 Electron `safeStorage` | Q-08 |
 | B-06 | 200 会话上限边界与删除入口 | S3-review R1：上限提示走全局 `fatal`，跨会话残留，点「重试」会重发已完成会话；文案让用户删旧会话但本版无删除入口 | 上限提示为可关闭通知且不带「重试」；`retry()` 只对请求错误生效；提供单会话删除（或按时间淘汰）并补回归 | 无 |
@@ -45,7 +44,7 @@
 ## 建议推进顺序（不含工期承诺）
 
 1. 基线固化：按 `docs/GIT-BASELINE.md` 提交并打 `v0.1.0` tag、push。
-2. 真实桌面收尾：B-01 → B-03 → B-02（先能装、能用、能留证据，再谈发布）。
+2. 真实桌面收尾：B-01 → B-02（先能装、能用、能留证据，再谈发布）。
 3. 稳定性与安全债：B-04 → B-05 → B-06 → B-07。
 4. 产品闭环：先拍板 Q-02 / Q-05，再做 B-12 / B-13；同期做 B-08 ~ B-11。
 5. 工程化：B-14 起；B-15 取决于 Q-01 / Q-04。
@@ -53,3 +52,4 @@
 ## 已关闭（不要重开）
 
 - S1–S4 全部验收项（证据见 `docs/standalone-electron/milestones/`）：独立启动、核心工作台、工程文件 / 自动恢复 / 单实例 / 安全、独立 AI 对话、打包（`test:s4` 29 PASS）、安装器脚本。
+- B-03 修复 1180 / 1024 宽工具栏重叠（2026-12-17）：三段式 Grid、工程名按工具栏宽度省略；恢复/缩放/拖宽对话栏不再挤压工具栏，`test:s2` 扩至 86 项且全 PASS。证据见 [B03-toolbar-overlap.md](docs/standalone-electron/milestones/B03-toolbar-overlap.md)。

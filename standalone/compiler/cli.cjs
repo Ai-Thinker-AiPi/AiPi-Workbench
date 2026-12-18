@@ -34,6 +34,9 @@ for (let i = 2; i < args.length; i += 1) {
 if (!outPath) {
     outPath = projectPath.replace(/\.aipi$/i, '') + '.run';
 }
+if (outPath === projectPath || outPath === planPath) {
+    fail('--out 不得覆盖输入的工程或计划文件');
+}
 
 let project;
 let plan;
@@ -68,6 +71,9 @@ console.log(JSON.stringify({
     out: rel,
     bytes: result.bytes.length,
     sha256: result.sidecar.sha256,
+    file_crc32: result.sidecar.file_crc32,
     period_ms: result.sidecar.period_ms,
+    rule_id: result.sidecar.rule_id,
+    compare: result.sidecar.compare,
     caps: result.sidecar.caps,
 }, null, 2));

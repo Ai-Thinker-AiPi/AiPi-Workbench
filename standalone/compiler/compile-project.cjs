@@ -19,7 +19,7 @@ const {
 } = require('./axk-runfile.cjs');
 
 const OPERATOR_GT = 'gt';
-const COMPILER_VERSION = 'w1-aht20-gt30-power/1';
+const COMPILER_VERSION = 'w1-aht20-power/1';
 
 function requireObject(value, label) {
     if (!value || typeof value !== 'object' || Array.isArray(value)) {
@@ -111,7 +111,7 @@ function compileProject(project, plan) {
         code: [
             [2, 0, 0],                  // READ 0：AHT20 温度 raw（VM READ 固定 in=0）
             [3, 1, 0],                  // COMPUTE 1：gt30(raw) -> 0/1
-            [8, 0, 0],                  // JZT 4? — 下面改为 HALT 下标
+            [8, 0, 0],                  // JZT → HALT（下标在下方按 code.length 计算）
             [1, 0, 1],                  // LOAD 1：动作值
             [4, 2, 0],                  // CALL 2：power.ch1=1
             [0, 0, 0],                  // HALT

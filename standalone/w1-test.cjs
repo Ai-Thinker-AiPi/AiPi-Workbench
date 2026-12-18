@@ -176,6 +176,30 @@ test('AC-W1-04 编码器拒绝超限/非法字节能产生合法 .run 的输入'
     expectCode(() => encodeRunfile({ version: 2, code: [], caps: [] }), 'INSTRUCTION_COUNT_INVALID');
 });
 
+test('AC-W1-04b 负整数/整数头边界/UTF-8 名称与 sidecar 整文件 CRC', () => {
+    const boundary = {
+        version: 2,
+        code: [
+            [1, 0, -1], [1, 0, -24], [1, 0, -25], [1, 0, -256],
+            [1, 0, -257], [1, 0, -32768], [1, 0, 24], [1, 0, 25],
+            [1, 0, 32767], [0, 0, 0],
+        ],
+        caps: [[1, 1, '温度']],
+    };
+    const b = encodeRunfile(boundary);
+    assert.equal(b.toString('hex').toUpperCase(),
+        'A361760264636F64658A8301002083010037830100381883010038FF830100390100830100397FFF83010018188301001819830100197FFF8300000064636170738183010166E6B8A9E5BAA6EA53C55C');
+    assert.equal(hasValidV2Trailer(b), true);
+    assert.equal(result.sidecar.file_crc32, crc32(bytes));
+
+    expectCode(() => encodeRunfile({ version: 2, code: [[5, 32, 0]], caps: [] }), 'VAR_INDEX_OUT_OF_RANGE');
+    expectCode(() => encodeRunfile({ version: 2, code: [[1, 256, 0]], caps: [] }), 'OPERAND_INVALID');
+    const pv = clone(plan); pv.compare.threshold_raw = 32768;
+    expectCode(() => compileProject(project, pv), 'INVALID_VALUE');
+    const pver = clone(project); pver.version = 2;
+    expectCode(() => compileProject(pver, plan), 'PROJECT_VERSION_UNSUPPORTED');
+});
+
 // AC-W1-05：v2 CRC 覆盖整个 CBOR 主体；改一位必须被我们的校验发现。
 test('AC-W1-05 修改 .run 任意一位会破坏 v2 尾部 CRC', () => {
     assert.equal(hasValidV2Trailer(bytes), true);
@@ -216,8 +240,26 @@ test('CLI 从 .aipi + plan 写出与黄金字节相同的 .run', () => {
         assert.equal(summary.ok, true);
         assert.equal(summary.sha256, expected.sha256);
         assert.equal(summary.bytes, expected.length);
+        assert.equal(summary.file_crc32, crc32(bytes));
+        assert.equal(summary.rule_id, 'r1');
+        assert.equal(summary.compare.threshold_raw, 3000);
     } finally {
         fs.rmSync(outDir, { recursive: true, force: true });
+    }
+    // --out 不得覆盖输入工程或计划
+    const guardDir = fs.mkdtempSync(path.join(os.tmpdir(), 'aipi-w1-guard-'));
+    const guardProject = path.join(guardDir, 'p.aipi');
+    fs.writeFileSync(guardProject, fs.readFileSync(path.join(FIX, 'aht20-power.aipi')));
+    const guard = spawnSync(process.execPath, [
+        path.join(__dirname, 'compiler', 'cli.cjs'),
+        guardProject, path.join(FIX, 'aht20-power.plan.json'), '--out', guardProject,
+    ], { encoding: 'utf8' });
+    try {
+        assert.notEqual(guard.status, 0);
+        assert.match(guard.stderr, /不得覆盖输入/);
+        assert.equal(JSON.parse(fs.readFileSync(guardProject, 'utf8')).format, 'aipi-workbench-project');
+    } finally {
+        fs.rmSync(guardDir, { recursive: true, force: true });
     }
     // 失败输入不能留下输出文件
     const badDir = fs.mkdtempSync(path.join(os.tmpdir(), 'aipi-w1-bad-'));

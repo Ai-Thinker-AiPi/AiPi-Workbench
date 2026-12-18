@@ -29,6 +29,7 @@
 | B-14 | 测试防线补强 | S4-review R1/R2：save-path 测试未真正走到 dialog 分支、dirty 断言名实不符、console 仅 attach 后采集；S3-review 建议吸收 Tester 探针 | 删除/改写恒真断言；把 S3 的 in-flight 双会话、超时、重定向、响应体上限、损坏 state 并入 `s3-test.cjs` | 无 |
 | B-15 | 指标与埋点基线 | REQUIREMENTS §6：粘性没有量化指标；当前完全本地、无遥测、无埋点 | 先定北极星与 3–5 个过程指标（Q-01），再决定是否做显式 opt-in 的匿名埋点；不采集工程内容 | Q-01、Q-04 |
 | B-16 | 流式输出与体验项 | S3 已知限制：非流式、60s 超时、无停止生成 | 流式显示（可中止、失败可重试不丢输入）；首字延迟与时延有记录 | B-07 |
+| B-23 | 1024 窄窗口约束恢复/缩窄后的 `leftWidth` | B-03 独立评审 N4：`applyProject` 仅把 `leftWidth` 夹 180–420；1440 下保存 leftWidth=420 的工程在 1024 恢复或由宽缩窄时超出内容宽约 152px，聊天被裁；工具栏本身不受影响，非 B-03 引入 | 1024 下恢复 1440 保存的 leftWidth=420 或从宽拖后缩窄，不出现水平溢出；补 CDP 断言并回归 B-03 工具栏几何 | 无 |
 
 ## P2 · 工程化与后续增强
 
@@ -40,6 +41,7 @@
 | B-20 | 多平台 / 自动更新 / 安装体验 | 仅 Windows x64 便携目录 + Inno 安装器；无自动更新、无文件关联 | 明确是否只支持 Windows；评估 electron-builder / electron-updater 与静默更新风险 | Q-07 |
 | B-21 | 证据脱敏与归档 | `docs/desktop-adaptation/` 含 `D:\Users\Seahi\...` 个人路径与桌面 OCR 文本；旧路线证据与现行主线混放 | 旧路线证据移 `docs/archive/` 并脱敏；当前主线证据只保留可复现命令与去敏输出 | 无 |
 | B-22 | legacy 物理搬迁（可选） | 根目录仍是旧 DSH 插件（`index.js` / `package.json` / `cordis.patch.yml` / `locale/`），新工程师易误认主入口 | 按 `docs/LEGACY-MIGRATION.md` 方案 B 搬到 `legacy/dsh-plugin/`，并同步改 `scripts/check.mjs` 与文档链接；搬迁后 `node scripts/check.mjs` 与全部 standalone 测试通过 | 无 |
+| B-24 | 共享工具栏的英文/legacy 布局与 `664px` 耦合 | B-03 独立评审 N1/N6：`lib/client.js` 的固定 `100cqw - 664px` 按中文右侧组 322px 预算写死；英文右侧组约 393px，legacy 下会重叠，且 legacy 不加载 `theme.css` 的 saved-path/recent 样式；旧的绝对定位版本在 legacy 同样有重叠。当前 standalone 固定 zh-CN，故不阻塞 B-03 | 若 legacy/英文仍在交付范围：按实际右列内在宽度布局（不写死 664）、共享所需样式、补 en 验收；若不维护：在 README / HANDOFF 明确仅中文 standalone 受支持并把 legacy 移出当前交付声明 | 产品范围确认 |
 
 ## 建议推进顺序（不含工期承诺）
 
@@ -52,4 +54,4 @@
 ## 已关闭（不要重开）
 
 - S1–S4 全部验收项（证据见 `docs/standalone-electron/milestones/`）：独立启动、核心工作台、工程文件 / 自动恢复 / 单实例 / 安全、独立 AI 对话、打包（`test:s4` 29 PASS）、安装器脚本。
-- B-03 修复 1180 / 1024 宽工具栏重叠（2026-12-17）：三段式 Grid、工程名按工具栏宽度省略；恢复/缩放/拖宽对话栏不再挤压工具栏，`test:s2` 扩至 86 项且全 PASS。证据见 [B03-toolbar-overlap.md](docs/standalone-electron/milestones/B03-toolbar-overlap.md)。
+- B-03 修复 1180 / 1024 宽工具栏重叠（2026-12-17，2026-12-18 独立验收）：三段式 Grid、工程名按工具栏宽度省略；恢复/缩放/拖宽对话栏不再挤压工具栏，`test:s2` 扩至 86 项且全 PASS。独立测试 `qa-b03` AC-B03-01 **PASS**、独立评审 `reviewer-b03` **PASS WITH NOTES**（无阻塞）。证据见 [B03-toolbar-overlap.md](docs/standalone-electron/milestones/B03-toolbar-overlap.md)、[B03-test.md](docs/standalone-electron/milestones/B03-test.md)、[B03-review.md](docs/standalone-electron/milestones/B03-review.md)。

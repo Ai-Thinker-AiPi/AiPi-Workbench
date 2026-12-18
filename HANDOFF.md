@@ -50,7 +50,7 @@
    - `/aipi-workbench/plugins/updates` 查 npm latest；`/aipi-workbench/agent/poll` 目前**永远返回 `[]`**（没有 Agent/设备下发后端）。
 
 5. **打包与安装（S4 + 补丁）**
-   - `npm run build:dist`：便携目录 `standalone/dist/AiPi-Workbench-win32-x64/`（Electron 44.11.5；当前 100 文件 / 386,491,027 字节；exe SHA-256 `3AAE4FD845C1E6F7EE189992A835FD9E9E3647F3310C7B442F98F113783903F6`；内置 `resources/app` 自包含；带 `启动小安派工作台.cmd` 本机免 sandbox 崩溃启动）。
+   - `npm run build:dist`：便携目录 `standalone/dist/AiPi-Workbench-win32-x64/`（Electron 44.11.5；B-03 后为 99 文件 / 386,043,202 字节；exe SHA-256 `3AAE4FD845C1E6F7EE189992A835FD9E9E3647F3310C7B442F98F113783903F6`；内置 `resources/app` 自包含；带 `启动小安派工作台.cmd` 本机免 sandbox 崩溃启动）。
    - `npm run build:installer`：Inno Setup 6 脚本 [standalone/installer.iss](standalone/installer.iss)，产物 `standalone/dist/installer/AiPi-Workbench-Setup-0.1.0.exe`（当前 114,987,440 字节；未签名）。默认按用户安装 `%LOCALAPPDATA%\Programs\AiPi Workbench`，开始菜单/可选桌面快捷方式（带 `--no-sandbox`）、卸载器、中文/英文向导。
    - 品牌 logo：用户提供 SVG 原文在 `standalone/renderer/brand-logo.svg`；生成 `app-icon.png`（512）、`app-icon.ico`；窗口图标、favicon、聊天头部/欢迎区、exe 图标（rcedit）均已使用。
    - 打包后的 exe 不需要 Node/DSH；`resources/app` 内 `standalone/main.cjs` 启动，`ROOT_DIR=resources/app`，内含 `lib/client.js`、`assets`、`icon.svg`。
@@ -119,7 +119,7 @@ npm run dev            # 开发预览：= npm start + 自动 --no-sandbox（本�
 npm run test:smoke     # 28 PASS
 npm run test:s2        # 86 PASS
 npm run test:s3        # 57 PASS（本地 mock provider，无需外网/API key）
-npm run build:dist     # 生成 dist/AiPi-Workbench-win32-x64（约 369MB / 100 文件）
+npm run build:dist     # 生成 dist/AiPi-Workbench-win32-x64（约 368.2 MiB / 99 文件）
 npm run test:s4        # 29 PASS（直接测打包 exe，需先 build:dist）
 npm run build:installer # 生成 dist/installer/AiPi-Workbench-Setup-0.1.0.exe（需先 build:dist + Inno Setup 6）
 npm run build:all      # build:dist + build:installer
@@ -162,7 +162,7 @@ node ..\scripts\check.mjs   # 旧 DSH 插件静态检查（目前仍通过）
 
 - [ ] 读第 1 节列出的 PLAN、README、S4/installer 证据；确认最新状态与残余。
 - [ ] `cd standalone; pnpm install; npm run test:smoke; npm run test:s2; npm run test:s3`（若在受限环境，先看第 4 节 sandbox 说明）。
-- [ ] `npm run build:dist; npm run test:s4; npm run build:installer`（确认能复现 100 文件 / 29 PASS / 安装包）。
+- [ ] `npm run build:dist; npm run test:s4; npm run build:installer`（确认能复现 99 文件 / 29 PASS / 安装包；B-03 后尚未重打安装包）。
 - [ ] 查看 `git status`、`git diff --stat`，把当前基线 commit/tag 固定（目前未提交）。
 - [ ] 在一台普通 Windows 用户桌面按真实路径试 `installer` → 开始菜单/桌面 → 保存/打开/对话；记录未通过项。
 - [ ] 不要直接改 `lib/client.js` 后只跑 standalone：同时跑 `node scripts/check.mjs`，并注意 DSH legacy 分支。

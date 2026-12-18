@@ -1,0 +1,1164 @@
+{
+  "generatedAt": "2026-12-18T02:07:17.987Z",
+  "measurements": [
+    {
+      "label": "00-start-1440x900",
+      "hasSaved": false,
+      "outer": "1440x900",
+      "inner": "1424x861",
+      "chatActualW": 508,
+      "toolPadRight": 518,
+      "contentLeft": 12,
+      "contentRight": 906,
+      "contentCenter": 459,
+      "wrap": {
+        "x": 421,
+        "w": 76,
+        "right": 497,
+        "center": 459
+      },
+      "name": {
+        "x": 429,
+        "w": 60,
+        "right": 489,
+        "clientWidth": 60,
+        "scrollWidth": 60,
+        "ellipsized": false,
+        "text": "未命名工程"
+      },
+      "input": null,
+      "savedPath": null,
+      "right": {
+        "x": 584,
+        "w": 322,
+        "right": 906
+      },
+      "centerDelta": 0,
+      "singleRowPass": true,
+      "singleRowControls": 9,
+      "maxAbsCenterDeltaY": 0.51,
+      "overlapPairs": 0,
+      "overlapWrapSaved": null,
+      "overlapWrapRight": 0,
+      "overlapSavedRight": null,
+      "nameEllipsized": false,
+      "failedChecks": [],
+      "consoleErrorsInMeasurement": 0,
+      "screenshot": "E:\\saierda\\.qa-b03\\evidence\\screenshots\\00-start-1440x900.png"
+    },
+    {
+      "label": "01-fresh-1440x900",
+      "hasSaved": false,
+      "outer": "1440x900",
+      "inner": "1424x861",
+      "chatActualW": 508,
+      "toolPadRight": 518,
+      "contentLeft": 12,
+      "contentRight": 906,
+      "contentCenter": 459,
+      "wrap": {
+        "x": 421,
+        "w": 76,
+        "right": 497,
+        "center": 459
+      },
+      "name": {
+        "x": 429,
+        "w": 60,
+        "right": 489,
+        "clientWidth": 60,
+        "scrollWidth": 60,
+        "ellipsized": false,
+        "text": "未命名工程"
+      },
+      "input": null,
+      "savedPath": null,
+      "right": {
+        "x": 584,
+        "w": 322,
+        "right": 906
+      },
+      "centerDelta": 0,
+      "singleRowPass": true,
+      "singleRowControls": 9,
+      "maxAbsCenterDeltaY": 0.51,
+      "overlapPairs": 0,
+      "overlapWrapSaved": null,
+      "overlapWrapRight": 0,
+      "overlapSavedRight": null,
+      "nameEllipsized": false,
+      "failedChecks": [],
+      "consoleErrorsInMeasurement": 0,
+      "screenshot": null
+    },
+    {
+      "label": "02-saved-1440x900",
+      "hasSaved": true,
+      "outer": "1440x900",
+      "inner": "1424x861",
+      "chatActualW": 508,
+      "toolPadRight": 518,
+      "contentLeft": 12,
+      "contentRight": 906,
+      "contentCenter": 459,
+      "wrap": {
+        "x": 397,
+        "w": 124,
+        "right": 521,
+        "center": 459
+      },
+      "name": {
+        "x": 405,
+        "w": 108,
+        "right": 513,
+        "clientWidth": 108,
+        "scrollWidth": 108,
+        "ellipsized": false,
+        "text": "智能环境监测工作台"
+      },
+      "input": null,
+      "savedPath": {
+        "x": 284,
+        "w": 105,
+        "right": 389,
+        "visibleWidth": 105,
+        "clientWidth": 105,
+        "scrollWidth": 818,
+        "ellipsized": true
+      },
+      "right": {
+        "x": 584,
+        "w": 322,
+        "right": 906
+      },
+      "centerDelta": 0,
+      "singleRowPass": true,
+      "singleRowControls": 11,
+      "maxAbsCenterDeltaY": 0.52,
+      "overlapPairs": 0,
+      "overlapWrapSaved": 0,
+      "overlapWrapRight": 0,
+      "overlapSavedRight": 0,
+      "nameEllipsized": false,
+      "failedChecks": [],
+      "consoleErrorsInMeasurement": 0,
+      "screenshot": "E:\\saierda\\.qa-b03\\evidence\\screenshots\\02-saved-1440x900.png"
+    },
+    {
+      "label": "03-1180-reopen-widechat",
+      "hasSaved": true,
+      "outer": "1180x760",
+      "inner": "1164x721",
+      "chatActualW": 248,
+      "toolPadRight": 258,
+      "contentLeft": 12,
+      "contentRight": 906,
+      "contentCenter": 459,
+      "wrap": {
+        "x": 397,
+        "w": 124,
+        "right": 521,
+        "center": 459
+      },
+      "name": {
+        "x": 405,
+        "w": 108,
+        "right": 513,
+        "clientWidth": 108,
+        "scrollWidth": 108,
+        "ellipsized": false,
+        "text": "智能环境监测工作台"
+      },
+      "input": null,
+      "savedPath": {
+        "x": 284,
+        "w": 105,
+        "right": 389,
+        "visibleWidth": 105,
+        "clientWidth": 105,
+        "scrollWidth": 818,
+        "ellipsized": true
+      },
+      "right": {
+        "x": 584,
+        "w": 322,
+        "right": 906
+      },
+      "centerDelta": 0,
+      "singleRowPass": true,
+      "singleRowControls": 11,
+      "maxAbsCenterDeltaY": 0.52,
+      "overlapPairs": 0,
+      "overlapWrapSaved": 0,
+      "overlapWrapRight": 0,
+      "overlapSavedRight": 0,
+      "nameEllipsized": false,
+      "failedChecks": [],
+      "consoleErrorsInMeasurement": 0,
+      "screenshot": "E:\\saierda\\.qa-b03\\evidence\\screenshots\\03-1180x760-reopen-widechat.png"
+    },
+    {
+      "label": "04-1024-dynamic",
+      "hasSaved": true,
+      "outer": "1024x760",
+      "inner": "1008x721",
+      "chatActualW": 220,
+      "toolPadRight": 230,
+      "contentLeft": 12,
+      "contentRight": 778,
+      "contentCenter": 395,
+      "wrap": {
+        "x": 344,
+        "w": 102,
+        "right": 446,
+        "center": 395
+      },
+      "name": {
+        "x": 352,
+        "w": 86,
+        "right": 438,
+        "clientWidth": 86,
+        "scrollWidth": 108,
+        "ellipsized": true,
+        "text": "智能环境监测工作台"
+      },
+      "input": null,
+      "savedPath": {
+        "x": 284,
+        "w": 52,
+        "right": 336,
+        "visibleWidth": 52,
+        "clientWidth": 52,
+        "scrollWidth": 818,
+        "ellipsized": true
+      },
+      "right": {
+        "x": 456,
+        "w": 322,
+        "right": 778
+      },
+      "centerDelta": 0,
+      "singleRowPass": true,
+      "singleRowControls": 11,
+      "maxAbsCenterDeltaY": 0.52,
+      "overlapPairs": 0,
+      "overlapWrapSaved": 0,
+      "overlapWrapRight": 0,
+      "overlapSavedRight": 0,
+      "nameEllipsized": true,
+      "failedChecks": [],
+      "consoleErrorsInMeasurement": 0,
+      "screenshot": "E:\\saierda\\.qa-b03\\evidence\\screenshots\\04-1024x760-dynamic.png"
+    },
+    {
+      "label": "05-reopen-1024x760",
+      "hasSaved": true,
+      "outer": "1024x760",
+      "inner": "1008x721",
+      "chatActualW": 220,
+      "toolPadRight": 230,
+      "contentLeft": 12,
+      "contentRight": 778,
+      "contentCenter": 395,
+      "wrap": {
+        "x": 344,
+        "w": 102,
+        "right": 446,
+        "center": 395
+      },
+      "name": {
+        "x": 352,
+        "w": 86,
+        "right": 438,
+        "clientWidth": 86,
+        "scrollWidth": 108,
+        "ellipsized": true,
+        "text": "智能环境监测工作台"
+      },
+      "input": null,
+      "savedPath": {
+        "x": 284,
+        "w": 52,
+        "right": 336,
+        "visibleWidth": 52,
+        "clientWidth": 52,
+        "scrollWidth": 818,
+        "ellipsized": true
+      },
+      "right": {
+        "x": 456,
+        "w": 322,
+        "right": 778
+      },
+      "centerDelta": 0,
+      "singleRowPass": true,
+      "singleRowControls": 11,
+      "maxAbsCenterDeltaY": 0.52,
+      "overlapPairs": 0,
+      "overlapWrapSaved": 0,
+      "overlapWrapRight": 0,
+      "overlapSavedRight": 0,
+      "nameEllipsized": true,
+      "failedChecks": [],
+      "consoleErrorsInMeasurement": 0,
+      "screenshot": "E:\\saierda\\.qa-b03\\evidence\\screenshots\\05-reopen-1024x760.png"
+    },
+    {
+      "label": "06-1024-editing-long-name",
+      "hasSaved": true,
+      "outer": "1024x760",
+      "inner": "1008x721",
+      "chatActualW": 220,
+      "toolPadRight": 230,
+      "contentLeft": 12,
+      "contentRight": 778,
+      "contentCenter": 395,
+      "wrap": {
+        "x": 344,
+        "w": 102,
+        "right": 446,
+        "center": 395
+      },
+      "name": {
+        "x": 352,
+        "w": 86,
+        "right": 438,
+        "clientWidth": 84,
+        "scrollWidth": 120,
+        "ellipsized": true,
+        "text": ""
+      },
+      "input": {
+        "x": 352,
+        "w": 86,
+        "right": 438
+      },
+      "savedPath": {
+        "x": 284,
+        "w": 52,
+        "right": 336,
+        "visibleWidth": 52,
+        "clientWidth": 52,
+        "scrollWidth": 818,
+        "ellipsized": true
+      },
+      "right": {
+        "x": 456,
+        "w": 322,
+        "right": 778
+      },
+      "centerDelta": 0,
+      "singleRowPass": true,
+      "singleRowControls": 11,
+      "maxAbsCenterDeltaY": 0.52,
+      "overlapPairs": 0,
+      "overlapWrapSaved": 0,
+      "overlapWrapRight": 0,
+      "overlapSavedRight": 0,
+      "nameEllipsized": true,
+      "failedChecks": [],
+      "consoleErrorsInMeasurement": 0,
+      "screenshot": "E:\\saierda\\.qa-b03\\evidence\\screenshots\\06-1024x760-editing-long-name.png"
+    },
+    {
+      "label": "07-1024-long-name",
+      "hasSaved": true,
+      "outer": "1024x760",
+      "inner": "1008x721",
+      "chatActualW": 220,
+      "toolPadRight": 230,
+      "contentLeft": 12,
+      "contentRight": 778,
+      "contentCenter": 395,
+      "wrap": {
+        "x": 344,
+        "w": 102,
+        "right": 446,
+        "center": 395
+      },
+      "name": {
+        "x": 352,
+        "w": 86,
+        "right": 438,
+        "clientWidth": 86,
+        "scrollWidth": 609,
+        "ellipsized": true,
+        "text": "这是一个用于独立验收超长工程名称在窄窗口中是否正确省略且不遮挡保…"
+      },
+      "input": null,
+      "savedPath": {
+        "x": 284,
+        "w": 52,
+        "right": 336,
+        "visibleWidth": 52,
+        "clientWidth": 52,
+        "scrollWidth": 818,
+        "ellipsized": true
+      },
+      "right": {
+        "x": 456,
+        "w": 322,
+        "right": 778
+      },
+      "centerDelta": 0,
+      "singleRowPass": true,
+      "singleRowControls": 11,
+      "maxAbsCenterDeltaY": 0.52,
+      "overlapPairs": 0,
+      "overlapWrapSaved": 0,
+      "overlapWrapRight": 0,
+      "overlapSavedRight": 0,
+      "nameEllipsized": true,
+      "failedChecks": [],
+      "consoleErrorsInMeasurement": 0,
+      "screenshot": "E:\\saierda\\.qa-b03\\evidence\\screenshots\\07-1024x760-long-name.png"
+    },
+    {
+      "label": "08-1180-long-name",
+      "hasSaved": true,
+      "outer": "1180x760",
+      "inner": "1164x721",
+      "chatActualW": 220,
+      "toolPadRight": 230,
+      "contentLeft": 12,
+      "contentRight": 934,
+      "contentCenter": 473,
+      "wrap": {
+        "x": 344,
+        "w": 258,
+        "right": 602,
+        "center": 473
+      },
+      "name": {
+        "x": 352,
+        "w": 242,
+        "right": 594,
+        "clientWidth": 242,
+        "scrollWidth": 609,
+        "ellipsized": true,
+        "text": "这是一个用于独立验收超长工程名称在窄窗口中是否正确省略且不遮挡保…"
+      },
+      "input": null,
+      "savedPath": {
+        "x": 284,
+        "w": 52,
+        "right": 336,
+        "visibleWidth": 52,
+        "clientWidth": 52,
+        "scrollWidth": 818,
+        "ellipsized": true
+      },
+      "right": {
+        "x": 612,
+        "w": 322,
+        "right": 934
+      },
+      "centerDelta": 0,
+      "singleRowPass": true,
+      "singleRowControls": 11,
+      "maxAbsCenterDeltaY": 0.52,
+      "overlapPairs": 0,
+      "overlapWrapSaved": 0,
+      "overlapWrapRight": 0,
+      "overlapSavedRight": 0,
+      "nameEllipsized": true,
+      "failedChecks": [],
+      "consoleErrorsInMeasurement": 0,
+      "screenshot": "E:\\saierda\\.qa-b03\\evidence\\screenshots\\08-1180x760-long-name.png"
+    },
+    {
+      "label": "09-1024-long-name-back",
+      "hasSaved": true,
+      "outer": "1024x760",
+      "inner": "1008x721",
+      "chatActualW": 220,
+      "toolPadRight": 230,
+      "contentLeft": 12,
+      "contentRight": 778,
+      "contentCenter": 395,
+      "wrap": {
+        "x": 344,
+        "w": 102,
+        "right": 446,
+        "center": 395
+      },
+      "name": {
+        "x": 352,
+        "w": 86,
+        "right": 438,
+        "clientWidth": 86,
+        "scrollWidth": 609,
+        "ellipsized": true,
+        "text": "这是一个用于独立验收超长工程名称在窄窗口中是否正确省略且不遮挡保…"
+      },
+      "input": null,
+      "savedPath": {
+        "x": 284,
+        "w": 52,
+        "right": 336,
+        "visibleWidth": 52,
+        "clientWidth": 52,
+        "scrollWidth": 818,
+        "ellipsized": true
+      },
+      "right": {
+        "x": 456,
+        "w": 322,
+        "right": 778
+      },
+      "centerDelta": 0,
+      "singleRowPass": true,
+      "singleRowControls": 11,
+      "maxAbsCenterDeltaY": 0.52,
+      "overlapPairs": 0,
+      "overlapWrapSaved": 0,
+      "overlapWrapRight": 0,
+      "overlapSavedRight": 0,
+      "nameEllipsized": true,
+      "failedChecks": [],
+      "consoleErrorsInMeasurement": 0,
+      "screenshot": "E:\\saierda\\.qa-b03\\evidence\\screenshots\\09-1024x760-long-name-back.png"
+    },
+    {
+      "label": "10-1024-renamed-back",
+      "hasSaved": true,
+      "outer": "1024x760",
+      "inner": "1008x721",
+      "chatActualW": 220,
+      "toolPadRight": 230,
+      "contentLeft": 12,
+      "contentRight": 778,
+      "contentCenter": 395,
+      "wrap": {
+        "x": 344,
+        "w": 102,
+        "right": 446,
+        "center": 395
+      },
+      "name": {
+        "x": 352,
+        "w": 86,
+        "right": 438,
+        "clientWidth": 86,
+        "scrollWidth": 108,
+        "ellipsized": true,
+        "text": "智能环境监测工作台"
+      },
+      "input": null,
+      "savedPath": {
+        "x": 284,
+        "w": 52,
+        "right": 336,
+        "visibleWidth": 52,
+        "clientWidth": 52,
+        "scrollWidth": 818,
+        "ellipsized": true
+      },
+      "right": {
+        "x": 456,
+        "w": 322,
+        "right": 778
+      },
+      "centerDelta": 0,
+      "singleRowPass": true,
+      "singleRowControls": 11,
+      "maxAbsCenterDeltaY": 0.52,
+      "overlapPairs": 0,
+      "overlapWrapSaved": 0,
+      "overlapWrapRight": 0,
+      "overlapSavedRight": 0,
+      "nameEllipsized": true,
+      "failedChecks": [],
+      "consoleErrorsInMeasurement": 0,
+      "screenshot": null
+    },
+    {
+      "label": "11-1024-chat-dragged-to-max",
+      "hasSaved": true,
+      "outer": "1024x760",
+      "inner": "1008x721",
+      "chatActualW": 256,
+      "toolPadRight": 282,
+      "contentLeft": 12,
+      "contentRight": 726,
+      "contentCenter": 369,
+      "wrap": {
+        "x": 344,
+        "w": 50,
+        "right": 394,
+        "center": 369
+      },
+      "name": {
+        "x": 352,
+        "w": 34,
+        "right": 386,
+        "clientWidth": 34,
+        "scrollWidth": 108,
+        "ellipsized": true,
+        "text": "智能环境监测工作台"
+      },
+      "input": null,
+      "savedPath": {
+        "x": 284,
+        "w": 52,
+        "right": 336,
+        "visibleWidth": 52,
+        "clientWidth": 52,
+        "scrollWidth": 818,
+        "ellipsized": true
+      },
+      "right": {
+        "x": 404,
+        "w": 322,
+        "right": 726
+      },
+      "centerDelta": 0,
+      "singleRowPass": true,
+      "singleRowControls": 11,
+      "maxAbsCenterDeltaY": 0.52,
+      "overlapPairs": 0,
+      "overlapWrapSaved": 0,
+      "overlapWrapRight": 0,
+      "overlapSavedRight": 0,
+      "nameEllipsized": true,
+      "failedChecks": [],
+      "consoleErrorsInMeasurement": 0,
+      "screenshot": "E:\\saierda\\.qa-b03\\evidence\\screenshots\\11-1024x760-chat-dragged.png"
+    },
+    {
+      "label": "11b-1024-chat-dragged-further",
+      "hasSaved": true,
+      "outer": "1024x760",
+      "inner": "1008x721",
+      "chatActualW": 256,
+      "toolPadRight": 282,
+      "contentLeft": 12,
+      "contentRight": 726,
+      "contentCenter": 369,
+      "wrap": {
+        "x": 344,
+        "w": 50,
+        "right": 394,
+        "center": 369
+      },
+      "name": {
+        "x": 352,
+        "w": 34,
+        "right": 386,
+        "clientWidth": 34,
+        "scrollWidth": 108,
+        "ellipsized": true,
+        "text": "智能环境监测工作台"
+      },
+      "input": null,
+      "savedPath": {
+        "x": 284,
+        "w": 52,
+        "right": 336,
+        "visibleWidth": 52,
+        "clientWidth": 52,
+        "scrollWidth": 818,
+        "ellipsized": true
+      },
+      "right": {
+        "x": 404,
+        "w": 322,
+        "right": 726
+      },
+      "centerDelta": 0,
+      "singleRowPass": true,
+      "singleRowControls": 11,
+      "maxAbsCenterDeltaY": 0.52,
+      "overlapPairs": 0,
+      "overlapWrapSaved": 0,
+      "overlapWrapRight": 0,
+      "overlapSavedRight": 0,
+      "nameEllipsized": true,
+      "failedChecks": [],
+      "consoleErrorsInMeasurement": 0,
+      "screenshot": null
+    },
+    {
+      "label": "12-1180-chat-wide",
+      "hasSaved": true,
+      "outer": "1180x760",
+      "inner": "1164x721",
+      "chatActualW": 248,
+      "toolPadRight": 258,
+      "contentLeft": 12,
+      "contentRight": 906,
+      "contentCenter": 459,
+      "wrap": {
+        "x": 397,
+        "w": 124,
+        "right": 521,
+        "center": 459
+      },
+      "name": {
+        "x": 405,
+        "w": 108,
+        "right": 513,
+        "clientWidth": 108,
+        "scrollWidth": 108,
+        "ellipsized": false,
+        "text": "智能环境监测工作台"
+      },
+      "input": null,
+      "savedPath": {
+        "x": 284,
+        "w": 105,
+        "right": 389,
+        "visibleWidth": 105,
+        "clientWidth": 105,
+        "scrollWidth": 818,
+        "ellipsized": true
+      },
+      "right": {
+        "x": 584,
+        "w": 322,
+        "right": 906
+      },
+      "centerDelta": 0,
+      "singleRowPass": true,
+      "singleRowControls": 11,
+      "maxAbsCenterDeltaY": 0.52,
+      "overlapPairs": 0,
+      "overlapWrapSaved": 0,
+      "overlapWrapRight": 0,
+      "overlapSavedRight": 0,
+      "nameEllipsized": false,
+      "failedChecks": [],
+      "consoleErrorsInMeasurement": 0,
+      "screenshot": "E:\\saierda\\.qa-b03\\evidence\\screenshots\\12-1180x760-chat-wide.png"
+    },
+    {
+      "label": "13-1024-after-chat-wide-narrow",
+      "hasSaved": true,
+      "outer": "1024x760",
+      "inner": "1008x721",
+      "chatActualW": 220,
+      "toolPadRight": 230,
+      "contentLeft": 12,
+      "contentRight": 778,
+      "contentCenter": 395,
+      "wrap": {
+        "x": 344,
+        "w": 102,
+        "right": 446,
+        "center": 395
+      },
+      "name": {
+        "x": 352,
+        "w": 86,
+        "right": 438,
+        "clientWidth": 86,
+        "scrollWidth": 108,
+        "ellipsized": true,
+        "text": "智能环境监测工作台"
+      },
+      "input": null,
+      "savedPath": {
+        "x": 284,
+        "w": 52,
+        "right": 336,
+        "visibleWidth": 52,
+        "clientWidth": 52,
+        "scrollWidth": 818,
+        "ellipsized": true
+      },
+      "right": {
+        "x": 456,
+        "w": 322,
+        "right": 778
+      },
+      "centerDelta": 0,
+      "singleRowPass": true,
+      "singleRowControls": 11,
+      "maxAbsCenterDeltaY": 0.52,
+      "overlapPairs": 0,
+      "overlapWrapSaved": 0,
+      "overlapWrapRight": 0,
+      "overlapSavedRight": 0,
+      "nameEllipsized": true,
+      "failedChecks": [],
+      "consoleErrorsInMeasurement": 0,
+      "screenshot": "E:\\saierda\\.qa-b03\\evidence\\screenshots\\13-1024x760-after-wide-chat-narrow.png"
+    },
+    {
+      "label": "14-1180-chat-dragged-max",
+      "hasSaved": true,
+      "outer": "1180x760",
+      "inner": "1164x721",
+      "chatActualW": 412,
+      "toolPadRight": 438,
+      "contentLeft": 12,
+      "contentRight": 726,
+      "contentCenter": 369,
+      "wrap": {
+        "x": 344,
+        "w": 50,
+        "right": 394,
+        "center": 369
+      },
+      "name": {
+        "x": 352,
+        "w": 34,
+        "right": 386,
+        "clientWidth": 34,
+        "scrollWidth": 108,
+        "ellipsized": true,
+        "text": "智能环境监测工作台"
+      },
+      "input": null,
+      "savedPath": {
+        "x": 284,
+        "w": 52,
+        "right": 336,
+        "visibleWidth": 52,
+        "clientWidth": 52,
+        "scrollWidth": 818,
+        "ellipsized": true
+      },
+      "right": {
+        "x": 404,
+        "w": 322,
+        "right": 726
+      },
+      "centerDelta": 0,
+      "singleRowPass": true,
+      "singleRowControls": 11,
+      "maxAbsCenterDeltaY": 0.52,
+      "overlapPairs": 0,
+      "overlapWrapSaved": 0,
+      "overlapWrapRight": 0,
+      "overlapSavedRight": 0,
+      "nameEllipsized": true,
+      "failedChecks": [],
+      "consoleErrorsInMeasurement": 0,
+      "screenshot": "E:\\saierda\\.qa-b03\\evidence\\screenshots\\14-1180x760-chat-dragged-max.png"
+    },
+    {
+      "label": "15-1180-chat-reset",
+      "hasSaved": true,
+      "outer": "1180x760",
+      "inner": "1164x721",
+      "chatActualW": 248,
+      "toolPadRight": 258,
+      "contentLeft": 12,
+      "contentRight": 906,
+      "contentCenter": 459,
+      "wrap": {
+        "x": 397,
+        "w": 124,
+        "right": 521,
+        "center": 459
+      },
+      "name": {
+        "x": 405,
+        "w": 108,
+        "right": 513,
+        "clientWidth": 108,
+        "scrollWidth": 108,
+        "ellipsized": false,
+        "text": "智能环境监测工作台"
+      },
+      "input": null,
+      "savedPath": {
+        "x": 284,
+        "w": 105,
+        "right": 389,
+        "visibleWidth": 105,
+        "clientWidth": 105,
+        "scrollWidth": 818,
+        "ellipsized": true
+      },
+      "right": {
+        "x": 584,
+        "w": 322,
+        "right": 906
+      },
+      "centerDelta": 0,
+      "singleRowPass": true,
+      "singleRowControls": 11,
+      "maxAbsCenterDeltaY": 0.52,
+      "overlapPairs": 0,
+      "overlapWrapSaved": 0,
+      "overlapWrapRight": 0,
+      "overlapSavedRight": 0,
+      "nameEllipsized": false,
+      "failedChecks": [],
+      "consoleErrorsInMeasurement": 0,
+      "screenshot": null
+    },
+    {
+      "label": "16-1024-final",
+      "hasSaved": true,
+      "outer": "1024x760",
+      "inner": "1008x721",
+      "chatActualW": 220,
+      "toolPadRight": 230,
+      "contentLeft": 12,
+      "contentRight": 778,
+      "contentCenter": 395,
+      "wrap": {
+        "x": 344,
+        "w": 102,
+        "right": 446,
+        "center": 395
+      },
+      "name": {
+        "x": 352,
+        "w": 86,
+        "right": 438,
+        "clientWidth": 86,
+        "scrollWidth": 108,
+        "ellipsized": true,
+        "text": "智能环境监测工作台"
+      },
+      "input": null,
+      "savedPath": {
+        "x": 284,
+        "w": 52,
+        "right": 336,
+        "visibleWidth": 52,
+        "clientWidth": 52,
+        "scrollWidth": 818,
+        "ellipsized": true
+      },
+      "right": {
+        "x": 456,
+        "w": 322,
+        "right": 778
+      },
+      "centerDelta": 0,
+      "singleRowPass": true,
+      "singleRowControls": 11,
+      "maxAbsCenterDeltaY": 0.52,
+      "overlapPairs": 0,
+      "overlapWrapSaved": 0,
+      "overlapWrapRight": 0,
+      "overlapSavedRight": 0,
+      "nameEllipsized": true,
+      "failedChecks": [],
+      "consoleErrorsInMeasurement": 0,
+      "screenshot": "E:\\saierda\\.qa-b03\\evidence\\screenshots\\16-1024x760-final.png"
+    },
+    {
+      "label": "17-1440-dynamic",
+      "hasSaved": true,
+      "outer": "1440x900",
+      "inner": "1424x861",
+      "chatActualW": 220,
+      "toolPadRight": 230,
+      "contentLeft": 12,
+      "contentRight": 1194,
+      "contentCenter": 603,
+      "wrap": {
+        "x": 541,
+        "w": 124,
+        "right": 665,
+        "center": 603
+      },
+      "name": {
+        "x": 549,
+        "w": 108,
+        "right": 657,
+        "clientWidth": 108,
+        "scrollWidth": 108,
+        "ellipsized": false,
+        "text": "智能环境监测工作台"
+      },
+      "input": null,
+      "savedPath": {
+        "x": 284,
+        "w": 170,
+        "right": 454,
+        "visibleWidth": 170,
+        "clientWidth": 170,
+        "scrollWidth": 818,
+        "ellipsized": true
+      },
+      "right": {
+        "x": 872,
+        "w": 322,
+        "right": 1194
+      },
+      "centerDelta": 0,
+      "singleRowPass": true,
+      "singleRowControls": 11,
+      "maxAbsCenterDeltaY": 0.52,
+      "overlapPairs": 0,
+      "overlapWrapSaved": 0,
+      "overlapWrapRight": 0,
+      "overlapSavedRight": 0,
+      "nameEllipsized": false,
+      "failedChecks": [],
+      "consoleErrorsInMeasurement": 0,
+      "screenshot": "E:\\saierda\\.qa-b03\\evidence\\screenshots\\17-1440x900-dynamic.png"
+    },
+    {
+      "label": "18-1180-dynamic",
+      "hasSaved": true,
+      "outer": "1180x760",
+      "inner": "1164x721",
+      "chatActualW": 220,
+      "toolPadRight": 230,
+      "contentLeft": 12,
+      "contentRight": 934,
+      "contentCenter": 473,
+      "wrap": {
+        "x": 411,
+        "w": 124,
+        "right": 535,
+        "center": 473
+      },
+      "name": {
+        "x": 419,
+        "w": 108,
+        "right": 527,
+        "clientWidth": 108,
+        "scrollWidth": 108,
+        "ellipsized": false,
+        "text": "智能环境监测工作台"
+      },
+      "input": null,
+      "savedPath": {
+        "x": 284,
+        "w": 119,
+        "right": 403,
+        "visibleWidth": 119,
+        "clientWidth": 119,
+        "scrollWidth": 818,
+        "ellipsized": true
+      },
+      "right": {
+        "x": 612,
+        "w": 322,
+        "right": 934
+      },
+      "centerDelta": 0,
+      "singleRowPass": true,
+      "singleRowControls": 11,
+      "maxAbsCenterDeltaY": 0.52,
+      "overlapPairs": 0,
+      "overlapWrapSaved": 0,
+      "overlapWrapRight": 0,
+      "overlapSavedRight": 0,
+      "nameEllipsized": false,
+      "failedChecks": [],
+      "consoleErrorsInMeasurement": 0,
+      "screenshot": "E:\\saierda\\.qa-b03\\evidence\\screenshots\\18-1180x760-dynamic.png"
+    },
+    {
+      "label": "19-1024-dynamic-end",
+      "hasSaved": true,
+      "outer": "1024x760",
+      "inner": "1008x721",
+      "chatActualW": 220,
+      "toolPadRight": 230,
+      "contentLeft": 12,
+      "contentRight": 778,
+      "contentCenter": 395,
+      "wrap": {
+        "x": 344,
+        "w": 102,
+        "right": 446,
+        "center": 395
+      },
+      "name": {
+        "x": 352,
+        "w": 86,
+        "right": 438,
+        "clientWidth": 86,
+        "scrollWidth": 108,
+        "ellipsized": true,
+        "text": "智能环境监测工作台"
+      },
+      "input": null,
+      "savedPath": {
+        "x": 284,
+        "w": 52,
+        "right": 336,
+        "visibleWidth": 52,
+        "clientWidth": 52,
+        "scrollWidth": 818,
+        "ellipsized": true
+      },
+      "right": {
+        "x": 456,
+        "w": 322,
+        "right": 778
+      },
+      "centerDelta": 0,
+      "singleRowPass": true,
+      "singleRowControls": 11,
+      "maxAbsCenterDeltaY": 0.52,
+      "overlapPairs": 0,
+      "overlapWrapSaved": 0,
+      "overlapWrapRight": 0,
+      "overlapSavedRight": 0,
+      "nameEllipsized": true,
+      "failedChecks": [],
+      "consoleErrorsInMeasurement": 0,
+      "screenshot": "E:\\saierda\\.qa-b03\\evidence\\screenshots\\19-1024x760-dynamic-end.png"
+    }
+  ],
+  "consoleAudit": {
+    "totalEvents": 113,
+    "attachments": [
+      {
+        "t": "2026-12-18T02:00:36.010Z",
+        "generation": 1,
+        "url": "http://127.0.0.1:54410/?token=[REDACTED]"
+      },
+      {
+        "t": "2026-12-18T02:02:43.206Z",
+        "generation": 2,
+        "url": "http://127.0.0.1:60905/?token=[REDACTED]"
+      },
+      {
+        "t": "2026-12-18T02:03:28.967Z",
+        "generation": 3,
+        "url": "http://127.0.0.1:61194/?token=[REDACTED]"
+      },
+      {
+        "t": "2026-12-18T02:03:50.842Z",
+        "generation": 4,
+        "url": "http://127.0.0.1:60089/?token=[REDACTED]"
+      },
+      {
+        "t": "2026-12-18T02:04:19.863Z",
+        "generation": 5,
+        "url": "http://127.0.0.1:59219/?token=[REDACTED]"
+      },
+      {
+        "t": "2026-12-18T02:06:55.193Z",
+        "generation": 6,
+        "url": "http://127.0.0.1:60514/?token=[REDACTED]"
+      }
+    ],
+    "runtimeConsoleErrors": 0,
+    "runtimeExceptions": 0,
+    "logErrors": 0,
+    "consoleWarnings": 0,
+    "logWarnings": 0,
+    "errors": [],
+    "warnings": []
+  },
+  "aggregate": {
+    "measurements": 21,
+    "allSingleRow": true,
+    "allZeroOverlaps": true,
+    "allCenterAligned": true,
+    "allNameVisible": true,
+    "minSavedPathVisibleWidth": 52,
+    "allWithSavedPathVisible": true,
+    "outerSizesObserved": [
+      "1440x900",
+      "1180x760",
+      "1024x760"
+    ],
+    "allRequiredChecksPass": true,
+    "failedRows": []
+  }
+}

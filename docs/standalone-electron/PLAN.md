@@ -128,4 +128,6 @@
 
 **安装包补丁（2026-12-16）**：按用户要求新增 Inno Setup 6 脚本 `standalone/installer.iss` + `build-installer.cjs`（npm `build:installer` / `build:all`）。产物 `standalone/dist/installer/AiPi-Workbench-Setup-0.1.0.exe`（114,987,440 B，SHA-256 20A3B8F3…C581B5）；默认按用户安装到 `%LOCALAPPDATA%\Programs\AiPi Workbench`，开始菜单/桌面快捷方式带 `--no-sandbox`，含卸载器；未签名。当前 agent 沙箱因 HKCU/桌面快捷方式权限无法完成完整安装（exit4，已回滚）；用 TestMode 变体验证了文件复制 100 文件、exe hash 一致、安装后启动可服务 UI（详情 `milestones/installer-evidence.md`）。
 
-**接手后补丁 B-03（2026-12-17）**：修复 1024 / 1180 宽工具栏中工程名与保存路径/右侧控件重叠。工具栏改为三段式 Grid，工程名按工具栏实际宽度收缩省略；恢复工程与缩窄窗口时按当前窗口约束 `view.chatWidth`，拖宽对话栏的边界也纳入几何断言。`test:s2` 80 → 86 PASS（新增 6 项 CDP `getBoundingClientRect` 断言），其余回归 smoke 28 / s3 57 / s4 29 PASS，根 check 通过；构建 99 files / 386,043,202 B，exe SHA 不变。证据见 `milestones/B03-toolbar-overlap.md`。B-01 真实桌面人工验收仍未进行；此补丁未走独立 Tester/Reviewer。
+**接手后补丁 B-03（2026-12-17）**：修复 1024 / 1180 宽工具栏中工程名与保存路径/右侧控件重叠。工具栏改为三段式 Grid，工程名按工具栏实际宽度收缩省略；恢复工程与缩窄窗口时按当前窗口约束 `view.chatWidth`，拖宽对话栏的边界也纳入几何断言。`test:s2` 80 → 86 PASS（新增 6 项 CDP `getBoundingClientRect` 断言），其余回归 smoke 28 / s3 57 / s4 29 PASS，根 check 通过；构建 99 files / 386,043,202 B，exe SHA 不变。证据见 `milestones/B03-toolbar-overlap.md`。B-01 真实桌面人工验收仍未进行。
+
+**B-03 独立复核（2026-12-18）**：独立测试工程师 `qa-b03` 黑盒验收 AC-B03-01 **PASS**（21 场景、17 截图，重叠 0、console error 0）；独立评审 `reviewer-b03` **PASS WITH NOTES**（standalone 中文主线无阻塞；legacy/英文、leftWidth、测试辨别力、原始证据、旧构建文档数字等非阻塞项见 `milestones/B03-review.md`）。测试断言已补强并复跑 `test:s2` 86 PASS（`evidence/b03-s2-smoke.out`），原始验收证据归档 `milestones/evidence/b03-qa/`。新待办 B-23（leftWidth 窄窗溢出）、B-24（legacy/英文/664px 耦合）已登记。

@@ -150,7 +150,7 @@ async function measureToolbarLayout(app) {
 }
 
 function toolbarLayoutOk(m) {
-    return !!(m && m.wrap && m.path && m.name && m.right && m.wrap.w > 0 && m.name.w > 0 && m.path.w > 0
+    return !!(m && m.wrap && m.path && m.name && m.right && m.wrap.w > 0 && m.name.w > 0 && m.path.w > 0 && m.right.w > 0
         && m.overlapArea === 0 && m.overlapRightArea === 0);
 }
 
@@ -260,17 +260,6 @@ function toolbarLayoutOk(m) {
         check('1180 宽窗口工具栏按钮保持单行（最近文件/路径控件不挤成竖排）', toolbarLayout.length >= 3 && toolbarSpan <= 3 && toolbarLayout.every((x) => x.h < 36), JSON.stringify(toolbarLayout).slice(0, 200));
         const layout1180 = await measureToolbarLayout(app2);
         check('B-03 1180 宽窗口工程名与保存路径可见矩形不相交', toolbarLayoutOk(layout1180), JSON.stringify(layout1180));
-        // 从宽窗口直接缩到最小宽度时，对话栏也必须在渲染前让出空间。
-        await app2.ev('window.resizeTo(1024, 760); true');
-        await waitUntil(() => app2.ev('outerWidth === 1024'), 2500);
-        await sleep(500);
-        const layoutResized1024 = await measureToolbarLayout(app2);
-        check('B-03 从 1180 直接缩到 1024 后工程名与保存路径仍不相交', toolbarLayoutOk(layoutResized1024) && layoutResized1024.outerWidth === 1024, JSON.stringify(layoutResized1024));
-        await app2.ev('window.resizeTo(1180, 760); true');
-        await waitUntil(() => app2.ev('outerWidth === 1180'), 2500);
-        await sleep(300);
-        await app2.ev(`document.querySelector('.aipi-resizer.chat-rz').dispatchEvent(new MouseEvent('dblclick', { bubbles:true })); true`);
-        await sleep(200);
         // 对话栏允许向右拖宽的边界下，居中工程名也不能压到右侧控件。
         const chatDragStart = JSON.parse(await app2.ev(`(() => { const r=document.querySelector('.aipi-resizer.chat-rz').getBoundingClientRect(); return JSON.stringify({ x:r.x+r.width/2, y:r.y+r.height/2 }); })()`));
         await app2.ev(`document.querySelector('.aipi-resizer.chat-rz').dispatchEvent(new PointerEvent('pointerdown', { bubbles:true, pointerId:1, isPrimary:true, button:0, clientX:${chatDragStart.x}, clientY:${chatDragStart.y} })); true`);
@@ -283,6 +272,18 @@ function toolbarLayoutOk(m) {
         check('B-03 前置：1180 宽窗口对话栏已拖到允许的最宽位置', chatWidthAfterDrag > 400, chatWidthAfterDrag);
         const layout1180WideChat = await measureToolbarLayout(app2);
         check('B-03 1180 宽窗口对话栏拖到最宽后，工程名不与保存路径或右侧控件重叠', toolbarLayoutOk(layout1180WideChat), JSON.stringify(layout1180WideChat));
+        // 对话栏最宽时把窗口缩到 1024：resize 必须把 chatW 夹回 fitChat 上限。
+        // 只查几何会漏掉这个回归——chatW 仍是默认的 248 时，缩到 1024 也恰好不重叠。
+        await app2.ev('window.resizeTo(1024, 760); true');
+        await waitUntil(() => app2.ev('outerWidth === 1024'), 2500);
+        const chatShrankOnResize = await waitUntil(async () => (await app2.ev('document.querySelector(".aipi-col.chat").getBoundingClientRect().width')) <= 221, 2500);
+        await sleep(300);
+        const layoutWideChatResized1024 = await measureToolbarLayout(app2);
+        const chatWidthAfterShrink = await app2.ev('document.querySelector(".aipi-col.chat").getBoundingClientRect().width');
+        check('B-03 对话栏拖到最宽后从 1180 缩到 1024：对话栏被夹回，工程名不与保存路径或右侧控件重叠', toolbarLayoutOk(layoutWideChatResized1024) && layoutWideChatResized1024.outerWidth === 1024 && chatShrankOnResize && chatWidthAfterShrink <= 221, JSON.stringify({ layout: layoutWideChatResized1024, chatWidthAfterShrink }));
+        await app2.ev('window.resizeTo(1180, 760); true');
+        await waitUntil(() => app2.ev('outerWidth === 1180'), 2500);
+        await sleep(300);
         await app2.ev(`document.querySelector('.aipi-resizer.chat-rz').dispatchEvent(new MouseEvent('dblclick', { bubbles:true })); true`);
         await sleep(300);
         const clickText2 = (text) => app2.ev(`(() => { const b=[...document.querySelectorAll('button,a')].find(x => (x.innerText||'').trim() === ${JSON.stringify(text)} && x.getBoundingClientRect().width > 0); if(!b) return false; b.click(); return true; })()`);
@@ -383,7 +384,7 @@ function toolbarLayoutOk(m) {
         app3 = await launchApp(userData, testEnv);
         await waitUntil(() => app3.ev('!!document.querySelector(".aipi-saved-path")'), 3000);
         const layout1024 = await measureToolbarLayout(app3);
-        check('B-03 1024 宽窗口工程名与保存路径可见矩形不相交', toolbarLayoutOk(layout1024), JSON.stringify(layout1024));
+        check('B-03 1024 宽窗口工程名与保存路径可见矩形不相交', toolbarLayoutOk(layout1024) && layout1024.outerWidth === 1024, JSON.stringify(layout1024));
         await app3.ev(`(async () => {
             document.querySelector('.aipi-proj-wrap').dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
             await new Promise((r) => setTimeout(r, 100));
@@ -397,7 +398,7 @@ function toolbarLayoutOk(m) {
         })()`);
         await sleep(300);
         const layout1024Long = await measureToolbarLayout(app3);
-        check('B-03 1024 宽窗口长工程名在中间列内省略，不压保存路径', toolbarLayoutOk(layout1024Long) && layout1024Long.name.scrollWidth > layout1024Long.name.clientWidth, JSON.stringify(layout1024Long));
+        check('B-03 1024 宽窗口长工程名在中间列内省略，不压保存路径', toolbarLayoutOk(layout1024Long) && layout1024Long.outerWidth === 1024 && layout1024Long.name.scrollWidth > layout1024Long.name.clientWidth, JSON.stringify(layout1024Long));
         try { if (app3) killApp(app3); } catch { /* ignore */ }
         app3 = null;
         await sleep(300);

@@ -51,8 +51,16 @@ node scripts/check.mjs                             PASS
 
 截图 `../screenshots/s2-save-open.png` 已由测试刷新为修复后界面；其余三张里程碑截图也因顶部工具栏布局变化刷新。
 
+## 独立验收（2026-12-18）
+
+- 独立黑盒验收 `qa-b03`：**AC-B03-01 PASS**（被测 commit `094f31b` 的便携版；21 场景、17 张截图，重叠 0、控制台错误 0）。报告 [B03-test.md](B03-test.md)，原始证据 `evidence/b03-qa/`。
+- 独立代码评审 `reviewer-b03`：**PASS WITH NOTES**，对 standalone 中文主线无阻塞。报告 [B03-review.md](B03-review.md)。
+- 评审主要非阻塞项：legacy/英文布局（B-24）、`leftWidth` 窄窗口约束（B-23）、测试辨别力（已补强）、原始回执（已归档）、文档旧构建数字（已更新为 99 files / 386,043,202 B）。安装包仍是旧 dist 的产物，发布前需重打（B-02 未闭环）。
+- 测试补强后重新运行 `test:s2`：**86 PASS**，原始输出见 `evidence/b03-s2-smoke.out`。应用运行时代码未因测试补强再改。
+
 ## 限制 / 未验证
 
 - 仅通过 CDP 自动量测与开发入口测试，**普通 Windows 桌面上的真人交互验收（B-01）仍未进行**；1024/1180 结果也只来自当前机器 100% 缩放。
 - 对话栏拖宽到边界时，工程名只保留几字并用省略号显示（完整工程名在 `title` 提示里）；这是本窄宽度下的明确取舍。
-- 该修复尚未经过独立 Tester/Reviewer 复核，也未推送到 fork 或上游。
+- 尚未推送到 fork 或上游；B-03 独立验收针对 `094f31b` 的构建产物。包内 `standalone/README.md` 是构建时旧副本（文档滞后，不影响代码），正式发布前需重新构建自己的产物。
+- 英文 locale / legacy DSH 视图、DPI 非 100%、`leftWidth` 恢复的窄窗口溢出不在本次验收范围，已登记 B-23/B-24。

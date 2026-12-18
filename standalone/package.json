@@ -14,6 +14,7 @@
     "test:smoke": "node smoke-test.cjs",
     "test:s2": "node s2-test.cjs",
     "test:s3": "node s3-test.cjs",
+    "test:w1": "node w1-test.cjs",
     "build:dist": "node build-dist.cjs",
     "build:installer": "node build-installer.cjs",
     "build:all": "node build-dist.cjs && node build-installer.cjs",

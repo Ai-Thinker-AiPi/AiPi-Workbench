@@ -1,0 +1,24 @@
+{
+  "rule_id": "r1",
+  "period_ms": 1000,
+  "sensor": {
+    "plugin_id": 2,
+    "cap_id": 1,
+    "name": "aht20.temp"
+  },
+  "compare": {
+    "operator": "gt",
+    "threshold_raw": 3000,
+    "compute": {
+      "plugin_id": 0,
+      "cap_id": 1,
+      "name": "gt30"
+    }
+  },
+  "action": {
+    "plugin_id": 1,
+    "cap_id": 1,
+    "name": "power.ch1",
+    "value": 1
+  }
+}

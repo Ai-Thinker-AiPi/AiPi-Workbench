@@ -11,7 +11,7 @@
     "threshold_raw": 3000,
     "compute": {
       "plugin_id": 0,
-      "cap_id": 1,
+      "cap_id": 16,
       "name": "gt30"
     }
   },

@@ -72,7 +72,7 @@ test('AC-W1-01b 首例语义顺序为 READ -> COMPUTE -> JZT -> LOAD -> CALL -> 
     assert.equal(result.program.code[2][2], 5, 'JZT 应跳到 HALT');
     assert.equal(result.program.code[4][1], 2, 'CALL 指向第 3 个能力 power.ch1');
     assert.deepEqual(result.sidecar.caps.map((c) => [c.plugin_id, c.cap_id, c.name]),
-        [[2, 1, 'aht20.temp'], [0, 1, 'gt30'], [1, 1, 'power.ch1']]);
+        [[2, 1, 'aht20.temp'], [0, 16, 'gt30'], [1, 1, 'power.ch1']]);
     assert.equal(result.sidecar.period_ms, 1000);
     assert.equal(result.sidecar.byte_length, 79);
 });
@@ -107,7 +107,7 @@ test('AC-W1-02 工程布局/视图/savedAt/键顺序改变，.run 不变', () =>
     };
     const changedPlan = {
         action: { value: 1, name: 'power.ch1', cap_id: 1, plugin_id: 1 },
-        compare: { compute: { name: 'gt30', cap_id: 1, plugin_id: 0 }, threshold_raw: 3000, operator: 'gt' },
+        compare: { compute: { name: 'gt30', cap_id: 16, plugin_id: 0 }, threshold_raw: 3000, operator: 'gt' },
         sensor: { name: 'aht20.temp', cap_id: 1, plugin_id: 2 },
         period_ms: 1000,
         rule_id: 'r1',
@@ -219,7 +219,7 @@ test('AC-W1-06 绑定来自 W0 实测：AHT20 2.1、Power 1.1', () => {
     assert.deepEqual([plan.sensor.plugin_id, plan.sensor.cap_id], [2, 1]);
     assert.deepEqual([plan.action.plugin_id, plan.action.cap_id], [1, 1]);
     assert.equal(plan.action.value, 1);
-    assert.deepEqual([plan.compare.compute.plugin_id, plan.compare.compute.cap_id], [0, 1]);
+    assert.deepEqual([plan.compare.compute.plugin_id, plan.compare.compute.cap_id], [0, 16]);
     assert.equal(result.sidecar.caps[0].name, 'aht20.temp');
     assert.equal(result.sidecar.caps[2].name, 'power.ch1');
 });

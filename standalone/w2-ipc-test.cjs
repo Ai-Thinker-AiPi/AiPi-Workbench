@@ -156,8 +156,25 @@ async function freePort() {
         await waitEval('(document.body.innerText || "").includes("已安装 slot 0 seq 1")', 8000, 'UI install message');
         const afterUi = JSON.parse(await ev('window.aipiDesktop.w2.info().then(x=>JSON.stringify(x))'));
         if (!afterUi.ok || afterUi.response.result.active !== 0 || afterUi.response.result.period_ms !== 1600) throw new Error('UI push did not install with period 1600: ' + JSON.stringify(afterUi).slice(0, 500));
-        await ev('window.aipiDesktop.w2.disconnect().then(()=>true)');
         console.log('PASS UI push: 下发到设备 → compileOffline → prepare/.run → activate → reboot → 已安装 slot 0 seq 1');
+
+        // reconnect -> info/status readback (mock keeps the installed slot)
+        const c3 = await ev('(() => { const b=[...document.querySelectorAll("button")].find(x=>(x.innerText||"").includes("连接设备")); if(!b) return "missing"; b.click(); return "clicked"; })()');
+        if (c3 !== 'clicked') throw new Error('reconnect button: ' + c3);
+        await waitEval('(document.body.innerText || "").includes("底板已连接")', 6000, 'UI reconnected');
+        await waitEval('(document.querySelector(".aipi-caps")||{}).innerText && /slot 0 · PENDING/.test((document.querySelector(".aipi-caps")||{}).innerText || "")', 8000, 'UI info/status readback');
+        const stText = await ev('(document.querySelector(".aipi-caps")||{}).innerText || ""');
+        if (!/运行：running/.test(stText) || !/period 1600ms/.test(stText)) throw new Error('UI status text: ' + stText.slice(0, 300));
+        console.log('PASS UI reconnect readback: slot 0 · PENDING + 运行 running + period 1600ms');
+
+        // disconnect -> panel offline snapshot; manual refresh while disconnected -> visible readback error
+        const c4 = await ev('(() => { const b=[...document.querySelectorAll("button")].find(x=>(x.innerText||"").includes("底板已连接")); if(!b) return "missing"; b.click(); return "clicked"; })()');
+        if (c4 !== 'clicked') throw new Error('disconnect button: ' + c4);
+        await waitEval('!!document.querySelector(".aipi-caps") && (document.querySelector(".aipi-caps").innerText || "").includes("offline")', 6000, 'UI offline capabilities');
+        const ref = await ev('(() => { const b=[...document.querySelectorAll(".aipi-caps button")].find(x=>(x.innerText||"").includes("刷新")); if(!b) return "missing"; b.click(); return "clicked"; })()');
+        if (ref !== 'clicked') throw new Error('refresh button: ' + ref);
+        await waitEval('(document.querySelector(".aipi-caps")||{}).innerText && (document.querySelector(".aipi-caps")||{}).innerText.includes("回读错误")', 6000, 'UI readback error');
+        console.log('PASS UI disconnect/error: offline 快照 + 刷新显示 回读错误');
         code = 0;
     } catch (error) {
         console.error('FAIL', error && error.message || error);

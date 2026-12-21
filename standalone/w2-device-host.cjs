@@ -27,6 +27,7 @@ class W2DeviceHost {
         this.client = null;
         this.portPath = '';
         this.mock = false;
+        this.mockDevice = null;
         this.lastInfo = null;
         this.lastStatus = null;
         this.lastReports = new Map();
@@ -53,7 +54,9 @@ class W2DeviceHost {
         if (opts.mock || (this.allowMock && opts.path === 'mock')) {
             if (!this.allowMock) return { ok: false, error: 'mock device 只在未打包的开发/测试模式可用' };
             const { MockDevice } = require('./w2-mock-device.cjs');
-            transport = new MockDevice();
+            // mock 设备跨重连保留已安装槽位，用来验证“重启后重连回读 info/status”。
+            if (!this.mockDevice || opts.fresh) this.mockDevice = new MockDevice();
+            transport = this.mockDevice;
             this.mock = true;
             this.portPath = 'mock';
         } else {

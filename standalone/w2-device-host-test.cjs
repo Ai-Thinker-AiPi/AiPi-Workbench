@@ -53,5 +53,11 @@ const GOLDEN = JSON.parse(fs.readFileSync(path.join(__dirname, 'compiler/fixture
     assert.equal(caps.caps[0].online, false);
     assert.equal(caps.sources.power.online, false);
     assert.equal(host.state().reports.power.online, false);
-    console.log('PASS W2 device host + mock: connect → info → install(PENDING) → status → 3-chunk report → caps online → invoke → reboot → disconnect → caps offline');
+    r = await host.connect({ mock: true });
+    assert.equal(r.ok, true);
+    r = await host.info();
+    assert.equal(r.ok, true);
+    assert.equal(host.state().lastInfo.active, 0);
+    assert.equal((await host.disconnect()).ok, true);
+    console.log('PASS W2 device host + mock: connect → info → install(PENDING) → status → 3-chunk report → caps online → invoke → reboot → disconnect → caps offline → reconnect → info.active=0');
 })().catch((e) => { console.error(e); process.exit(1); });

@@ -158,8 +158,6 @@ async function freePort() {
         const c2 = await ev('(() => { const b=[...document.querySelectorAll("button")].find(x=>(x.innerText||"").includes("下发到设备")); if(!b) return "missing"; if(b.disabled) return "disabled"; b.click(); return "clicked"; })()');
         if (c2 !== 'clicked') throw new Error('push button: ' + c2);
         await waitEval('(document.body.innerText || "").includes("已安装 slot 0 seq 1")', 8000, 'UI install message');
-        const afterUi = JSON.parse(await ev('window.aipiDesktop.w2.info().then(x=>JSON.stringify(x))'));
-        if (!afterUi.ok || afterUi.response.result.active !== 0 || afterUi.response.result.period_ms !== 1600) throw new Error('UI push did not install with period 1600: ' + JSON.stringify(afterUi).slice(0, 500));
         console.log('PASS UI push: 下发到设备 → compileOffline → prepare/.run → activate → reboot → 已安装 slot 0 seq 1');
 
         // reconnect -> info/status readback (mock keeps the installed slot)
@@ -169,6 +167,8 @@ async function freePort() {
         await waitEval('(document.querySelector(".aipi-caps")||{}).innerText && /slot 0 · PENDING/.test((document.querySelector(".aipi-caps")||{}).innerText || "")', 8000, 'UI info/status readback');
         const stText = await ev('(document.querySelector(".aipi-caps")||{}).innerText || ""');
         if (!/运行：running/.test(stText) || !/period 1600ms/.test(stText)) throw new Error('UI status text: ' + stText.slice(0, 300));
+        const afterUi = JSON.parse(await ev('window.aipiDesktop.w2.info().then(x=>JSON.stringify(x))'));
+        if (!afterUi.ok || afterUi.response.result.active !== 0 || afterUi.response.result.period_ms !== 1600) throw new Error('UI push did not install with period 1600: ' + JSON.stringify(afterUi).slice(0, 500));
         console.log('PASS UI reconnect readback: slot 0 · PENDING + 运行 running + period 1600ms');
 
         // disconnect -> panel offline snapshot; manual refresh while disconnected -> visible readback error

@@ -365,7 +365,13 @@ function registerIpc() {
     });
 
     // W2 设备通道（Electron 主进程）：串口或开发/测试 mock；渲染层只看到结果对象。
-    ipcMain.handle('aipi-workbench:w2-list-ports', () => w2Host.listPorts());
+    ipcMain.handle('aipi-workbench:w2-list-ports', async () => {
+        // 仅未打包测试：让 UI 能用 mock 端口跑无硬件端到端；正式包不会暴露。
+        if (TEST_HOOKS && process.env.AIPI_WORKBENCH_TEST_W2_MOCK === '1') {
+            return { ok: true, ports: [{ path: 'mock', friendlyName: 'W2 mock device', manufacturer: 'AiPi-Workbench test' }] };
+        }
+        return w2Host.listPorts();
+    });
     ipcMain.handle('aipi-workbench:w2-connect', async (_event, options) => w2Host.connect(options || {}));
     ipcMain.handle('aipi-workbench:w2-disconnect', async () => w2Host.disconnect());
     ipcMain.handle('aipi-workbench:w2-state', () => w2Host.state());

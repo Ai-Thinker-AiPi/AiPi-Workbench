@@ -49,7 +49,7 @@ class W2DeviceHost {
         await this.disconnect();
         const opts = options && typeof options === 'object' ? options : {};
         let transport;
-        if (opts.mock) {
+        if (opts.mock || (this.allowMock && opts.path === 'mock')) {
             if (!this.allowMock) return { ok: false, error: 'mock device 只在未打包的开发/测试模式可用' };
             const { MockDevice } = require('./w2-mock-device.cjs');
             transport = new MockDevice();

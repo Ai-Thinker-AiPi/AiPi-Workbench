@@ -26,8 +26,16 @@ async function freePort() {
     const port = await freePort();
     const electron = require('electron');
     const env = { ...process.env, AIPI_WORKBENCH_USER_DATA: userData };
+    env.AIPI_WORKBENCH_TEST_W2_MOCK = '1';
     delete env.ELECTRON_RUN_AS_NODE;
     for (const k of Object.keys(env)) if (/^DSH_/i.test(k)) delete env[k];
+    // 用 W1 首例工程作为自动恢复草稿，供后面的 UI 下发用例使用。
+    // UI 的校验要求画布有主机节点（W1 编译器 fixture 本身不含 aipi-hub），补一个主机节点。
+    const uiProject = JSON.parse(fs.readFileSync(path.join(APP_DIR, 'compiler/fixtures/aht20-power.aipi'), 'utf8'));
+    if (!uiProject.nodes.some((n) => n.pluginId === 'aipi-hub')) {
+        uiProject.nodes.unshift({ uid: 'n0', pluginId: 'aipi-hub', x: 120, y: 60, rot: 0, uart: null, side: 'right' });
+    }
+    fs.writeFileSync(path.join(userData, 'autosave.aipi'), JSON.stringify(uiProject, null, 2));
     const proc = spawn(electron, ['--no-sandbox', '--remote-debugging-port=' + port, '.'], {
         cwd: APP_DIR, env, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true,
     });
@@ -99,6 +107,29 @@ async function freePort() {
         if (!rb.ok) throw new Error('w2 reboot failed');
         await ev('window.aipiDesktop.w2.disconnect().then(()=>true)');
         console.log('PASS IPC W2 mock flow: compile -> connect(mock) -> info -> install -> status -> 3-chunk report -> invoke -> reboot -> disconnect');
+
+        // --- UI wiring test (real renderer click -> preload -> main -> mock device) ---
+        const waitEval = async (expression, timeoutMs, label) => {
+            const end = Date.now() + timeoutMs;
+            while (Date.now() < end) {
+                try { if (await ev(expression)) return true; } catch { /* retry */ }
+                await sleep(150);
+            }
+            throw new Error('timeout waiting: ' + label);
+        };
+        await waitEval('(document.body.innerText || "").includes("W1 首例")', 15000, 'W1 fixture loaded in UI');
+        const c1 = await ev('(() => { const b=[...document.querySelectorAll("button")].find(x=>(x.innerText||"").includes("连接设备")); if(!b) return "missing"; if(b.disabled) return "disabled"; b.click(); return "clicked"; })()');
+        if (c1 !== 'clicked') throw new Error('connect button: ' + c1);
+        await waitEval('(document.body.innerText || "").includes("底板已连接")', 6000, 'UI connected state');
+        console.log('PASS UI connect: 连接设备 → mock 串口 → 底板已连接');
+
+        const c2 = await ev('(() => { const b=[...document.querySelectorAll("button")].find(x=>(x.innerText||"").includes("下发到设备")); if(!b) return "missing"; if(b.disabled) return "disabled"; b.click(); return "clicked"; })()');
+        if (c2 !== 'clicked') throw new Error('push button: ' + c2);
+        await waitEval('(document.body.innerText || "").includes("已安装 slot 0 seq 1")', 8000, 'UI install message');
+        const afterUi = JSON.parse(await ev('window.aipiDesktop.w2.info().then(x=>JSON.stringify(x))'));
+        if (!afterUi.ok || afterUi.response.result.active !== 0) throw new Error('UI push did not install: ' + JSON.stringify(afterUi).slice(0, 500));
+        await ev('window.aipiDesktop.w2.disconnect().then(()=>true)');
+        console.log('PASS UI push: 下发到设备 → compileOffline → prepare/.run → activate → reboot → 已安装 slot 0 seq 1');
         code = 0;
     } catch (error) {
         console.error('FAIL', error && error.message || error);

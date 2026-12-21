@@ -13,6 +13,20 @@ contextBridge.exposeInMainWorld('aipiDesktop', Object.freeze({
     // W1/W2 离线运行文件：项目(+可选 plan)->.run 的数据结构与保存对话框；不连设备。
     compileOffline: (payload) => ipcRenderer.invoke('aipi-workbench:compile-offline', payload || {}),
     saveRunfile: (payload) => ipcRenderer.invoke('aipi-workbench:save-runfile', payload || {}),
+    // W2 设备通道：串口或开发 mock；渲染层不接触 Node/serialport。
+    w2: Object.freeze({
+        listPorts: () => ipcRenderer.invoke('aipi-workbench:w2-list-ports'),
+        connect: (options) => ipcRenderer.invoke('aipi-workbench:w2-connect', options || {}),
+        disconnect: () => ipcRenderer.invoke('aipi-workbench:w2-disconnect'),
+        state: () => ipcRenderer.invoke('aipi-workbench:w2-state'),
+        info: () => ipcRenderer.invoke('aipi-workbench:w2-info'),
+        status: () => ipcRenderer.invoke('aipi-workbench:w2-status'),
+        install: (payload) => ipcRenderer.invoke('aipi-workbench:w2-install', payload || {}),
+        activate: (payload) => ipcRenderer.invoke('aipi-workbench:w2-activate', payload || {}),
+        reboot: () => ipcRenderer.invoke('aipi-workbench:w2-reboot'),
+        report: (options) => ipcRenderer.invoke('aipi-workbench:w2-report', options || {}),
+        invoke: (params) => ipcRenderer.invoke('aipi-workbench:w2-invoke', params || {}),
+    }),
     // 自动保存草稿：同步小文本，存在 userData/autosave.aipi（不靠随机端口的 localStorage）。
     readDraft: () => ipcRenderer.sendSync('aipi-workbench:draft-read'),
     writeDraft: (text) => ipcRenderer.sendSync('aipi-workbench:draft-write', String(text)),

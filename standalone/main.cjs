@@ -13,11 +13,13 @@ const fs = require('node:fs');
 const { createStandaloneServer } = require('./server.cjs');
 const { createChatHost } = require('./chat-host.cjs');
 const { compileOffline } = require('./offline-compile.cjs');
+const { createW2DeviceHost } = require('./w2-device-host.cjs');
 
 const ROOT_DIR = path.resolve(__dirname, '..');
 let mainWindow = null;
 let host = null;
 let chatHost = null;
+let w2Host = null;
 let windowStateTimer = null;
 let rendererDirty = false;
 let forceClose = false;
@@ -361,6 +363,20 @@ function registerIpc() {
             return { ok: true, path: abs, name: path.basename(abs), length: bytes.length };
         } catch (error) { return { ok: false, error: String(error && error.message || error) }; }
     });
+
+    // W2 设备通道（Electron 主进程）：串口或开发/测试 mock；渲染层只看到结果对象。
+    ipcMain.handle('aipi-workbench:w2-list-ports', () => w2Host.listPorts());
+    ipcMain.handle('aipi-workbench:w2-connect', async (_event, options) => w2Host.connect(options || {}));
+    ipcMain.handle('aipi-workbench:w2-disconnect', async () => w2Host.disconnect());
+    ipcMain.handle('aipi-workbench:w2-state', () => w2Host.state());
+    ipcMain.handle('aipi-workbench:w2-info', async () => w2Host.info());
+    ipcMain.handle('aipi-workbench:w2-status', async () => w2Host.status());
+    ipcMain.handle('aipi-workbench:w2-install', async (_event, payload) => w2Host.install(payload || {}));
+    ipcMain.handle('aipi-workbench:w2-activate', async (_event, p) => w2Host.activate(
+        Number(p && p.slot), Number(p && p.seq), Number(p && p.crc)));
+    ipcMain.handle('aipi-workbench:w2-reboot', async () => w2Host.reboot());
+    ipcMain.handle('aipi-workbench:w2-report', async (_event, p) => w2Host.report(p || {}));
+    ipcMain.handle('aipi-workbench:w2-invoke', async (_event, p) => w2Host.invoke(p || {}));
 }
 
 const hasLock = app.requestSingleInstanceLock();
@@ -377,6 +393,7 @@ if (!hasLock) {
 
     app.whenReady().then(async () => {
         chatHost = createChatHost({ userDataDir });
+        w2Host = createW2DeviceHost({ allowMock: TEST_HOOKS });
         registerIpc();
         try {
             session.defaultSession.setPermissionRequestHandler((_wc, _permission, callback) => callback(false));

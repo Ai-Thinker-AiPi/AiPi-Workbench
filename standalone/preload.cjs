@@ -26,6 +26,7 @@ contextBridge.exposeInMainWorld('aipiDesktop', Object.freeze({
         reboot: () => ipcRenderer.invoke('aipi-workbench:w2-reboot'),
         report: (options) => ipcRenderer.invoke('aipi-workbench:w2-report', options || {}),
         invoke: (params) => ipcRenderer.invoke('aipi-workbench:w2-invoke', params || {}),
+        capabilities: () => ipcRenderer.invoke('aipi-workbench:w2-capabilities'),
     }),
     // 自动保存草稿：同步小文本，存在 userData/autosave.aipi（不靠随机端口的 localStorage）。
     readDraft: () => ipcRenderer.sendSync('aipi-workbench:draft-read'),

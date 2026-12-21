@@ -29,6 +29,7 @@ class W2DeviceHost {
         this.mock = false;
         this.lastInfo = null;
         this.lastStatus = null;
+        this.lastReports = new Map();
         this.lastError = '';
     }
 
@@ -88,6 +89,8 @@ class W2DeviceHost {
 
     async disconnect() {
         if (!this.transport) return { ok: true, connected: false };
+        // 断开后保留最近一次完整报告，按 source 标为 offline；重连并收到新报告前不冒充 online。
+        if (this.client) this.lastReports = new Map(this.client.reports.reports);
         const t = this.transport;
         this.transport = null;
         this.client = null;
@@ -107,10 +110,12 @@ class W2DeviceHost {
 
     state() {
         const reports = {};
-        if (this.client) {
-            for (const [source, v] of this.client.reports.reports) {
-                reports[source] = { reportId: v.reportId, bytes: v.bytes, count: v.report && v.report.count };
-            }
+        const view = this.client ? this.client.reports.reports : this.lastReports;
+        for (const [source, v] of view) {
+            reports[source] = {
+                reportId: v.reportId, bytes: v.bytes, count: v.report && v.report.count,
+                online: this.isConnected(),
+            };
         }
         return {
             connected: this.isConnected(),
@@ -121,6 +126,27 @@ class W2DeviceHost {
             lastStatus: this.lastStatus,
             lastError: this.lastError,
         };
+    }
+
+    /**
+     * Host-side capability aggregation: complete reports replace same source atomically;
+     * disconnected sources keep last report but are marked online=false (offline snapshot).
+     * Primary identity exposed per cap: (source, plugin_id, cap_id).
+     */
+    capabilities() {
+        const view = this.client ? this.client.reports.reports : this.lastReports;
+        const sources = {};
+        const caps = [];
+        const online = this.isConnected();
+        for (const [source, v] of view) {
+            const list = Array.isArray(v.report && v.report.caps) ? v.report.caps : [];
+            sources[source] = { online, reportId: v.reportId, bytes: v.bytes, count: list.length };
+            for (const cap of list) {
+                if (!cap || typeof cap !== 'object') continue;
+                caps.push({ ...cap, source, online });
+            }
+        }
+        return { ok: true, connected: online, sources, caps };
     }
 
     _fail(step, error) {
@@ -185,6 +211,7 @@ class W2DeviceHost {
             if (all) break;
             await sleep(50);
         }
+        if (this.client) this.lastReports = new Map(this.client.reports.reports);
         return { ok: true, response: r.response, state: this.state() };
     }
 

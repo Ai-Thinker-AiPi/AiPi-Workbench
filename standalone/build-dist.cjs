@@ -64,9 +64,14 @@ const appDir = path.join(OUT, 'resources', 'app');
 fs.mkdirSync(appDir, { recursive: true });
 
 // 独立应用运行时入口
-const runtimeFiles = ['main.cjs', 'preload.cjs', 'server.cjs', 'chat-host.cjs', 'launch.cjs'];
+const runtimeFiles = [
+    'main.cjs', 'preload.cjs', 'server.cjs', 'chat-host.cjs', 'launch.cjs',
+    'offline-compile.cjs', 'w2-protocol.cjs', 'w2-device-host.cjs', 'w2-mock-device.cjs',
+];
 fs.mkdirSync(path.join(appDir, 'standalone'), { recursive: true });
 for (const f of runtimeFiles) copyFile(path.join(APP_DIR, f), path.join(appDir, 'standalone', f));
+// W1 离线编译依赖（纯 JS）：主进程 offline-compile.cjs require 它。
+copyDir(path.join(APP_DIR, 'compiler'), path.join(appDir, 'standalone', 'compiler'));
 copyDir(path.join(APP_DIR, 'renderer'), path.join(appDir, 'standalone', 'renderer'));
 copyFile(path.join(APP_DIR, 'README.md'), path.join(appDir, 'standalone', 'README.md'));
 

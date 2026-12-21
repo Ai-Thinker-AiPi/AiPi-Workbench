@@ -32,7 +32,14 @@ const GOLDEN = JSON.parse(fs.readFileSync(path.join(__dirname, 'compiler/fixture
     assert.equal(r.ok, true, JSON.stringify(r));
     const state = host.state();
     assert.equal(state.reports.power.count, 8);
+    assert.equal(state.reports.power.online, true);
     assert.ok(state.reports.power.bytes > 4500);
+    let caps = host.capabilities();
+    assert.equal(caps.ok, true);
+    assert.equal(caps.caps.length, 8);
+    assert.equal(caps.caps[0].source, 'power');
+    assert.equal(caps.caps[0].online, true);
+    assert.equal(caps.sources.power.online, true);
 
     r = await host.invoke({ source: 'power', plugin_id: 1, cap_id: 1, value: 1 });
     assert.equal(r.ok, true);
@@ -41,5 +48,10 @@ const GOLDEN = JSON.parse(fs.readFileSync(path.join(__dirname, 'compiler/fixture
     assert.equal(r.ok, true);
     assert.equal((await host.disconnect()).ok, true);
     assert.equal(host.isConnected(), false);
-    console.log('PASS W2 device host + mock: connect → info → install(PENDING) → status → 3-chunk report → invoke → reboot → disconnect');
+    caps = host.capabilities();
+    assert.equal(caps.caps.length, 8);
+    assert.equal(caps.caps[0].online, false);
+    assert.equal(caps.sources.power.online, false);
+    assert.equal(host.state().reports.power.online, false);
+    console.log('PASS W2 device host + mock: connect → info → install(PENDING) → status → 3-chunk report → caps online → invoke → reboot → disconnect → caps offline');
 })().catch((e) => { console.error(e); process.exit(1); });

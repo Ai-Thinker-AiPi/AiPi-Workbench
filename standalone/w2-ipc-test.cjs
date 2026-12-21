@@ -101,12 +101,17 @@ async function freePort() {
         if (!status.ok || status.response.result.state !== 'running') throw new Error('w2 status failed');
         const report = JSON.parse(await ev('window.aipiDesktop.w2.report({source:"power",timeoutMs:2000}).then(x=>JSON.stringify(x))'));
         if (!report.ok || report.state.reports.power.count !== 8) throw new Error('w2 report failed: ' + JSON.stringify(report).slice(0, 500));
+        const caps = JSON.parse(await ev('window.aipiDesktop.w2.capabilities().then(x=>JSON.stringify(x))'));
+        if (!caps.ok || caps.caps.length !== 8 || caps.caps[0].online !== true) throw new Error('w2 capabilities online failed');
         const inv = JSON.parse(await ev('window.aipiDesktop.w2.invoke({source:"power",plugin_id:1,cap_id:1,value:1}).then(x=>JSON.stringify(x))'));
         if (!inv.ok) throw new Error('w2 invoke failed');
         const rb = JSON.parse(await ev('window.aipiDesktop.w2.reboot().then(x=>JSON.stringify(x))'));
         if (!rb.ok) throw new Error('w2 reboot failed');
         await ev('window.aipiDesktop.w2.disconnect().then(()=>true)');
+        const capsOff = JSON.parse(await ev('window.aipiDesktop.w2.capabilities().then(x=>JSON.stringify(x))'));
+        if (!capsOff.ok || capsOff.caps.length !== 8 || capsOff.caps[0].online !== false) throw new Error('w2 capabilities offline snapshot failed');
         console.log('PASS IPC W2 mock flow: compile -> connect(mock) -> info -> install -> status -> 3-chunk report -> invoke -> reboot -> disconnect');
+        console.log('PASS IPC capabilities: 8 caps merged by source, online=true -> disconnect -> online=false');
 
         // --- UI wiring test (real renderer click -> preload -> main -> mock device) ---
         const waitEval = async (expression, timeoutMs, label) => {

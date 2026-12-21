@@ -37,6 +37,8 @@ async function freePort() {
     if (!uiProject.nodes.some((n) => n.pluginId === 'aipi-hub')) {
         uiProject.nodes.unshift({ uid: 'n0', pluginId: 'aipi-hub', x: 120, y: 60, rot: 0, uart: null, side: 'right' });
     }
+    // 旧工程里可能残留 connected:true；standalone 不得据此显示假在线。
+    uiProject.device = { connected: true };
     fs.writeFileSync(path.join(userData, 'autosave.aipi'), JSON.stringify(uiProject, null, 2));
     const proc = spawn(electron, ['--no-sandbox', '--remote-debugging-port=' + port, '.'], {
         cwd: APP_DIR, env, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true,
@@ -125,17 +127,19 @@ async function freePort() {
             throw new Error('timeout waiting: ' + label);
         };
         await waitEval('(document.body.innerText || "").includes("W1 首例")', 15000, 'W1 fixture loaded in UI');
+        if (await ev('(document.body.innerText || "").includes("底板已连接")')) throw new Error('stale device.connected=true leaked into UI');
+        if ((await ev('(document.querySelector(".aipi-proj-name")||{}).innerText || ""')).includes('•')) throw new Error('stale device.connected=true dirtied loaded project');
+        if (await ev('!!document.querySelector(".aipi-w1row") && [...document.querySelectorAll(".aipi-w1row input")].length !== 1')) throw new Error('W1 params row must only expose period input');
         const setParams = await ev(`(() => {
             const ins=[...document.querySelectorAll('.aipi-w1row input')];
-            if(ins.length<2) return 'missing';
+            if(ins.length<1) return 'missing';
             const setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;
-            setter.call(ins[0],'3100'); ins[0].dispatchEvent(new Event('input',{bubbles:true}));
-            setter.call(ins[1],'1600'); ins[1].dispatchEvent(new Event('input',{bubbles:true}));
+            setter.call(ins[0],'1600'); ins[0].dispatchEvent(new Event('input',{bubbles:true}));
             return ins.map(i=>i.value).join(',');
         })()`);
-        if (setParams !== '3100,1600') throw new Error('W1 params inputs: ' + setParams);
+        if (setParams !== '1600') throw new Error('W1 period input: ' + setParams);
         await sleep(200);
-        console.log('PASS UI W1 params: threshold=3100 period=1600 set via logic panel inputs');
+        console.log('PASS UI W1 params: period=1600 set; threshold fixed 3000 (gt30) shown read-only');
         const ce = await ev('(() => { const b=[...document.querySelectorAll("button")].find(x=>(x.innerText||"").trim().includes("导出 .run")); if(!b) return "missing"; if(b.disabled) return "disabled"; b.click(); return "clicked"; })()');
         if (ce !== 'clicked') throw new Error('export run button: ' + ce);
         await waitEval('(document.body.innerText || "").includes("已导出")', 6000, 'UI export finished');

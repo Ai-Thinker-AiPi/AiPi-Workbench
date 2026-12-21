@@ -189,6 +189,12 @@ class ReportAssembler {
         if (!Number.isInteger(seq) || !Number.isInteger(total) || !Number.isInteger(offset) ||
             !Number.isInteger(totalLen) || total <= 0 || seq < 0 || seq >= total ||
             offset < 0 || totalLen <= 0 || !d.source || !d.chunk) return false;
+        // Firmware report buffer is 16 KiB; cap defensively so a hostile/broken header
+        // cannot make the host allocate an arbitrarily large buffer.
+        if (totalLen > 65536 || total > 256) {
+            this.errors.push('report too large');
+            return false;
+        }
         let raw;
         try {
             raw = Buffer.from(String(d.chunk), 'base64');

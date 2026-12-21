@@ -55,6 +55,13 @@ function testReportAssembler() {
     assert.equal(a.reports.has('power'), true);
     assert.equal(a.reports.get('power').bytes, raw.length);
     assert.equal(a.reports.get('power').report.count, 8);
+    const huge = new P.ReportAssembler();
+    assert.equal(huge.feed({
+        axk_host: 1, event: 'capability.report',
+        data: { type: 'axk.cap.report', ver: 1, report_id: 1, source: 'power', seq: 0,
+            total: 1, offset: 0, total_len: 1000000000, chunk: 'AA==' },
+    }), false);
+    assert.equal(huge.errors.includes('report too large'), true);
     console.log('PASS report assembler: out-of-order/duplicate reassembly');
 }
 

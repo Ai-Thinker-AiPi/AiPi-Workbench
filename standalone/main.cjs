@@ -12,6 +12,7 @@ const path = require('node:path');
 const fs = require('node:fs');
 const { createStandaloneServer } = require('./server.cjs');
 const { createChatHost } = require('./chat-host.cjs');
+const { compileOffline } = require('./offline-compile.cjs');
 
 const ROOT_DIR = path.resolve(__dirname, '..');
 let mainWindow = null;
@@ -328,6 +329,36 @@ function registerIpc() {
             authorizedWritePaths.add(normalizePathKey(abs));
             addRecent(abs); // move to top
             return { ok: true, path: abs, name: path.basename(abs), text };
+        } catch (error) { return { ok: false, error: String(error && error.message || error) }; }
+    });
+
+    // W1/W2 离线运行文件编译：项目 + 可选 plan -> AXK-RUN v2 .run（不写盘、不连设备）。
+    ipcMain.handle('aipi-workbench:compile-offline', async (_event, payload) => compileOffline(payload || {}));
+
+    // 把编译结果以 .run 文件保存下来（真正写盘经用户保存对话框；测试环境可用独立钩子）。
+    ipcMain.handle('aipi-workbench:save-runfile', async (_event, payload) => {
+        try {
+            const p = payload && typeof payload === 'object' ? payload : {};
+            if (typeof p.base64 !== 'string' || !p.base64) return { ok: false, error: '缺少 base64 运行文件数据' };
+            const bytes = Buffer.from(p.base64, 'base64');
+            if (bytes.length === 0 || bytes.length > 4096) return { ok: false, error: '运行文件长度必须在 1..4096 字节' };
+            let target = TEST_HOOKS ? (process.env.AIPI_WORKBENCH_TEST_SAVE_RUN_PATH || '') : '';
+            if (!target) {
+                const suggested = String(p.suggestedName || 'program').replace(/[\\/:*?"<>|]/g, '_');
+                const d = await dialog.showSaveDialog(mainWindow, {
+                    title: '保存离线运行文件',
+                    defaultPath: path.join(app.getPath('documents'), /\.run$/i.test(suggested) ? suggested : suggested + '.run'),
+                    filters: [{ name: 'AXK-RUN v2 运行文件 (*.run)', extensions: ['run'] }],
+                    properties: ['createDirectory', 'showOverwriteConfirmation'],
+                });
+                if (d.canceled || !d.filePath) return { canceled: true };
+                target = d.filePath;
+            }
+            if (!/\.run$/i.test(target)) target += '.run';
+            const abs = path.resolve(target);
+            await fs.promises.mkdir(path.dirname(abs), { recursive: true });
+            await fs.promises.writeFile(abs, bytes);
+            return { ok: true, path: abs, name: path.basename(abs), length: bytes.length };
         } catch (error) { return { ok: false, error: String(error && error.message || error) }; }
     });
 }

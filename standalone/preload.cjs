@@ -10,6 +10,9 @@ contextBridge.exposeInMainWorld('aipiDesktop', Object.freeze({
     isStandalone: true,
     platform: process.platform,
     getInfo: () => ipcRenderer.invoke('aipi-workbench:app-info'),
+    // W1/W2 离线运行文件：项目(+可选 plan)->.run 的数据结构与保存对话框；不连设备。
+    compileOffline: (payload) => ipcRenderer.invoke('aipi-workbench:compile-offline', payload || {}),
+    saveRunfile: (payload) => ipcRenderer.invoke('aipi-workbench:save-runfile', payload || {}),
     // 自动保存草稿：同步小文本，存在 userData/autosave.aipi（不靠随机端口的 localStorage）。
     readDraft: () => ipcRenderer.sendSync('aipi-workbench:draft-read'),
     writeDraft: (text) => ipcRenderer.sendSync('aipi-workbench:draft-write', String(text)),

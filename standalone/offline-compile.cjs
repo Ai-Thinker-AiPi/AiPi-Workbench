@@ -1,0 +1,110 @@
+'use strict';
+
+/**
+ * Workbench-side W1 compiler bridge: .aipi project (+ optional explicit W1 plan) -> AXK-RUN v2 .run.
+ *
+ * W1 only supports the AHT20 temperature -> local COMPUTE gt30 -> Power CH1 scenario.
+ * To keep the first Workbench integration usable without a new rule-threshold UI, a
+ * project containing the known 'axk-temp' + 'axk-light' nodes can derive the W1 plan:
+ *   sensor = (2,1,"aht20.temp"), compute = (0,16,"gt30"), action = (1,1,"power.ch1")
+ * Threshold/period can be overridden via options.{thresholdRaw, periodMs}; an explicit
+ * plan still wins and is validated by the compiler.
+ */
+const { compileProject, CompileError } = require('./compiler/compile-project.cjs');
+
+const W1_DEFAULTS = Object.freeze({
+    thresholdRaw: 3000,
+    periodMs: 1000,
+    sensor: Object.freeze({ plugin_id: 2, cap_id: 1, name: 'aht20.temp' }),
+    compute: Object.freeze({ plugin_id: 0, cap_id: 16, name: 'gt30' }),
+    action: Object.freeze({ plugin_id: 1, cap_id: 1, name: 'power.ch1' }),
+});
+
+const SENSOR_NODE_IDS = new Set(['axk-temp']);
+const ACTION_NODE_IDS = new Set(['axk-light']);
+
+function fail(code, message, detail) {
+    return { ok: false, error: { code, message, ...(detail === undefined ? {} : { detail }) } };
+}
+
+/**
+ * Derive the W1 plan from a .aipi project (first/only rule, known node plugin IDs).
+ * Returns a plain plan object; caller gets compiler diagnostics for rule/shape errors.
+ */
+function buildW1Plan(project, options = {}) {
+    if (!project || typeof project !== 'object' || Array.isArray(project)) {
+        throw new CompileError('INVALID_INPUT', 'project 必须是对象');
+    }
+    const rules = project.logic && Array.isArray(project.logic.rules) ? project.logic.rules : [];
+    if (rules.length !== 1) {
+        throw new CompileError('UNSUPPORTED_RULE_COUNT', 'W1 派生计划要求恰好 1 条规则', { count: rules.length });
+    }
+    const rule = rules[0] || {};
+    const thens = Array.isArray(rule.then) ? rule.then : [];
+    if (thens.length !== 1) {
+        throw new CompileError('UNSUPPORTED_ACTION_COUNT', 'W1 派生计划要求恰好 1 个动作', { count: thens.length });
+    }
+    const nodes = Array.isArray(project.nodes) ? project.nodes : [];
+    const byUart = (uart) => nodes.find((n) => n && n.uart === uart);
+    const sensorNode = byUart(rule.uart);
+    const actionNode = byUart(thens[0].uart);
+    if (!sensorNode || !SENSOR_NODE_IDS.has(sensorNode.pluginId)) {
+        throw new CompileError('W1_CAPABILITY_UNMAPPED', 'W1 派生计划只支持 AHT20 温度节点（axk-temp）作为触发源',
+            { pluginId: sensorNode ? sensorNode.pluginId : null });
+    }
+    if (!actionNode || !ACTION_NODE_IDS.has(actionNode.pluginId)) {
+        throw new CompileError('W1_CAPABILITY_UNMAPPED', 'W1 派生计划只支持 Power 灯/继电器节点（axk-light）作为动作目标',
+            { pluginId: actionNode ? actionNode.pluginId : null });
+    }
+    const thresholdRaw = options.thresholdRaw === undefined ? W1_DEFAULTS.thresholdRaw : options.thresholdRaw;
+    const periodMs = options.periodMs === undefined ? W1_DEFAULTS.periodMs : options.periodMs;
+    return {
+        rule_id: rule.id,
+        period_ms: periodMs,
+        sensor: { ...W1_DEFAULTS.sensor },
+        compare: {
+            operator: 'gt',
+            threshold_raw: thresholdRaw,
+            compute: { ...W1_DEFAULTS.compute },
+        },
+        action: { ...W1_DEFAULTS.action, value: 1 },
+    };
+}
+
+/**
+ * Compile a project to .run for W1. Synchronous; safe to call from Electron IPC.
+ *
+ * @param {{project: object, plan?: object, thresholdRaw?: number, periodMs?: number}} payload
+ * @returns {{ok: true, plan: object, run: {hex, base64, length, crc32, sha256, sidecar}}
+ *          | {ok: false, error: {code: string, message: string, detail?: any}}}
+ */
+function compileOffline(payload) {
+    const p = payload && typeof payload === 'object' ? payload : {};
+    try {
+        const project = p.project;
+        const plan = p.plan && typeof p.plan === 'object'
+            ? p.plan
+            : buildW1Plan(project, { thresholdRaw: p.thresholdRaw, periodMs: p.periodMs });
+        const result = compileProject(project, plan);
+        const bytes = result.bytes;
+        return {
+            ok: true,
+            plan,
+            run: {
+                hex: bytes.toString('hex').toUpperCase(),
+                base64: bytes.toString('base64'),
+                length: bytes.length,
+                crc32: result.sidecar.file_crc32,
+                sha256: result.sidecar.sha256,
+                sidecar: result.sidecar,
+            },
+        };
+    } catch (error) {
+        if (error instanceof CompileError) {
+            return fail(error.code, error.message, error.detail);
+        }
+        return fail('INTERNAL', String((error && error.message) || error));
+    }
+}
+
+module.exports = { compileOffline, buildW1Plan, W1_DEFAULTS };

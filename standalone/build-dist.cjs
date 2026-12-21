@@ -42,6 +42,43 @@ function countTree(dir) {
     return { files, bytes };
 }
 
+// 打包 serialport 的运行时依赖闭包（optionalDependency；真实真机通道需要）。
+// pnpm 的 node_modules 是符号链接树，不能整体拷；从 app 入口解析真实目录并按 name 平铺。
+function copySerialportRuntime(destNodeModules) {
+    const { createRequire } = require('node:module');
+    const appReq = createRequire(path.join(APP_DIR, 'main.cjs'));
+    const found = new Map();
+    const walk = (name, fromReq) => {
+        const req = fromReq || appReq;
+        let dir = '';
+        try { dir = fs.realpathSync(path.dirname(req.resolve(name + '/package.json'))); } catch { /* 包 exports 可能不导出 package.json */ }
+        if (!dir) {
+            try {
+                let d = path.dirname(req.resolve(name));
+                for (let i = 0; i < 10 && d; i += 1) {
+                    const pj = path.join(d, 'package.json');
+                    if (fs.existsSync(pj)) {
+                        let p; try { p = JSON.parse(fs.readFileSync(pj, 'utf8')); } catch { break; }
+                        if (p.name === name) { dir = fs.realpathSync(d); break; }
+                    }
+                    d = path.dirname(d);
+                }
+            } catch { return; }
+        }
+        if (!dir) return;
+        if (found.has(dir)) return;
+        let pkg;
+        try { pkg = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8')); } catch { return; }
+        found.set(dir, pkg.name || name);
+        const nextReq = createRequire(path.join(dir, 'package.json'));
+        const deps = Object.assign({}, pkg.dependencies || {}, pkg.optionalDependencies || {});
+        for (const dep of Object.keys(deps)) walk(dep, nextReq);
+    };
+    walk('serialport', appReq);
+    for (const [dir, name] of found) copyDir(dir, path.join(destNodeModules, name));
+    return found.size;
+}
+
 if (!fs.existsSync(path.join(ELECTRON_DIST, 'electron.exe'))) fail('未找到 Electron 运行时：' + path.join(ELECTRON_DIST, 'electron.exe') + '（先 pnpm install / node node_modules/electron/install.js）');
 const pkg = JSON.parse(fs.readFileSync(path.join(APP_DIR, 'package.json'), 'utf8'));
 
@@ -89,6 +126,14 @@ fs.writeFileSync(path.join(appDir, 'package.json'), JSON.stringify({
     main: 'standalone/main.cjs',
     private: true,
 }, null, 2), 'utf8');
+
+// serialport 是 optionalDependency：没装也不应阻止打包（dev/测试可继续用 mock）。
+try {
+    const n = copySerialportRuntime(path.join(appDir, 'standalone', 'node_modules'));
+    if (n > 0) console.log('[build-dist] bundled serialport packages: ' + n);
+} catch (e) {
+    console.warn('[build-dist] serialport 未打包（可选）：' + (e && e.message || e));
+}
 
 const electronVersion = JSON.parse(fs.readFileSync(path.join(APP_DIR, 'node_modules', 'electron', 'package.json'), 'utf8')).version;
 const exePath = path.join(OUT, EXE_NAME);

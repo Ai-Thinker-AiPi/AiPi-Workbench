@@ -26,6 +26,15 @@ r = compileOffline({ project });
 assert.equal(r.ok, true, JSON.stringify(r));
 assert.equal(r.run.hex, expected.hex);
 
+// 2b) project.offline saved by the Workbench UI overrides defaults
+const withOffline = JSON.parse(JSON.stringify(project));
+withOffline.offline = { version: 1, thresholdRaw: 3100, periodMs: 1600 };
+r = compileOffline({ project: withOffline });
+assert.equal(r.ok, true);
+assert.equal(r.plan.compare.threshold_raw, 3100);
+assert.equal(r.plan.period_ms, 1600);
+assert.equal(r.run.hex, expected.hex);
+
 // 3) options override threshold/period
 r = compileOffline({ project, thresholdRaw: 3100, periodMs: 1500 });
 assert.equal(r.ok, true);

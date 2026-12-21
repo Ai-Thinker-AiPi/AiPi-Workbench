@@ -27,6 +27,8 @@ async function freePort() {
     const electron = require('electron');
     const env = { ...process.env, AIPI_WORKBENCH_USER_DATA: userData };
     env.AIPI_WORKBENCH_TEST_W2_MOCK = '1';
+    const exportedRun = path.join(userData, 'exported.run');
+    env.AIPI_WORKBENCH_TEST_SAVE_RUN_PATH = exportedRun;
     delete env.ELECTRON_RUN_AS_NODE;
     for (const k of Object.keys(env)) if (/^DSH_/i.test(k)) delete env[k];
     // 用 W1 首例工程作为自动恢复草稿，供后面的 UI 下发用例使用。
@@ -123,16 +125,37 @@ async function freePort() {
             throw new Error('timeout waiting: ' + label);
         };
         await waitEval('(document.body.innerText || "").includes("W1 首例")', 15000, 'W1 fixture loaded in UI');
+        const setParams = await ev(`(() => {
+            const ins=[...document.querySelectorAll('.aipi-w1row input')];
+            if(ins.length<2) return 'missing';
+            const setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;
+            setter.call(ins[0],'3100'); ins[0].dispatchEvent(new Event('input',{bubbles:true}));
+            setter.call(ins[1],'1600'); ins[1].dispatchEvent(new Event('input',{bubbles:true}));
+            return ins.map(i=>i.value).join(',');
+        })()`);
+        if (setParams !== '3100,1600') throw new Error('W1 params inputs: ' + setParams);
+        await sleep(200);
+        console.log('PASS UI W1 params: threshold=3100 period=1600 set via logic panel inputs');
+        const ce = await ev('(() => { const b=[...document.querySelectorAll("button")].find(x=>(x.innerText||"").trim().includes("导出 .run")); if(!b) return "missing"; if(b.disabled) return "disabled"; b.click(); return "clicked"; })()');
+        if (ce !== 'clicked') throw new Error('export run button: ' + ce);
+        await waitEval('(document.body.innerText || "").includes("已导出")', 6000, 'UI export finished');
+        if (!fs.existsSync(exportedRun)) throw new Error('exported .run missing');
+        if (fs.readFileSync(exportedRun).toString('hex').toUpperCase() !== expected.hex) throw new Error('exported .run bytes mismatch');
+        console.log('PASS UI export: 导出 .run → ' + fs.statSync(exportedRun).size + 'B golden');
         const c1 = await ev('(() => { const b=[...document.querySelectorAll("button")].find(x=>(x.innerText||"").includes("连接设备")); if(!b) return "missing"; if(b.disabled) return "disabled"; b.click(); return "clicked"; })()');
         if (c1 !== 'clicked') throw new Error('connect button: ' + c1);
         await waitEval('(document.body.innerText || "").includes("底板已连接")', 6000, 'UI connected state');
         console.log('PASS UI connect: 连接设备 → mock 串口 → 底板已连接');
+        await waitEval('!!document.querySelector(".aipi-caps") && (document.querySelector(".aipi-caps").innerText || "").includes("power")', 8000, 'UI capabilities panel');
+        const capText = await ev('(document.querySelector(".aipi-caps")||{}).innerText || ""');
+        if (!/8 项/.test(capText) || !/online/.test(capText)) throw new Error('UI capabilities panel content: ' + capText.slice(0, 200));
+        console.log('PASS UI capabilities: 连接后自动展示 设备能力 / power · 8 项 / online');
 
         const c2 = await ev('(() => { const b=[...document.querySelectorAll("button")].find(x=>(x.innerText||"").includes("下发到设备")); if(!b) return "missing"; if(b.disabled) return "disabled"; b.click(); return "clicked"; })()');
         if (c2 !== 'clicked') throw new Error('push button: ' + c2);
         await waitEval('(document.body.innerText || "").includes("已安装 slot 0 seq 1")', 8000, 'UI install message');
         const afterUi = JSON.parse(await ev('window.aipiDesktop.w2.info().then(x=>JSON.stringify(x))'));
-        if (!afterUi.ok || afterUi.response.result.active !== 0) throw new Error('UI push did not install: ' + JSON.stringify(afterUi).slice(0, 500));
+        if (!afterUi.ok || afterUi.response.result.active !== 0 || afterUi.response.result.period_ms !== 1600) throw new Error('UI push did not install with period 1600: ' + JSON.stringify(afterUi).slice(0, 500));
         await ev('window.aipiDesktop.w2.disconnect().then(()=>true)');
         console.log('PASS UI push: 下发到设备 → compileOffline → prepare/.run → activate → reboot → 已安装 slot 0 seq 1');
         code = 0;

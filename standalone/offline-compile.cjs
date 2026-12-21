@@ -56,8 +56,12 @@ function buildW1Plan(project, options = {}) {
         throw new CompileError('W1_CAPABILITY_UNMAPPED', 'W1 派生计划只支持 Power 灯/继电器节点（axk-light）作为动作目标',
             { pluginId: actionNode ? actionNode.pluginId : null });
     }
-    const thresholdRaw = options.thresholdRaw === undefined ? W1_DEFAULTS.thresholdRaw : options.thresholdRaw;
-    const periodMs = options.periodMs === undefined ? W1_DEFAULTS.periodMs : options.periodMs;
+    // 工程可选持久化 offline 参数（UI 输入）；显式 options 优先级最高。
+    const saved = project.offline && typeof project.offline === 'object' ? project.offline : {};
+    const thresholdRaw = options.thresholdRaw !== undefined ? options.thresholdRaw
+        : (saved.thresholdRaw !== undefined ? saved.thresholdRaw : W1_DEFAULTS.thresholdRaw);
+    const periodMs = options.periodMs !== undefined ? options.periodMs
+        : (saved.periodMs !== undefined ? saved.periodMs : W1_DEFAULTS.periodMs);
     return {
         rule_id: rule.id,
         period_ms: periodMs,

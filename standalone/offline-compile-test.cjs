@@ -16,7 +16,7 @@ assert.equal(r.ok, true, JSON.stringify(r));
 assert.equal(r.run.length, expected.length);
 assert.equal(r.run.hex, expected.hex);
 assert.equal(r.run.sha256, expected.sha256);
-assert.equal(r.run.crc32, 2647509794);
+assert.equal(r.run.crc32, 776584795);
 assert.deepEqual(Buffer.from(r.run.base64, 'base64'), Buffer.from(expected.hex, 'hex'));
 
 // 2) derive W1 plan from the fixture project; defaults must reproduce the same golden

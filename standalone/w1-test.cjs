@@ -52,7 +52,7 @@ const result = compileProject(project, plan);
 const bytes = result.bytes;
 const hex = bytes.toString('hex').toUpperCase();
 
-// AC-W1-01：AHT20 温度 raw -> gt30 -> Power CH1=1；黄金字节来自 AiPi-OS 参考编码器。
+// AC-W1-01：AHT20 温度 raw -> gt30 -> Power CH1=gt30 结果（0/1 双态）；黄金字节由本编译器固定生成。
 test('AC-W1-01 首例编译为参考编码器同字节的 AXK-RUN v2', () => {
     assert.deepEqual(result.program, {
         version: 2,
@@ -67,14 +67,13 @@ test('AC-W1-01 首例编译为参考编码器同字节的 AXK-RUN v2', () => {
     assert.deepEqual(validateProgram(result.program), true);
 });
 
-test('AC-W1-01b 首例语义顺序为 READ -> COMPUTE -> JZT -> LOAD -> CALL -> HALT', () => {
-    assert.deepEqual(result.program.code.map((x) => x[0]), [2, 3, 8, 1, 4, 0]);
-    assert.equal(result.program.code[2][2], 5, 'JZT 应跳到 HALT');
-    assert.equal(result.program.code[4][1], 2, 'CALL 指向第 3 个能力 power.ch1');
+test('AC-W1-01b 双态阈值语义顺序为 READ -> COMPUTE -> CALL -> HALT', () => {
+    assert.deepEqual(result.program.code.map((x) => x[0]), [2, 3, 4, 0]);
+    assert.equal(result.program.code[2][1], 2, 'CALL 指向第 3 个能力 power.ch1，参数为 gt30 的 0/1');
     assert.deepEqual(result.sidecar.caps.map((c) => [c.plugin_id, c.cap_id, c.name]),
         [[2, 1, 'aht20.temp'], [0, 16, 'gt30'], [1, 1, 'power.ch1']]);
     assert.equal(result.sidecar.period_ms, 1000);
-    assert.equal(result.sidecar.byte_length, 79);
+    assert.equal(result.sidecar.byte_length, 71);
 });
 
 // AC-W1-02：与布局/会话/位置/对象 key 顺序无关的确定性。

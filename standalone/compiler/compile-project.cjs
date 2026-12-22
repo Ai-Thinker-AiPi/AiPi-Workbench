@@ -3,8 +3,11 @@
 /**
  * W1 编译器（方案 A）：.aipi 工程 + 明确的能力/阈值部署计划 -> AXK-RUN v2 .run。
  *
- * 首期唯一支持的语义（2026-12-18 产品负责人接受）：
- *   AHT20 温度 raw -> 本地 COMPUTE gt30（raw > threshold_raw） -> Power CH1 = 1
+ * 首期唯一支持的语义（2026-12-22 真机继电器验证后收紧）：
+ *   AHT20 温度 raw -> 本地 COMPUTE gt30（raw > threshold_raw） -> Power CH1 = 比较结果
+ *   （> 阈值输出 1/开；<= 阈值输出 0/关，形成真正的双态阈值控制）。
+ *   旧语义只在 > 阈值时 CALL、<= 阈值时不动作；配合开机 demo 调用会让 CH1 一直保持 ON，
+ *   无法做到“降温到 30 以下继电器关闭”。
  *
  * 说明：.aipi 的现有规则模型只有 event -> then action，没有数值阈值。
  * 因此 W1 把阈值、真实能力 ID、调度周期放在显式 `plan` 输入里；不篡改 .aipi，
@@ -19,7 +22,7 @@ const {
 } = require('./axk-runfile.cjs');
 
 const OPERATOR_GT = 'gt';
-const COMPILER_VERSION = 'w1-aht20-power/1';
+const COMPILER_VERSION = 'w1-aht20-power-level/2';
 
 function requireObject(value, label) {
     if (!value || typeof value !== 'object' || Array.isArray(value)) {
@@ -111,9 +114,7 @@ function compileProject(project, plan) {
         code: [
             [2, 0, 0],                  // READ 0：AHT20 温度 raw（VM READ 固定 in=0）
             [3, 1, 0],                  // COMPUTE 1：gt30(raw) -> 0/1
-            [8, 0, 0],                  // JZT → HALT（下标在下方按 code.length 计算）
-            [1, 0, 1],                  // LOAD 1：动作值
-            [4, 2, 0],                  // CALL 2：power.ch1=1
+            [4, 2, 0],                  // CALL 2：power.ch1 = gt30 结果（0=关，1=开）
             [0, 0, 0],                  // HALT
         ],
         caps: [
@@ -122,8 +123,6 @@ function compileProject(project, plan) {
             [action.plugin_id, action.cap_id, action.name],
         ],
     };
-    program.code[2][2] = program.code.length - 1; // JZT 到末尾 HALT
-
     const bytes = encodeRunfile(program);
     const sidecar = {
         format: 'aipi-w1-compile-result',

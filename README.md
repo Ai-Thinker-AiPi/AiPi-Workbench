@@ -80,21 +80,26 @@ npm run build:installer   # 需要 Inno Setup 6；先 npm run build:dist；或 n
 
 | 命令 | 覆盖 | 结果（本轮） |
 |---|---|---|
-| `npm run test:smoke` | S1 独立壳：页面/9 插件/默认画布/代码视图/弹窗/独立插件 API 等 | 28 PASS |
+| `npm run test:smoke` | S1 独立壳：页面/10 插件/默认画布/代码视图/弹窗/独立插件 API 等 | 当前基线 10 插件 |
 | `npm run test:s2` | S2 工程文件/自动恢复/窗口状态/单实例/安全/关闭确认/布局等（含 B-03 工具栏几何断言） | 86 PASS |
 | `npm run test:s3` | S3 独立 AI 对话（本地 mock OpenAI 兼容 provider；错误/重试/会话/重启） | 57 PASS |
-| `npm run test:s4` | S4 打包产物验收（需先 `build:dist`） | 29 PASS |
+| `npm run test:s4` | S4 打包产物验收（需先 `build:dist`） | 30 PASS |
+| `node onboard-led-test.cjs` / `--real` | 板载 RGB：打开演示工程 → 改色 → 连接在线 → 一键下发 → 回读（mock / 真机 COM17） | PASS |
 
 测试证据在 `docs/standalone-electron/milestones/`（每里程碑 `S*-evidence.md`、独立 `S*-test.md`、`S*-review.md`；B-03 修复见 `B03-toolbar-overlap.md`、`B03-test.md`、`B03-review.md`；证据输出 `milestones/evidence/`）。
 S1–S3 每个里程碑都经过独立 Tester + Reviewer 双 PASS；详见 PLAN §9。根 `node scripts/check.mjs`（旧 DSH 插件的静态检查）目前仍通过。
 
 ## 功能（S1–S3）
 
-- **独立 Electron 壳 + 核心工作台**：保留原工作台界面（画布、9 个内置硬件插件、属性、规则、代码/预览等）；Electron 主进程起仅监听 `127.0.0.1` 随机端口的本地宿主服务，安全窗口（contextIsolation、禁 nodeIntegration、sandbox、CSP 最小化）；
+- **独立 Electron 壳 + 核心工作台**：保留原工作台界面（画布、10 个内置硬件插件、属性、规则、代码/预览等）；Electron 主进程起仅监听 `127.0.0.1` 随机端口的本地宿主服务，安全窗口（contextIsolation、禁 nodeIntegration、sandbox、CSP 最小化）；
   每启动会话 token（HttpOnly cookie）保护页面/API，校验 Host/Origin/Content-Type；独立插件注册表（清单白名单、Windows 保留名、内置 id 不可覆盖）。
 - **工程文件与数据生命周期**：原生 Electron 主进程完成 `.aipi` 打开/保存（只允许覆盖经对话框/会话授权过的路径）、`userData/autosave.aipi` 自动保存草稿（跨随机端口/重启恢复）、`session.json` 文件绑定与规范指纹（dirty 按最近显式保存/打开比较，不含自动适应的 view）、最近文件下拉、保存路径显示、未保存关闭确认、窗口大小/位置记忆、单实例锁、权限默认拒绝。
 - **独立 AI 对话面板**（替换 DSH 会话占位）：自有欢迎区、消息气泡、新对话/会话切换、Provider 设置（默认 DeepSeek `https://api.deepseek.com` / `deepseek-chat`，可填任意 OpenAI 兼容 baseURL/model/apiKey）、无 Key 引导、错误重试（401/429/网络/超时）、非流式主进程请求。对话历史与设置只落本机 userData。
-- 非目标：不生成可执行逻辑文件；不做 AI 自动改画布/工具编排/RAG；不改 AiPi-OS。工具栏「连接设备/下发到设备」仍是原 UI 演示。
+- **官方固件真机链路（2026-12-22 起）**：连接 COM17 后按正式 host-control 回读 `program.info` / `run.status`；`下发到设备` 可编译并安装、重启、回读。
+  - **板载 RGB 灯**（`axk-ws2812`，`led.power/led.fill` 本地能力，**不是 DDCP**）：画布「周期触发 → 设置板载灯」可改色/开关，连接后节点显示“板载在线”，一键下发后真机变色。演示工程：`demo-projects/onboard-rgb.aipi`。
+  - W1 阈值样例仍只用于离线编译展示：官方固件无通用比较，且 DDCP 的 AHT20/Power 能力尚未接入 program runtime，不能真机运行。
+  - DDCP 插件发现/状态/控制尚未实现（待作者仓库 Issue #4 确认协议扩展）；画布其它节点仍为设计/仿真用途。
+- 非目标：不做 AI 自动改画布/工具编排/RAG；不改 AiPi-OS。
 
 ## 数据位置与隐私
 
@@ -137,3 +142,5 @@ AiPi-Workbench/
 ## 旧 DSH 插件（legacy）
 
 2026-12-15 16:31 前的工作台以 DSH 插件形态交付；该路线已归档。根 `index.js`、`package.json`、`cordis.patch.yml`、`locale/` 与相关文档仍保留，供旧 profile 回退/参考；独立应用不引用它们。旧文档见 [docs/legacy-dsh-plugin.md](docs/legacy-dsh-plugin.md) 与 [docs/desktop-adaptation/PLAN.md](docs/desktop-adaptation/PLAN.md)（历史归档）；旧 DSH 插件发布说明见 [docs/PUBLISH.md](docs/PUBLISH.md)（已标历史，不再是当前发布路径）。
+- **DDCP 插件尚未接入工作台**：画布节点不会随真实 DDCP 模块插拔显示在线；当前只有板载本地 RGB 节点有真实在线状态与下发路径。AHT20/Power 等 DDCP 能力需先补协议与 runtime 路由（Issue #4）。
+- 官方固件下 W1 温度阈值样例不能运行（缺通用比较与 DDCP 路由）；真机可用的编译路径目前仅板载 RGB `.run`。

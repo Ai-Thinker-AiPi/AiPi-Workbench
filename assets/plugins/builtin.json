@@ -151,5 +151,23 @@
     "model": "Ai-WV01-32S",
     "description": "离线唤醒 + 云端 TTS，说一句即可。",
     "descriptionEn": "Offline wake word plus cloud TTS — just say it."
+  },
+  {
+    "schema": 1,
+    "id": "axk-ws2812",
+    "name": "板载 RGB 灯",
+    "nameEn": "Onboard RGB LED",
+    "version": "1.0.0",
+    "category": "控制类",
+    "categoryEn": "Control",
+    "icon": "light",
+    "capability": { "cap": "led.set", "type": "actuator", "events": ["tick"], "params": ["on", "color"] },
+    "author": "安信可官方 · 板载本地能力",
+    "authorEn": "Ai-Thinker · onboard local capability",
+    "price": "板载",
+    "model": "WS2812",
+    "description": "MagicV1 板载 WS2812 灯，固件本地能力（非 DDCP 插件）。周期触发可设置亮灭与颜色。",
+    "descriptionEn": "MagicV1 onboard WS2812 LED, a firmware-local capability (not a DDCP plugin). Periodic trigger sets on/off and color.",
+    "local": true
   }
 ]

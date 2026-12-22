@@ -11,6 +11,7 @@
  * plan still wins and is validated by the compiler.
  */
 const { compileProject, CompileError } = require('./compiler/compile-project.cjs');
+const { compileLedProject, buildLedPlan, LED_COLORS } = require('./compiler/compile-led.cjs');
 
 const W1_DEFAULTS = Object.freeze({
     thresholdRaw: 3000,
@@ -86,6 +87,26 @@ function compileOffline(payload) {
     const p = payload && typeof payload === 'object' ? payload : {};
     try {
         const project = p.project;
+        const ledNode = project && Array.isArray(project.nodes)
+            && project.nodes.some((n) => n && n.pluginId === 'axk-ws2812');
+        const ledExplicit = p.plan && p.plan.mode === 'onboard-led';
+        if (ledNode || ledExplicit) {
+            const plan = ledExplicit ? p.plan : buildLedPlan(project, { periodMs: p.periodMs });
+            const result = compileLedProject(project, plan);
+            const bytes = result.bytes;
+            return {
+                ok: true,
+                plan,
+                run: {
+                    hex: bytes.toString('hex').toUpperCase(),
+                    base64: bytes.toString('base64'),
+                    length: bytes.length,
+                    crc32: result.sidecar.file_crc32,
+                    sha256: result.sidecar.sha256,
+                    sidecar: result.sidecar,
+                },
+            };
+        }
         const plan = p.plan && typeof p.plan === 'object'
             ? p.plan
             : buildW1Plan(project, { thresholdRaw: p.thresholdRaw, periodMs: p.periodMs });
@@ -111,4 +132,4 @@ function compileOffline(payload) {
     }
 }
 
-module.exports = { compileOffline, buildW1Plan, W1_DEFAULTS };
+module.exports = { compileOffline, buildW1Plan, buildLedPlan, LED_COLORS, W1_DEFAULTS };

@@ -101,7 +101,23 @@ class W2DeviceHost {
         this.portPath = '';
         try {
             if (typeof t.close === 'function') {
-                await new Promise((resolve) => t.close(() => resolve()));
+                // 设备复位时 USB-CDC 可能立刻消失，serialport 的 close 回调不一定会回来；
+                // 不让 UI 因等待关闭而卡在“下发中”。
+                await new Promise((resolve) => {
+                    let settled = false;
+                    const finish = () => {
+                        if (settled) return;
+                        settled = true;
+                        clearTimeout(timer);
+                        resolve();
+                    };
+                    const timer = setTimeout(finish, 600);
+                    try {
+                        t.close(() => finish());
+                    } catch {
+                        finish();
+                    }
+                });
             } else if (typeof t.removeAllListeners === 'function') {
                 t.removeAllListeners();
             }

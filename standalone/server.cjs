@@ -45,6 +45,7 @@ function toCatalogEntry(m, source) {
         version: String(m.version || '0.0.0'),
         npmName: m.npmName || '',
         homepage: m.homepage || '',
+        local: m.local === true,
         source,
     };
 }

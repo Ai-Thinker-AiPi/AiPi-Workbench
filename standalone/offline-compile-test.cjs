@@ -3,7 +3,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { compileOffline, buildW1Plan } = require('./offline-compile.cjs');
+const { compileOffline, buildW1Plan, buildLedPlan } = require('./offline-compile.cjs');
 
 const FIX = path.join(__dirname, 'compiler/fixtures');
 const project = JSON.parse(fs.readFileSync(path.join(FIX, 'aht20-power.aipi'), 'utf8'));
@@ -55,4 +55,62 @@ r = compileOffline({ project, plan: { ...plan, period_ms: 0 } });
 assert.equal(r.ok, false);
 assert.equal(r.error.code, 'INVALID_VALUE');
 
+// 6) 板载 WS2812 本地能力（P0）：tick -> led.set；不是 DDCP、不使用 gt30
+const ledProject = JSON.parse(fs.readFileSync(path.join(FIX, 'onboard-rgb.aipi'), 'utf8'));
+const ledPlan = buildLedPlan(ledProject);
+assert.equal(ledPlan.mode, 'onboard-led');
+assert.deepEqual(ledPlan.action, { on: true, color: 'red', rgb565: 0xF800 });
+r = compileOffline({ project: ledProject });
+assert.equal(r.ok, true, JSON.stringify(r));
+assert.equal(r.run.length, 67);
+assert.equal(r.run.crc32, 2642657317);
+assert.equal(r.plan.period_ms, 1000);
+assert.deepEqual(r.run.sidecar.caps, [
+    { plugin_id: 0, cap_id: 21, name: 'led.fill' },
+    { plugin_id: 0, cap_id: 20, name: 'led.power' },
+]);
+
+const ledGreen = JSON.parse(JSON.stringify(ledProject));
+ledGreen.logic.rules[0].then[0].args.color = 'green';
+r = compileOffline({ project: ledGreen });
+assert.equal(r.ok, true);
+assert.equal(r.plan.action.rgb565, 0x07E0);
+assert.equal(r.run.length, 67);
+assert.notEqual(r.run.crc32, 2642657317);
+
+const ledOff = JSON.parse(JSON.stringify(ledProject));
+ledOff.logic.rules[0].then[0].args.on = false;
+ledOff.offline.periodMs = 1600;
+r = compileOffline({ project: ledOff });
+assert.equal(r.ok, true);
+assert.equal(r.plan.action.on, false);
+assert.equal(r.plan.period_ms, 1600);
+assert.equal(r.run.length, 45);
+assert.deepEqual(r.run.sidecar.caps, [{ plugin_id: 0, cap_id: 20, name: 'led.power' }]);
+
+const ledBadColor = JSON.parse(JSON.stringify(ledProject));
+ledBadColor.logic.rules[0].then[0].args.color = 'black';
+r = compileOffline({ project: ledBadColor });
+assert.equal(r.ok, false);
+assert.equal(r.error.code, 'INVALID_LED_COLOR');
+
+const ledBadAction = JSON.parse(JSON.stringify(ledProject));
+ledBadAction.logic.rules[0].then[0].action = 'light.set';
+r = compileOffline({ project: ledBadAction });
+assert.equal(r.ok, false);
+assert.equal(r.error.code, 'UNSUPPORTED_ACTION');
+
+const ledBadTrigger = JSON.parse(JSON.stringify(ledProject));
+ledBadTrigger.logic.rules[0].event = 'temp_change';
+r = compileOffline({ project: ledBadTrigger });
+assert.equal(r.ok, false);
+assert.equal(r.error.code, 'UNSUPPORTED_TRIGGER');
+
+const ledNoRule = JSON.parse(JSON.stringify(ledProject));
+ledNoRule.logic.rules = [];
+r = compileOffline({ project: ledNoRule });
+assert.equal(r.ok, false);
+assert.equal(r.error.code, 'PROJECT_RULES_MISSING');
+
 console.log('PASS offline compile: explicit plan golden, derived plan, overrides, error paths');
+console.log('PASS onboard LED compile: red/green/off bytes, period, caps, error paths');

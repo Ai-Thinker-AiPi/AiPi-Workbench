@@ -320,8 +320,8 @@ function toolbarLayoutOk(m) {
         }
         const rmBuiltin = await post({ remove: 'axk-radar' });
         check('后端拒绝删除内置插件', rmBuiltin.ok === false, JSON.stringify(rmBuiltin).slice(0, 120));
-        const stillNine = JSON.parse(await app2.ev(`fetch('/aipi-workbench/plugins').then(r=>r.json()).then(j=>JSON.stringify({count:j.plugins.length, radar:j.plugins.find(p=>p.id==='axk-radar').name}))`));
-        check('内置目录未被污染（9 个，雷达名字原样）', stillNine.count === 9 && stillNine.radar === '雷达模组', JSON.stringify(stillNine));
+        const stillBuiltin = JSON.parse(await app2.ev(`fetch('/aipi-workbench/plugins').then(r=>r.json()).then(j=>JSON.stringify({count:j.plugins.length, radar:j.plugins.find(p=>p.id==='axk-radar').name}))`));
+        check('内置目录未被污染（10 个，雷达名字原样）', stillBuiltin.count === 10 && stillBuiltin.radar === '雷达模组', JSON.stringify(stillBuiltin));
         const badIcon = await post({ manifest: { id: 'bad-icon', name: 'Bad icon', icon: '__proto__', capability: { cap: 'x.y', type: 'sensor', events: ['a'], params: [] } } });
         check('icon="__proto__" 被归一化为安全图标（不再白屏）', badIcon.ok === true && badIcon.installed && badIcon.installed.icon === 'relay', JSON.stringify(badIcon).slice(0, 180));
         await app2.send('Page.reload'); await sleep(700);
@@ -334,7 +334,7 @@ function toolbarLayoutOk(m) {
         await post({ remove: 'bad-icon' });
         await post({ remove: 'legacybad' });
         const afterCleanup = JSON.parse(await app2.ev(`fetch('/aipi-workbench/plugins').then(r=>r.json()).then(j=>JSON.stringify({count:j.plugins.length}))`));
-        check('清理后插件回到 9 个', afterCleanup.count === 9, JSON.stringify(afterCleanup));
+        check('清理后插件回到 10 个', afterCleanup.count === 10, JSON.stringify(afterCleanup));
 
         // --- HTTP hardening: fetch session cookie from CDP, then use Node raw requests for forbidden headers.
         const cookieResp = await app2.send('Network.getAllCookies');
@@ -357,7 +357,7 @@ function toolbarLayoutOk(m) {
         const goodPost = await httpJson(origin + '/aipi-workbench/plugins/install', { method: 'POST', headers: { cookie: cookieHeader, origin, 'content-type': 'application/json' }, body: manifest });
         check('同源 JSON POST + cookie 可安装（加 csrf-evil 成功）', goodPost.status === 200 && !!goodPost.json && goodPost.json.ok === true, JSON.stringify(goodPost.json).slice(0, 160));
         const afterCsrf = JSON.parse(await app2.ev(`fetch('/aipi-workbench/plugins').then(r=>r.json()).then(j=>JSON.stringify({count:j.plugins.length, id:j.plugins.find(p=>p.id==='csrf-evil')?.id||null}))`));
-        check('合法安装后列表 count=10 且 csrf-evil 在', afterCsrf.count === 10 && afterCsrf.id === 'csrf-evil', JSON.stringify(afterCsrf));
+        check('合法安装后列表 count=11 且 csrf-evil 在', afterCsrf.count === 11 && afterCsrf.id === 'csrf-evil', JSON.stringify(afterCsrf));
         await app2.ev(`fetch('/aipi-workbench/plugins/install',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({remove:'csrf-evil'})}).then(r=>r.json()).then(j=>JSON.stringify(j))`);
 
         // --- malformed .aipi rules.event object must be filtered, not white-screen (B5)

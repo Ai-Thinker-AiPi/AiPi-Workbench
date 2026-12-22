@@ -139,7 +139,7 @@ async function freePort() {
         })()`);
         if (setParams !== '1600') throw new Error('W1 period input: ' + setParams);
         await sleep(200);
-        console.log('PASS UI W1 params: period=1600 set; threshold fixed 3000 (gt30) shown read-only');
+        console.log('PASS UI W1 params: period=1600 set; threshold fixed 3000 shown read-only');
         const ce = await ev('(() => { const b=[...document.querySelectorAll("button")].find(x=>(x.innerText||"").trim().includes("导出 .run")); if(!b) return "missing"; if(b.disabled) return "disabled"; b.click(); return "clicked"; })()');
         if (ce !== 'clicked') throw new Error('export run button: ' + ce);
         await waitEval('(document.body.innerText || "").includes("已导出")', 6000, 'UI export finished');
@@ -166,10 +166,10 @@ async function freePort() {
         await waitEval('(document.body.innerText || "").includes("底板已连接")', 6000, 'UI reconnected');
         await waitEval('(document.querySelector(".aipi-caps")||{}).innerText && /slot 0 · PENDING/.test((document.querySelector(".aipi-caps")||{}).innerText || "")', 8000, 'UI info/status readback');
         const stText = await ev('(document.querySelector(".aipi-caps")||{}).innerText || ""');
-        if (!/运行：running/.test(stText) || !/period 1600ms/.test(stText)) throw new Error('UI status text: ' + stText.slice(0, 300));
+        if (!/运行：running/.test(stText)) throw new Error('UI status text: ' + stText.slice(0, 300));
         const afterUi = JSON.parse(await ev('window.aipiDesktop.w2.info().then(x=>JSON.stringify(x))'));
-        if (!afterUi.ok || afterUi.response.result.active !== 0 || afterUi.response.result.period_ms !== 1600) throw new Error('UI push did not install with period 1600: ' + JSON.stringify(afterUi).slice(0, 500));
-        console.log('PASS UI reconnect readback: slot 0 · PENDING + 运行 running + period 1600ms');
+        if (!afterUi.ok || afterUi.response.result.active !== 0) throw new Error('UI push did not install: ' + JSON.stringify(afterUi).slice(0, 500));
+        console.log('PASS UI reconnect readback: slot 0 · PENDING + 运行 running（正式协议字段）');
 
         // disconnect -> panel offline snapshot; manual refresh while disconnected -> visible readback error
         const c4 = await ev('(() => { const b=[...document.querySelectorAll("button")].find(x=>(x.innerText||"").includes("底板已连接")); if(!b) return "missing"; b.click(); return "clicked"; })()');

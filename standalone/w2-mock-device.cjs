@@ -29,6 +29,12 @@ class MockDevice extends EventEmitter {
         this.installed = false;
         this.calls = 0;
         this.report = reportText();
+        // 官方 host-control 形状：active=-1 表示无可用槽；两个槽始终在 slots 里。
+        this.active = -1;
+        this.slots = [
+            { slot: 0, state: 'EMPTY', seq: 0, tries: 0, len: 0, crc32: 0 },
+            { slot: 1, state: 'EMPTY', seq: 0, tries: 0, len: 0, crc32: 0 },
+        ];
     }
 
     write(buf) {
@@ -76,9 +82,12 @@ class MockDevice extends EventEmitter {
                 return;
             }
             this.installed = true;
+            this.active = 0;
+            this.slots[0] = { slot: 0, state: 'PENDING', seq: 1, tries: 0, len: run.length,
+                crc32: p.file_crc32 };
             this.send({ axk_host: 1, id: 0, event: 'program.result', data: {
                 ok: true, transfer_id: p.transfer_id, slot: 0, seq: 1, len: run.length,
-                crc: p.file_crc32, state: 'PENDING', needs_reboot: true,
+                crc32: p.file_crc32, state: 'PENDING', needs_reboot: true,
             } });
             return;
         }
@@ -88,31 +97,29 @@ class MockDevice extends EventEmitter {
         const id = msg.id;
         const p = msg.params || {};
         switch (msg.op) {
+        case 'hello':
+            this.ack(id, { protocol_version: 1, max_json: 4096 });
+            break;
         case 'program.info':
-            this.ack(id, {
-                active: this.installed ? 0 : null,
-                slots: this.installed
-                    ? [{ slot: 0, state: 'PENDING', seq: 1, tries: 0, len: this.prepared.file_len, crc: this.prepared.file_crc32 }]
-                    : [],
-                period_ms: this.prepared ? this.prepared.period_ms : 0,
-                armed: false,
-            });
+            this.ack(id, { active: this.active, slots: this.slots });
             break;
         case 'program.prepare':
             this.prepared = p;
             this.ack(id, { accepted: true });
             break;
         case 'program.activate':
-            if (!this.installed) { this.error(id, 'BAD_REQUEST'); break; }
-            this.ack(id, { accepted: true, armed: true, slot: p.slot, seq: p.seq, needs_reboot: true });
+            if (!this.installed) { this.error(id, 'NO_ACTIVE_PROGRAM'); break; }
+            if (p.slot !== 0 || p.seq !== 1 || p.crc32 !== this.prepared.file_crc32) {
+                this.error(id, 'BAD_REQUEST'); break;
+            }
+            this.ack(id, { accepted: true });
             break;
         case 'run.status':
-            this.ack(id, { state: this.installed ? 'running' : 'idle', runs: this.installed ? 2 : 0,
-                faults: 0, uptime_ms: 0, period_ms: this.prepared ? this.prepared.period_ms : 0,
-                has_program: !!this.installed, marked_good: !!this.installed });
+            this.ack(id, { state: this.installed ? 'running' : 'idle', uptime_ms: 0,
+                runs: this.installed ? 2 : 0, faults: 0, last_diag: 0 });
             break;
         case 'device.reboot':
-            this.ack(id, { accepted: true, rebooting: true });
+            this.ack(id, { rebooting: true });
             break;
         case 'cap.invoke':
             this.calls += 1;

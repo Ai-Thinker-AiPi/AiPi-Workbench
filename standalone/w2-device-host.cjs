@@ -177,24 +177,31 @@ class W2DeviceHost {
         return r;
     }
 
+    async hello() {
+        return this._request('hello', 'hello');
+    }
+
     async status() {
         const r = await this._request('status', 'run.status');
         if (r.ok) this.lastStatus = r.response.result;
         return r;
     }
 
-    async activate(slot, seq, crc) {
-        return this._request('activate', 'program.activate', { slot, seq, crc });
+    async activate(slot, seq, crc32) {
+        // 官方 host-control（aipi-os beta-v0.0.37 / master 8645617+）用 crc32 字段。
+        return this._request('activate', 'program.activate', { slot, seq, crc32 });
     }
 
     async reboot() {
         return this._request('reboot', 'device.reboot');
     }
 
+    // 可选扩展：正式 host-control 目前不含 cap.invoke；设备返回 UNSUPPORTED_OP 时按失败处理。
     async invoke(params) {
         return this._request('invoke', 'cap.invoke', params);
     }
 
+    // 可选扩展：正式 host-control 目前不含 capability.report.request。
     async report(options = {}) {
         if (!this.client) return { ok: false, step: 'report', error: '未连接设备（先 w2.connect）' };
         const opts = options || {};
@@ -244,7 +251,7 @@ class W2DeviceHost {
         let act = null;
         if (payload.activate !== false) {
             act = await this._request('activate', 'program.activate', {
-                slot: res.data.slot, seq: res.data.seq, crc: res.data.crc,
+                slot: res.data.slot, seq: res.data.seq, crc32: res.data.crc32,
             });
             if (!act.ok) return act;
         }

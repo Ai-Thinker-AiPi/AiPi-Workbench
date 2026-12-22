@@ -112,7 +112,7 @@ class FakeDevice {
             }
             this.send({ axk_host: 1, id: 0, event: 'program.result', data: {
                 ok: true, transfer_id: p.transfer_id, slot: 0, seq: 1, len: run.length,
-                crc: p.file_crc32, state: 'PENDING', needs_reboot: true,
+                crc32: p.file_crc32, state: 'PENDING', needs_reboot: true,
             } });
             return;
         }
@@ -120,12 +120,12 @@ class FakeDevice {
         const msg = JSON.parse(t.payload.subarray(1).toString('utf8'));
         const id = msg.id;
         if (msg.op === 'program.info') {
-            this.send({ axk_host: 1, id, ok: true, result: { active: null, slots: [] } });
+            this.send({ axk_host: 1, id, ok: true, result: { active: -1, slots: [] } });
         } else if (msg.op === 'program.prepare') {
             this.prepared = msg.params;
             this.send({ axk_host: 1, id, ok: true, result: { accepted: true } });
         } else if (msg.op === 'program.activate') {
-            this.send({ axk_host: 1, id, ok: true, result: { accepted: true, armed: true } });
+            this.send({ axk_host: 1, id, ok: true, result: { accepted: true } });
         } else if (msg.op === 'capability.report.request') {
             this.send({ axk_host: 1, id, ok: true, result: { accepted: true } });
             this.reportEvents('power');
@@ -152,9 +152,9 @@ async function testClientFlow2() {
     const res = await client.sendRun(RUN, 7);
     assert.equal(res.data.ok, true);
     assert.equal(res.data.seq, 1);
-    assert.equal(res.data.crc, params.file_crc32);
-    const act = await client.request('program.activate', { slot: 0, seq: 1, crc: params.file_crc32 });
-    assert.equal(act.result.armed, true);
+    assert.equal(res.data.crc32, params.file_crc32);
+    const act = await client.request('program.activate', { slot: 0, seq: 1, crc32: params.file_crc32 });
+    assert.equal(act.result.accepted, true);
     const rep = await client.request('capability.report.request', { source: 'power' });
     assert.equal(rep.ok, true);
     assert.equal(client.reports.reports.has('power'), true);

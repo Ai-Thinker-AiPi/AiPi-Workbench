@@ -139,14 +139,14 @@ function createWindow() {
         if (!host || !url.startsWith(host.url)) event.preventDefault();
     });
     mainWindow.webContents.on('will-prevent-unload', (event) => {
-        // 渲染层因 dirty 挂着 beforeunload；用户已确认“放弃更改并关闭”时放行卸载。
+        // 渲染层因 dirty 挂着 beforeunload；用户已确认“丢弃草稿并关闭”时放行卸载。
         if (forceClose) event.preventDefault();
     });
     mainWindow.on('resize', scheduleWindowState);
     mainWindow.on('move', scheduleWindowState);
     mainWindow.on('close', (event) => {
         saveWindowState(mainWindow);
-        // 有未写入 .aipi 文件的更改时给一次原生确认（草稿已自动保存到 userData/autosave.aipi）。
+        // 有未写入 .aipi 文件的更改时给一次原生确认；只有 autosave 草稿，没有其它副本。
         if (!forceClose && rendererDirty) {
             event.preventDefault();
             const testChoice = TEST_HOOKS && process.env.AIPI_WORKBENCH_TEST_CLOSE_CHOICE !== undefined
@@ -155,8 +155,8 @@ function createWindow() {
                 type: 'warning',
                 title: '未保存的更改',
                 message: '当前工程有尚未保存到 .aipi 文件的更改',
-                detail: '自动保存的草稿已写到应用数据目录。要放弃这些更改并关闭窗口吗？',
-                buttons: ['取消', '放弃更改并关闭'],
+                detail: '自动保存的草稿只在应用数据目录里，尚未写入 .aipi 文件。\n选择“丢弃草稿并关闭”会删除这份草稿且无法恢复；若要保留，请取消后先点“保存”。',
+                buttons: ['取消', '丢弃草稿并关闭'],
                 defaultId: 0,
                 cancelId: 0,
                 noLink: true,

@@ -129,35 +129,19 @@ async function freePort() {
         await waitEval('(document.body.innerText || "").includes("已安装 slot")', 12000, 'UI install message');
         console.log('PASS UI push: 下发到设备 → compileOffline(onboard-led) → prepare/.run → activate → reboot');
         if (REAL) {
-            // 先等设备真正复位（COM17 会消失再重新枚举）；不要在 reboot 回执后立刻连，
-            // 否则可能连到正在复位的端口，之后的 info/status 会超时。
-            await sleep(8000);
-            let portBack = false;
-            for (let i = 0; i < 20 && !portBack; i += 1) {
-                try {
-                    const ports = await ev('window.aipiDesktop.w2.listPorts().then(x=>JSON.stringify((x.ports||[]).map(p=>p.path)))');
-                    if (ports && ports.includes('COM17')) { portBack = true; break; }
-                } catch { /* 还没回来 */ }
-                await sleep(1000);
-            }
-            if (!portBack) throw new Error('COM17 did not re-enumerate after reboot');
-            await sleep(2000);
+            // 真机：pushToDevice 会自动等 COM17 消失→重新枚举→重连→回读；不再手动点连接。
+            await waitEval('(document.querySelector(".aipi-caps")||{}).innerText && /slot \\d+ · (VALID|PENDING)/.test((document.querySelector(".aipi-caps")||{}).innerText || "")', 45000, 'auto reconnect slot readback');
+            await waitEval('(document.querySelector(".aipi-caps")||{}).innerText && (document.querySelector(".aipi-caps")||{}).innerText.includes("运行：running")', 15000, 'auto reconnect running readback');
+            await waitEval('[...document.querySelectorAll(".aipi-node")].some(x=>x.innerText.includes("板载在线"))', 8000, 'auto reconnect LED online');
+            console.log('PASS UI auto reconnect: 设备重启后自动重连并回读 VALID/running');
         } else {
             await sleep(600);
+            const c3 = await ev('(() => { const b=[...document.querySelectorAll("button")].find(x=>(x.innerText||"").includes("连接设备")); if(!b) return "missing"; b.click(); return "clicked"; })()');
+            if (c3 !== 'clicked') throw new Error('reconnect button: ' + c3);
+            await waitEval('(document.body.innerText || "").includes("底板已连接")', 8000, 'reconnected');
+            await waitEval('(document.querySelector(".aipi-caps")||{}).innerText && /slot \\d+ · (VALID|PENDING)/.test((document.querySelector(".aipi-caps")||{}).innerText || "")', 12000, 'slot readback');
+            await waitEval('(document.querySelector(".aipi-caps")||{}).innerText && (document.querySelector(".aipi-caps")||{}).innerText.includes("运行：running")', 12000, 'running readback');
         }
-
-        const c3 = await ev('(() => { const b=[...document.querySelectorAll("button")].find(x=>(x.innerText||"").includes("连接设备")); if(!b) return "missing"; b.click(); return "clicked"; })()');
-        if (c3 !== 'clicked') throw new Error('reconnect button: ' + c3);
-        await waitEval('(document.body.innerText || "").includes("底板已连接")', 8000, 'reconnected');
-        for (let i = 0; i < 8; i += 1) {
-            await sleep(1500);
-            const capsText = await ev('(document.querySelector(".aipi-caps")||{}).innerText||""');
-            const w2state = await ev('window.aipiDesktop.w2.state().then(x=>JSON.stringify(x))');
-            console.log('READBACK_POLL ' + i + ' caps=' + JSON.stringify(String(capsText).slice(0, 260)) + ' state=' + String(w2state).slice(0, 200));
-            if (/slot \d+ · (VALID|PENDING)/.test(String(capsText))) break;
-        }
-        await waitEval('(document.querySelector(".aipi-caps")||{}).innerText && /slot \\d+ · (VALID|PENDING)/.test((document.querySelector(".aipi-caps")||{}).innerText || "")', 12000, 'slot readback');
-        await waitEval('(document.querySelector(".aipi-caps")||{}).innerText && (document.querySelector(".aipi-caps")||{}).innerText.includes("运行：running")', 12000, 'running readback');
         if (!(await ev('[...document.querySelectorAll(".aipi-node")].some(x=>x.innerText.includes("板载在线"))'))) throw new Error('LED node not online after reconnect');
         const info = JSON.parse(await ev('window.aipiDesktop.w2.info().then(x=>JSON.stringify(x))'));
         const st = JSON.parse(await ev('window.aipiDesktop.w2.status().then(x=>JSON.stringify(x))'));

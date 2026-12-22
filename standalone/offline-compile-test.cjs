@@ -112,5 +112,24 @@ r = compileOffline({ project: ledNoRule });
 assert.equal(r.ok, false);
 assert.equal(r.error.code, 'PROJECT_RULES_MISSING');
 
+// 7) 混合工程：W1 工程里多插一个板载 RGB 节点，不能被 LED 编译器劫持
+const mixed = JSON.parse(JSON.stringify(project));
+mixed.nodes.push({ uid: 'led-extra', pluginId: 'axk-ws2812', x: 0, y: 0, rot: 0, uart: 3, side: 'right' });
+r = compileOffline({ project: mixed });
+assert.equal(r.ok, true, JSON.stringify(r));
+assert.equal(r.run.hex, expected.hex);
+assert.equal(r.plan.compare.operator, 'gt');
+r = compileOffline({ project: mixed, plan });
+assert.equal(r.ok, true, JSON.stringify(r));
+assert.equal(r.run.hex, expected.hex);
+
+// 8) 板载灯工程里多 1 条规则：明确报错（UI 校验应提前拦截）
+const ledTwoRules = JSON.parse(JSON.stringify(ledProject));
+ledTwoRules.logic.rules.push({ ...ledTwoRules.logic.rules[0], id: 'r2' });
+r = compileOffline({ project: ledTwoRules });
+assert.equal(r.ok, false);
+assert.equal(r.error.code, 'UNSUPPORTED_RULE_COUNT');
+
 console.log('PASS offline compile: explicit plan golden, derived plan, overrides, error paths');
 console.log('PASS onboard LED compile: red/green/off bytes, period, caps, error paths');
+console.log('PASS compile dispatch: mixed W1+LED node follows rule target; LED two rules rejected');

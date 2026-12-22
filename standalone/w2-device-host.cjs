@@ -82,6 +82,18 @@ class W2DeviceHost {
         });
         const client = new W2Client({ write, timeoutMs: Number(opts.timeoutMs) || 3000 });
         transport.on('data', (chunk) => client.handleIncoming(chunk));
+        const drop = (reason) => {
+            if (this.transport !== transport) return;
+            if (this.client) { try { this.lastReports = new Map(this.client.reports.reports); } catch { /* ignore */ } }
+            this.lastError = reason || '设备连接已关闭';
+            this.transport = null;
+            this.client = null;
+            this.mock = false;
+            this.portPath = '';
+        };
+        // 拔线/复位时串口会 close/error；不再让 isConnected()/state() 一直停在 true。
+        transport.on('close', () => drop('设备连接已关闭'));
+        transport.on('error', (err) => drop('串口错误：' + ((err && err.message) || err)));
         this.transport = transport;
         this.client = client;
         this.lastInfo = null;

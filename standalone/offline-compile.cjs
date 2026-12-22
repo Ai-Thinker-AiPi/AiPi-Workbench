@@ -87,10 +87,19 @@ function compileOffline(payload) {
     const p = payload && typeof payload === 'object' ? payload : {};
     try {
         const project = p.project;
-        const ledNode = project && Array.isArray(project.nodes)
-            && project.nodes.some((n) => n && n.pluginId === 'axk-ws2812');
-        const ledExplicit = p.plan && p.plan.mode === 'onboard-led';
-        if (ledNode || ledExplicit) {
+        const nodes = project && Array.isArray(project.nodes) ? project.nodes : [];
+        const rules = project && project.logic && Array.isArray(project.logic.rules) ? project.logic.rules : [];
+        const ledNode = nodes.some((n) => n && n.pluginId === 'axk-ws2812');
+        // 编译模式由“规则动作的目标/动作”决定，而不是画布上有没有 LED 节点：
+        // W1 工程里多插一个板载 RGB 节点，不应把 W1 规则劫持到 LED 编译器。
+        const ruleTargetsLed = rules.some((r) => r && Array.isArray(r.then) && r.then.some((t) => {
+            const target = nodes.filter((n) => n && String(n.uart) === String(t.uart))[0];
+            return t.action === 'led.set' || (target && target.pluginId === 'axk-ws2812');
+        }));
+        const ledExplicit = !!(p.plan && p.plan.mode === 'onboard-led');
+        const w1Explicit = !!(p.plan && typeof p.plan === 'object' && p.plan.mode !== 'onboard-led');
+        const ledMode = ledExplicit || (!w1Explicit && (ruleTargetsLed || (rules.length === 0 && ledNode)));
+        if (ledMode) {
             const plan = ledExplicit ? p.plan : buildLedPlan(project, { periodMs: p.periodMs });
             const result = compileLedProject(project, plan);
             const bytes = result.bytes;

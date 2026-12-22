@@ -248,10 +248,13 @@ class W2DeviceHost {
             this.lastError = (res.data && res.data.error && res.data.error.code) || 'INSTALL_FAILED';
             return { ok: false, step: 'program.result', event: res, error: this.lastError };
         }
+        // 正式协议：program.result 成功时，程序标识在 data.result 下
+        // {transfer_id, ok:true, result:{slot,seq,len,crc32,state,needs_reboot}}。
+        const installed = res.data.result || res.data;
         let act = null;
         if (payload.activate !== false) {
             act = await this._request('activate', 'program.activate', {
-                slot: res.data.slot, seq: res.data.seq, crc32: res.data.crc32,
+                slot: installed.slot, seq: installed.seq, crc32: installed.crc32,
             });
             if (!act.ok) return act;
         }

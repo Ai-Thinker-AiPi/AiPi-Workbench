@@ -19,8 +19,8 @@ const GOLDEN = JSON.parse(fs.readFileSync(path.join(__dirname, 'compiler/fixture
     assert.equal(r.ok, true);
     r = await host.install({ runHex: GOLDEN.hex, periodMs: 1000, transferId: 7, activate: true });
     assert.equal(r.ok, true, JSON.stringify(r));
-    assert.equal(r.result.data.seq, 1);
-    assert.equal(r.result.data.state, 'PENDING');
+    assert.equal(r.result.data.result.seq, 1);
+    assert.equal(r.result.data.result.state, 'PENDING');
     r = await host.info();
     assert.equal(r.ok, true);
     assert.equal(host.state().lastInfo.active, 0);

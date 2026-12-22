@@ -29,6 +29,7 @@ class MockDevice extends EventEmitter {
         this.installed = false;
         this.calls = 0;
         this.report = reportText();
+        this.reportSent = false;
         // 官方 host-control 形状：active=-1 表示无可用槽；两个槽始终在 slots 里。
         this.active = -1;
         this.slots = [
@@ -86,8 +87,9 @@ class MockDevice extends EventEmitter {
             this.slots[0] = { slot: 0, state: 'PENDING', seq: 1, tries: 0, len: run.length,
                 crc32: p.file_crc32 };
             this.send({ axk_host: 1, id: 0, event: 'program.result', data: {
-                ok: true, transfer_id: p.transfer_id, slot: 0, seq: 1, len: run.length,
-                crc32: p.file_crc32, state: 'PENDING', needs_reboot: true,
+                ok: true, transfer_id: p.transfer_id,
+                result: { slot: 0, seq: 1, len: run.length, crc32: p.file_crc32,
+                    state: 'PENDING', needs_reboot: true },
             } });
             return;
         }
@@ -102,6 +104,9 @@ class MockDevice extends EventEmitter {
             break;
         case 'program.info':
             this.ack(id, { active: this.active, slots: this.slots });
+            // 测试用可选扩展：每次 info 后主动推一份能力报告，供能力面板 UI 测试；
+            // 正式 host-control 没有 capability.report，不依赖这条路径。
+            this.sendReport('power');
             break;
         case 'program.prepare':
             this.prepared = p;

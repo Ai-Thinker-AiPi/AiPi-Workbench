@@ -111,8 +111,9 @@ class FakeDevice {
                 return;
             }
             this.send({ axk_host: 1, id: 0, event: 'program.result', data: {
-                ok: true, transfer_id: p.transfer_id, slot: 0, seq: 1, len: run.length,
-                crc32: p.file_crc32, state: 'PENDING', needs_reboot: true,
+                ok: true, transfer_id: p.transfer_id,
+                result: { slot: 0, seq: 1, len: run.length, crc32: p.file_crc32,
+                    state: 'PENDING', needs_reboot: true },
             } });
             return;
         }
@@ -125,7 +126,11 @@ class FakeDevice {
             this.prepared = msg.params;
             this.send({ axk_host: 1, id, ok: true, result: { accepted: true } });
         } else if (msg.op === 'program.activate') {
-            this.send({ axk_host: 1, id, ok: true, result: { accepted: true } });
+            if (msg.params && msg.params.slot === 0 && msg.params.seq === 1 && msg.params.crc32 === this.prepared.file_crc32) {
+                this.send({ axk_host: 1, id, ok: true, result: { accepted: true } });
+            } else {
+                this.send({ axk_host: 1, id, ok: false, error: { code: 'BAD_REQUEST' } });
+            }
         } else if (msg.op === 'capability.report.request') {
             this.send({ axk_host: 1, id, ok: true, result: { accepted: true } });
             this.reportEvents('power');
@@ -151,8 +156,8 @@ async function testClientFlow2() {
     assert.equal(prep.ok, true);
     const res = await client.sendRun(RUN, 7);
     assert.equal(res.data.ok, true);
-    assert.equal(res.data.seq, 1);
-    assert.equal(res.data.crc32, params.file_crc32);
+    assert.equal(res.data.result.seq, 1);
+    assert.equal(res.data.result.crc32, params.file_crc32);
     const act = await client.request('program.activate', { slot: 0, seq: 1, crc32: params.file_crc32 });
     assert.equal(act.result.accepted, true);
     const rep = await client.request('capability.report.request', { source: 'power' });

@@ -98,7 +98,7 @@ async function freePort() {
         const info0 = JSON.parse(await ev('window.aipiDesktop.w2.info().then(x=>JSON.stringify(x))'));
         if (!info0.ok) throw new Error('w2 info failed: ' + JSON.stringify(info0));
         const install = JSON.parse(await ev(`window.aipiDesktop.w2.install({runHex:${JSON.stringify(expected.hex)},periodMs:1000,transferId:7,activate:true}).then(x=>JSON.stringify(x))`));
-        if (!install.ok || install.result.data.seq !== 1 || install.result.data.state !== 'PENDING') throw new Error('w2 install failed: ' + JSON.stringify(install).slice(0, 500));
+        if (!install.ok || install.result.data.result.seq !== 1 || install.result.data.result.state !== 'PENDING') throw new Error('w2 install failed: ' + JSON.stringify(install).slice(0, 500));
         const info1 = JSON.parse(await ev('window.aipiDesktop.w2.info().then(x=>JSON.stringify(x))'));
         if (!info1.ok || info1.response.result.active !== 0) throw new Error('w2 info after install failed');
         const status = JSON.parse(await ev('window.aipiDesktop.w2.status().then(x=>JSON.stringify(x))'));

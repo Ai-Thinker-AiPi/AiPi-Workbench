@@ -148,6 +148,23 @@ async function freePort() {
         console.log('READBACK ' + JSON.stringify({ info: info.response?.result, status: st.response?.result }));
         console.log('PASS UI reconnect readback: slot VALID/PENDING + 运行 running + 板载在线');
         await shot(REAL ? 'onboard-rgb-real-readback.png' : 'onboard-rgb-mock-readback.png');
+
+        // 回归：点选连接线后按 Delete/Backspace 断开，不应抛运行时错误（历史上 onKey 里 const t 遮蔽了翻译函数 t）。
+        const wireClicked = await ev(`(() => {
+            const hit=document.querySelector('.aipi-wire-hit');
+            if(!hit) return false;
+            hit.dispatchEvent(new MouseEvent('click',{bubbles:true}));
+            return true;
+        })()`);
+        if (!wireClicked) throw new Error('wire hit target missing');
+        await sleep(150);
+        await ev(`window.dispatchEvent(new KeyboardEvent('keydown',{key:'Delete',bubbles:true}))`);
+        await waitEval(`(document.body.innerText||'').includes('已断开连接')`, 3000, 'wire delete toast');
+        const runtimeErrors = await ev(`((window.__AIPI_STANDALONE__ && window.__AIPI_STANDALONE__.errors) || []).slice()`);
+        if (runtimeErrors.length) throw new Error('runtime errors after wire delete: ' + JSON.stringify(runtimeErrors).slice(0, 500));
+        const wireCount = await ev(`document.querySelectorAll('.aipi-wire:not(.tmp)').length`);
+        if (wireCount !== 0) throw new Error('wire still drawn after Delete: ' + wireCount);
+        console.log('PASS UI keyboard wire delete: 点选连接线 + Delete → 已断开连接，无运行时错误');
         code = 0;
     } catch (error) {
         console.error('FAIL', error && error.message || error);

@@ -80,28 +80,29 @@ npm run build:installer   # 需要 Inno Setup 6；先 npm run build:dist；或 n
 
 | 命令 | 覆盖 | 结果（本轮） |
 |---|---|---|
-| `npm run test:smoke` | S1 独立壳：页面/10 插件/默认画布/代码视图/弹窗/独立插件 API 等 | 当前基线 10 插件 |
+| `npm run test:smoke` | S1 独立壳：页面/9 插件 + Hub 内置 RGB/默认画布/代码视图/弹窗/独立插件 API 等 | 28 PASS |
 | `npm run test:s2` | S2 工程文件/自动恢复/窗口状态/单实例/安全/关闭确认/布局等（含 B-03 工具栏几何断言） | 86 PASS |
 | `npm run test:s3` | S3 独立 AI 对话（本地 mock OpenAI 兼容 provider；错误/重试/会话/重启） | 57 PASS |
 | `npm run test:s4` | S4 打包产物验收（需先 `build:dist`） | 30 PASS |
-| `node onboard-led-test.cjs` / `--real`（可加 `--expect-hot`） | 板载 RGB：打开演示工程 → 改色 → 连接在线 → 一键下发 → 回读（mock / 真机 COM17） | PASS |
-| `node temp-led-test.cjs` | AHT20 温度 → 板载 RGB 灯（CMP）编译器：阈值/高低温色/off/错误路径 | 20 PASS |
-| `node aht20-rgb-ui-test.cjs` | 真机 UI：自动回读 CH2 雷达/CH3 AHT20 → 画布接入 → 温控 RGB 下发 → 改阈值再热加载 | PASS |
+| `node rgb-rules-test.cjs` | 通用传感器/周期 → 内置 RGB 规则编译器：AND/OR/NOT、多规则后覆盖、arg1 字段、错误路径（JS mini-VM） | 20 PASS |
+| `node rgb-rules-ui-test.cjs` | 真机 UI：Hub 内置 RGB → 任意传感器条件编辑 → 热加载 → 改阈值再热加载 | PASS |
+| `node radar-rgb-real-test.cjs` | 真机：雷达 有人+距离（arg1 经 LOAD+COMPUTE）+ AND/OR 多规则 | PASS |
 | `node device-readback-ui-test.cjs` | 真机 UI：连接后自动上画布（雷达 UART2 / AHT20 UART3）+ 实时温度/距离回读 | PASS |
+| `node temp-led-test.cjs` | 旧版 AHT20 温控 CMP 编译器回归（legacy fixture；新规则模型见 rgb-rules-test） | 20 PASS |
 
 测试证据在 `docs/standalone-electron/milestones/`（每里程碑 `S*-evidence.md`、独立 `S*-test.md`、`S*-review.md`；B-03 修复见 `B03-toolbar-overlap.md`、`B03-test.md`、`B03-review.md`；证据输出 `milestones/evidence/`）。
 S1–S3 每个里程碑都经过独立 Tester + Reviewer 双 PASS；详见 PLAN §9。根 `node scripts/check.mjs`（旧 DSH 插件的静态检查）目前仍通过。
 
 ## 功能（S1–S3）
 
-- **独立 Electron 壳 + 核心工作台**：保留原工作台界面（画布、10 个内置硬件插件、属性、规则、代码/预览等）；Electron 主进程起仅监听 `127.0.0.1` 随机端口的本地宿主服务，安全窗口（contextIsolation、禁 nodeIntegration、sandbox、CSP 最小化）；
+- **独立 Electron 壳 + 核心工作台**：保留原工作台界面（画布、9 个内置硬件插件 + Hub 内置板载 RGB、属性、规则、代码/预览等）；Electron 主进程起仅监听 `127.0.0.1` 随机端口的本地宿主服务，安全窗口（contextIsolation、禁 nodeIntegration、sandbox、CSP 最小化）；
   每启动会话 token（HttpOnly cookie）保护页面/API，校验 Host/Origin/Content-Type；独立插件注册表（清单白名单、Windows 保留名、内置 id 不可覆盖）。
 - **工程文件与数据生命周期**：原生 Electron 主进程完成 `.aipi` 打开/保存（只允许覆盖经对话框/会话授权过的路径）、`userData/autosave.aipi` 自动保存草稿（跨随机端口/重启恢复）、`session.json` 文件绑定与规范指纹（dirty 按最近显式保存/打开比较，不含自动适应的 view）、最近文件下拉、保存路径显示、未保存关闭确认、窗口大小/位置记忆、单实例锁、权限默认拒绝。
 - **独立 AI 对话面板**（替换 DSH 会话占位）：自有欢迎区、消息气泡、新对话/会话切换、Provider 设置（默认 DeepSeek `https://api.deepseek.com` / `deepseek-chat`，可填任意 OpenAI 兼容 baseURL/model/apiKey）、无 Key 引导、错误重试（401/429/网络/超时）、非流式主进程请求。对话历史与设置只落本机 userData。
 - **官方固件真机链路（2026-12-22 起；2026-12-23 加免复位热加载）**：连接 COM17 后按正式 host-control 回读 `program.info` / `run.status`；`下发到设备` 可编译并安装。固件支持 `program.reload` 时下发后免重启立即生效（真机 309ms）；旧固件回 `UNSUPPORTED_OP` 时自动回退 `device.reboot` + 自动重连。
-  - **板载 RGB 灯**（`axk-ws2812`，`led.power/led.fill` 本地能力，**不是 DDCP**）：画布「周期触发 → 设置板载灯」可改色/开关，连接后节点显示“板载在线”，一键下发后真机变色。演示工程：`demo-projects/onboard-rgb.aipi`。
+  - **板载 RGB = Hub 默认内置能力（2026-12-23 起）**：不在左侧插件库、不占 UART/Type-C、无连线/不可删除；Hub 内固定显示「板载 RGB · 内置」。只作为规则目标参与交互，**工作台无手动灯控**。设备原 RGB 页/控制中心灯条开关仅置灰（无文案）；后续作者模式开关切换工作台/本地轮盘。
   - **设备回读 / 实时值（2026-12-23）**：连接后按官方 `capability.report` 的 plugin.name + display 自动把实际插入的 CH 插件放上画布并对齐 UART（实测 CH2 雷达→UART2、CH3 AHT20→UART3），节点显示在线；`state.report` 显示实时温度/湿度/距离。
-  - **AHT20 温度 → 板载 RGB 灯（2026-12-23）**：演示工程 `demo-projects/aht20-rgb.aipi`；`temp_change → led.set`，温度 raw 高于阈值显示规则高温色，否则显示低温色（默认蓝，可改 off）；阈值在「温控 RGB 参数」里改。编译用 `CMP`，固件把 AHT20 READ 路由到 CH DDCP 缓存。真机 3300/3000 阈值冷/热分支热加载 PASS（runs 正常、faults=0）。
+  - **任意传感器 → 板载 RGB（2026-12-23）**：通用规则 `source(sensor/tick) + 条件(AND/OR/NOT, 任意传感器字段) + led.set(内置 RGB)`；多条规则按列表顺序，后匹配覆盖。编辑器提供条件组（组内且、组间或、单条非）。`compile-rgb-rules` 把条件编译成 CMP+JZT/JMP 短路分支，arg>0 字段用 `LOAD arg + COMPUTE` 读取，不新增 VM 操作码。演示：`aht20-rgb.aipi`（温度两条阈值规则）、`radar-rgb.aipi`（有人+距离 AND/OR）、`onboard-rgb.aipi`（内置 tick）。
   - W1 阈值样例（AHT20→Power CH1）仍只用于离线编译展示：编译器仍用本地 gt30 helper，尚未切 CMP；Power/CH 执行器 CALL 也尚未接入 VM。
   - DDCP 插件画布在线/实时值目前覆盖 AHT20 温湿度与 RD03 雷达；Power 板 cap.invoke 与其他插件还没接 UI 操作。
 - 非目标：不做 AI 自动改画布/工具编排/RAG；不改 AiPi-OS。

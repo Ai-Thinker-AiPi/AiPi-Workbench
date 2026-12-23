@@ -13,6 +13,7 @@
 const { compileProject, CompileError } = require('./compiler/compile-project.cjs');
 const { compileLedProject, buildLedPlan, LED_COLORS } = require('./compiler/compile-led.cjs');
 const { compileTempLedProject, buildTempLedPlan } = require('./compiler/compile-temp-led.cjs');
+const { compileRgbRules, BUILTIN_RGB_TARGET } = require('./compiler/compile-rgb-rules.cjs');
 
 const W1_DEFAULTS = Object.freeze({
     thresholdRaw: 3000,
@@ -90,6 +91,25 @@ function compileOffline(payload) {
         const project = p.project;
         const nodes = project && Array.isArray(project.nodes) ? project.nodes : [];
         const rules = project && project.logic && Array.isArray(project.logic.rules) ? project.logic.rules : [];
+        // 新版：任意传感器/周期 → 内置板载 RGB（condition 表达式/多规则）；优先于旧 LED/W1 编译器。
+        const usesBuiltinRgb = rules.some((r) => r && Array.isArray(r.then) && r.then.some((t) =>
+            t && t.target === BUILTIN_RGB_TARGET));
+        if (usesBuiltinRgb || rules.some((r) => r && r.source === 'tick')) {
+            const result = compileRgbRules(project, { periodMs: p.periodMs });
+            const bytes = result.bytes;
+            return {
+                ok: true,
+                plan: { mode: 'rgb-rules', period_ms: result.sidecar.period_ms, rule_count: result.sidecar.rules.length },
+                run: {
+                    hex: bytes.toString('hex').toUpperCase(),
+                    base64: bytes.toString('base64'),
+                    length: bytes.length,
+                    crc32: result.sidecar.file_crc32,
+                    sha256: result.sidecar.sha256,
+                    sidecar: result.sidecar,
+                },
+            };
+        }
         const ledNode = nodes.some((n) => n && n.pluginId === 'axk-ws2812');
         // 编译模式由“规则动作的目标/动作”决定，而不是画布上有没有 LED 节点：
         // W1 工程里多插一个板载 RGB 节点，不应把 W1 规则劫持到 LED 编译器。

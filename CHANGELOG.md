@@ -6,6 +6,9 @@
 
 ### 新增
 
+- **板载 RGB 改为 Hub 默认内置能力（2026-12-23，取代左侧插件/`axk-ws2812` 节点）**：不占 UART/Type-C、无连线、不可删除；左侧插件 10→9。规则模型改为 `任意传感器/tick + 条件(anyOf 组间 OR / allOf 组内 AND / 单条 NOT) → 内置 RGB led.set`；多条规则按顺序、后匹配覆盖。新 `compile-rgb-rules` 用 CMP+JZT/JMP 短路分支，arg>0 字段用 `LOAD arg + COMPUTE` 读 CH 缓存，不新增 VM 操作码。AHT20 只是样例，演示 `aht20-rgb.aipi` / `radar-rgb.aipi` / `onboard-rgb.aipi`。旧工程加载时自动移除 LED 节点并迁移规则。
+- 设备回读/实时值、免复位热加载、`program.reload` 保留；下发/热加载期间暂停 state/capability 轮询，避免与 `program.reload` 抢 host 通道（真机修复热加载 PENDING 卡住）。
+- 固件配合作业：设备 RGB 页与控制中心灯条开关仅置灰（无文案）且不写灯；`axk_led_cap_workbench_authority` 预留模式开关（1=工作台，0=本地轮盘，后者恢复本地并抑制 VM LED 写入）；CH READ 去掉 AHT20/RD03 名称白名单，任意 READY 传感器按 manifest cap/arg 缓存读取。
 - 官方固件 `program.reload` 免复位热加载适配：下发在 `activate` 后先尝试 `reload` 并回读确认，真机点击→生效 309ms；旧固件回 `UNSUPPORTED_OP` 自动回退 `device.reboot` + 自动重连。`onboard-led-test --real --expect-hot` 覆盖。
 - 设备回读：连接后按 `capability.report` 的 CH1..CH6 plugin.name/display 自动把实际插入模块放上画布并对齐 UART（真机 CH2 雷达→UART2、CH3 AHT20→UART3），节点显示在线；`state.report` 显示实时温度/湿度/距离（固件侧修复 CH state.report 截断 bug）。
 - AHT20 温度 → 板载 RGB 温控：`temp_change → led.set`，阈值 raw、高温色（规则 args.color）、低温色（offline.lowColor/off）可调；新 `compile-temp-led` 用 `CMP`（opcode 0x09）编译双分支；演示工程 `demo-projects/aht20-rgb.aipi`。固件把 VM READ 路由到 CH DDCP 缓存（不阻塞 VM 任务）。
@@ -18,6 +21,7 @@
 
 - `test:s2` 从 80 项扩至 86 项，新增 1180 / 1024 宽工程名与保存路径、右侧控件的可见矩形几何断言；移除首次保存读取的异步写入竞态误报。最新回归：`smoke` 28、`s2` 86、`s3` 57、`s4` 29 PASS，根检查通过。
 - 新增 `temp-led-test`（20 项）、真机 `device-readback-ui-test`、`aht20-rgb-ui-test`；`onboard-led-test` mock/真机（热加载）、`s2` 86、`s3` 57、`s4` 30、根检查通过。
+- 新增 `rgb-rules-test`（20 项，AND/OR/NOT + 多规则 + arg1）、真机 `rgb-rules-ui-test`、`radar-rgb-real-test`；`smoke` 28、`s2` 86、`s3` 57 通过（旧 `onboard-led-test`/`aht20-rgb-ui-test` 随 LED 插件移除下线）。
 
 ## [0.1.0] - 2026-12-17（交接基线）
 

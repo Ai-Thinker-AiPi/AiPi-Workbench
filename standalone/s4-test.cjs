@@ -147,7 +147,7 @@ function killApp(app) {
         check('getInfo：standalone=true，rootDir 在打包 resources/app 内', info.standalone === true && info.userDataDir === userData && /resources[\\/]app$/i.test(info.rootDir), JSON.stringify({ rootDir: info.rootDir, electron: info.electron }));
         const w2ports = JSON.parse(await app.ev('window.aipiDesktop.w2.listPorts().then(x=>JSON.stringify(x))'));
         check('打包应用 W2 串口枚举可用（serialport 已打包）', w2ports.ok === true && Array.isArray(w2ports.ports), JSON.stringify(w2ports).slice(0, 180));
-    check('打包 UI：10 插件卡片', (await app.ev('document.querySelectorAll(".aipi-card").length')) === 10);
+        check('打包 UI：9 插件卡片 + Hub 内置 RGB 能力', (await app.ev('document.querySelectorAll(".aipi-card").length')) === 9);
         check('打包应用启动日志是 standalone host 且没有 DSH 路径', /\[aipi-workbench\] standalone host:/.test(app.getOut()) && !/DSH_HOME|\.dsh\\profiles|@deepseek-ai/.test(app.getOut()));
         check('DSH 哨兵目录未被创建（不读写 DSH）', !fs.existsSync(dshSentinel));
         const noHook = JSON.parse(await app.ev('window.aipiDesktop.closeWindow().then(x=>JSON.stringify(x))'));

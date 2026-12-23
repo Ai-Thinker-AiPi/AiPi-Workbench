@@ -1,9 +1,9 @@
 {
   "format": "aipi-workbench-project",
   "version": 1,
-  "savedAt": "2026-12-22T17:00:00.000Z",
+  "savedAt": "2026-12-23T16:10:00.000Z",
   "meta": {
-    "name": "板载 RGB 灯：周期触发 → 设置颜色"
+    "name": "内置 RGB：周期触发（Hub 默认能力）"
   },
   "host": {
     "id": "aipi-hub",
@@ -18,15 +18,6 @@
       "rot": 0,
       "uart": null,
       "side": "right"
-    },
-    {
-      "uid": "n1",
-      "pluginId": "axk-ws2812",
-      "x": 120,
-      "y": 190,
-      "rot": 0,
-      "uart": 1,
-      "side": "right"
     }
   ],
   "view": {
@@ -38,17 +29,14 @@
   "logic": {
     "rules": [
       {
-        "id": "r1",
-        "uart": 1,
+        "id": "r-cyan",
+        "source": "tick",
         "event": "tick",
         "then": [
           {
-            "uart": 1,
+            "target": "builtin:onboard-rgb",
             "action": "led.set",
-            "args": {
-              "on": true,
-              "color": "red"
-            }
+            "args": { "on": true, "color": "cyan" }
           }
         ]
       }
@@ -56,7 +44,6 @@
   },
   "offline": {
     "version": 1,
-    "thresholdRaw": 3000,
     "periodMs": 1000
   },
   "device": {

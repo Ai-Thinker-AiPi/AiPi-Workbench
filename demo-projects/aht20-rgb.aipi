@@ -1,9 +1,9 @@
 {
   "format": "aipi-workbench-project",
   "version": 1,
-  "savedAt": "2026-12-23T11:00:00.000Z",
+  "savedAt": "2026-12-23T16:00:00.000Z",
   "meta": {
-    "name": "AHT20 温度 → 板载 RGB 灯（高温红 / 低温蓝）"
+    "name": "任意传感器 → 内置 RGB：AHT20 温度阈值"
   },
   "host": {
     "id": "aipi-hub",
@@ -26,16 +26,8 @@
       "y": 190,
       "rot": 0,
       "uart": 3,
-      "side": "right"
-    },
-    {
-      "uid": "n2",
-      "pluginId": "axk-ws2812",
-      "x": 640,
-      "y": 380,
-      "rot": 0,
-      "uart": 1,
-      "side": "right"
+      "side": "right",
+      "ddcpPluginId": 2
     }
   ],
   "view": {
@@ -47,17 +39,46 @@
   "logic": {
     "rules": [
       {
-        "id": "r1",
+        "id": "r-hot",
+        "source": "sensor",
         "uart": 3,
         "event": "temp_change",
+        "condition": {
+          "anyOf": [
+            {
+              "allOf": [
+                { "uart": 3, "cap": 1, "arg": 0, "cmp": "gt", "value": 3300 }
+              ]
+            }
+          ]
+        },
         "then": [
           {
-            "uart": 1,
+            "target": "builtin:onboard-rgb",
             "action": "led.set",
-            "args": {
-              "on": true,
-              "color": "red"
+            "args": { "on": true, "color": "red" }
+          }
+        ]
+      },
+      {
+        "id": "r-cold",
+        "source": "sensor",
+        "uart": 3,
+        "event": "temp_change",
+        "condition": {
+          "anyOf": [
+            {
+              "allOf": [
+                { "uart": 3, "cap": 1, "arg": 0, "cmp": "le", "value": 3300 }
+              ]
             }
+          ]
+        },
+        "then": [
+          {
+            "target": "builtin:onboard-rgb",
+            "action": "led.set",
+            "args": { "on": true, "color": "blue" }
           }
         ]
       }
@@ -65,8 +86,6 @@
   },
   "offline": {
     "version": 1,
-    "thresholdRaw": 3300,
-    "lowColor": "blue",
     "periodMs": 1000
   },
   "device": {

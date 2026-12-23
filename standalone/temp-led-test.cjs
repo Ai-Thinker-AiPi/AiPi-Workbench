@@ -25,7 +25,7 @@ function expectCode(fn, code, label) {
     }
 }
 
-const project = JSON.parse(fs.readFileSync(path.join(__dirname, '../demo-projects/aht20-rgb.aipi'), 'utf8'));
+const project = JSON.parse(fs.readFileSync(path.join(__dirname, 'compiler/fixtures/aht20-temp-led.aipi'), 'utf8'));
 const r = compileOffline({ project });
 check(r.ok && r.plan.mode === 'temp-led', 'demo project compiles in temp-led mode');
 if (r.ok) {

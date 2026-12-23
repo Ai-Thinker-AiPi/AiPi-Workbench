@@ -118,10 +118,10 @@ function cleanEnv() {
         const maskedPageUrl = String(pageUrl).replace(/([?&]token=)[^&]+/, '$1…');
         check('页面 URL 是本地 127.0.0.1 的随机端口（非 DSH 端口）', !!parsedPage && parsedPage.protocol === 'http:' && parsedPage.hostname === '127.0.0.1' && parsedPage.port && parsedPage.port !== '52203', maskedPageUrl);
         check('.aipi-wb 渲染且唯一', (await ev('document.querySelectorAll(".aipi-wb").length')) === 1, await ev('document.querySelectorAll(".aipi-wb").length'));
-    check('插件库卡片 10 个', (await ev('document.querySelectorAll(".aipi-card").length')) === 10, await ev('document.querySelectorAll(".aipi-card").length'));
+        check('插件库卡片 9 个（板载 RGB 已提升为 Hub 内置能力，不在插件库）', (await ev('document.querySelectorAll(".aipi-card").length')) === 9, await ev('document.querySelectorAll(".aipi-card").length'));
         const body = await ev('document.body.innerText');
         check('默认画布（主机 + 雷达/灯/语音，已接 3/6）', body.includes('已接 3 / 6') && body.includes('AiPi-NodeMCU-Hub') && body.includes('雷达模组') && body.includes('灯 / 继电器'));
-        check('逻辑区有 4 条自动推断规则', /4\s*条规则/.test(body), (body.match(/逻辑[\s\S]{0,20}/) || [''])[0].slice(0, 60));
+        check('逻辑区有 3 条自动推断规则（雷达 2 事件 + 内置周期）', /3\s*条规则/.test(body), (body.match(/逻辑[\s\S]{0,20}/) || [''])[0].slice(0, 60));
         check('独立对话占位存在（不渲染 DSH 会话）', !!(await ev('!!document.querySelector("[data-standalone-chat]")')) && (await ev('document.querySelectorAll(".aipi-chat-note").length')) === 0);
         const stateErrors = await ev('JSON.stringify((window.__AIPI_STANDALONE__ && window.__AIPI_STANDALONE__.errors) || null)');
         check('页面自身错误收集为空', stateErrors === '[]', stateErrors);
@@ -152,14 +152,14 @@ function cleanEnv() {
 
         // Standalone plugin API (through page fetch): builtin 9, install custom in temp userData, remove it.
         const pluginInfo = JSON.parse(await ev(`fetch('/aipi-workbench/plugins').then(r=>r.json()).then(j=>JSON.stringify({ ok:j.ok, count:j.plugins.length, dir:j.dir }))`));
-    check('插件 API 返回 10 个内置插件', pluginInfo.ok && pluginInfo.count === 10, JSON.stringify(pluginInfo));
+        check('插件 API 返回 9 个内置插件', pluginInfo.ok && pluginInfo.count === 9, JSON.stringify(pluginInfo));
         check('插件安装目录在临时 userData 下', String(pluginInfo.dir || '').startsWith(userData), pluginInfo.dir);
         const inst = JSON.parse(await ev(`fetch('/aipi-workbench/plugins/install', {method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({source:${JSON.stringify(fixtureDir)}})}).then(r=>r.json()).then(j=>JSON.stringify(j))`));
         check('POST /plugins/install 可安装本地清单', inst.ok === true && inst.installed && inst.installed.id === 'smoke-custom', JSON.stringify(inst).slice(0, 180));
         const after = JSON.parse(await ev(`fetch('/aipi-workbench/plugins').then(r=>r.json()).then(j=>JSON.stringify({count:j.plugins.length, has:j.plugins.some(p=>p.id==='smoke-custom')}))`));
-        check('安装后列表含 smoke-custom (count=10)', after.count === 10 && after.has === true, JSON.stringify(after));
+        check('安装后列表含 smoke-custom (count=10 = 9 内置 + 1 自装)', after.count === 10 && after.has === true, JSON.stringify(after));
         const rm = JSON.parse(await ev(`fetch('/aipi-workbench/plugins/install', {method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({remove:'smoke-custom'})}).then(r=>r.json()).then(j=>JSON.stringify(j))`));
-    check('可移除自装插件（回到 10 个）', rm.ok === true, JSON.stringify(rm).slice(0, 160));
+        check('可移除自装插件（回到 9 个内置）', rm.ok === true, JSON.stringify(rm).slice(0, 160));
         const upd = JSON.parse(await ev(`fetch('/aipi-workbench/plugins/updates').then(r=>r.json()).then(j=>JSON.stringify(j))`));
         check('GET /plugins/updates 返回 ok/数组（无 npmName 时无需联网）', upd.ok === true && Array.isArray(upd.updates), JSON.stringify(upd).slice(0, 120));
         const poll = JSON.parse(await ev(`fetch('/aipi-workbench/agent/poll').then(r=>r.json()).then(j=>JSON.stringify(j))`));

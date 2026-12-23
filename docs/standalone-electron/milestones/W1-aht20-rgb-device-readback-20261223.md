@@ -1,5 +1,9 @@
 # 2026-12-23：设备回读 + AHT20 温度 → 板载 RGB 灯
 
+> 后续设计变更（同日）：板载 RGB 已提升为 Hub 默认内置能力，规则通用化为「任意传感器 → 内置 RGB（AND/OR/NOT、多规则）」；
+> 本文件中的 `axk-ws2812` 插件节点与单阈值温控 UI 为历史实现，见
+> [W1-generic-sensor-rgb-builtin-20261223.md](W1-generic-sensor-rgb-builtin-20261223.md)。
+
 ## 设备回读（连接后自动上画布）
 
 - 来源：官方 `capability.report`（CH1..CH6）的 `plugin.name/version` + `display.fields`；CH 的 `caps` 目前为空，按 name 映射到工作台插件。

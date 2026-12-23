@@ -26,11 +26,11 @@
 当前独立应用已实现（S1–S4）：
 
 1. **核心工作台画布**
-   - 左栏 10 个内置硬件插件（主机/雷达/温湿度/灯继电器/四路继电器/1.3" 屏幕/舵机/直流电机/AI 语音/板载 RGB 灯）；分类筛选、点卡片看属性、拖拽或「放到画布」加入。
+- 左栏 9 个内置硬件插件（主机/雷达/温湿度/灯继电器/四路继电器/1.3" 屏幕/舵机/直流电机/AI 语音）；板载 RGB 已改为 **Hub 默认内置能力**（不占 UART/Type-C、不在插件库、无手动灯控）。分类筛选、点卡片看属性、拖拽或「放到画布」加入。
    - 主机 6 路 UART 的可视化占用/连线；`已接 N / 6`、逻辑面板自动推断的规则。
    - 属性面板（作者、能力、可上报事件/参数、价格/购买链接、移除）。
    - 「预览 / 代码」切换；代码视图是工程 JSON（`version, host, channels, rules` 等）。
-   - **真机链路（2026-12-22 起；2026-12-23 加免复位热加载 + 设备回读 + AHT20 温控 RGB）**：官方固件 COM17 → `host-control` 回读 `program.info/run.status`；板载 RGB 灯（`axk-ws2812`，本地能力、非 DDCP）支持画布规则改色/开关 → 编译 `.run` → 一键下发。新固件支持 `program.reload`（真机 309ms 免重启生效）；旧固件自动回退 `device.reboot` + 自动重连。连接后按 `capability.report` 的 plugin.name/display 自动把 CH2 雷达、CH3 AHT20 放上画布并显示在线，`state.report` 显示实时温度/湿度/距离。演示工程：`demo-projects/onboard-rgb.aipi`、`demo-projects/aht20-rgb.aipi`（AHT20 温度 CMP 控制板载 RGB 高/低温色；固件 READ 路由到 CH 缓存）。W1 AHT20→Power CH1 样例仍仅离线编译（编译器未切 CMP，执行器 CALL 未接）。
+- **真机链路（2026-12-22 起；2026-12-23 加免复位热加载 + 设备回读 + 任意传感器→内置 RGB）**：官方固件 COM17 → `host-control` 回读 `program.info/run.status`；板载 RGB 为 Hub 内置能力，规则 `任意传感器/tick → 内置 RGB`（条件 AND/OR/NOT、多规则后匹配覆盖）编译 `.run` → 一键下发。新固件支持 `program.reload`（真机 309ms 免重启生效）；旧固件自动回退 `device.reboot` + 自动重连。连接后按 `capability.report` 的 plugin.name/display 自动把 CH2 雷达、CH3 AHT20 放上画布并显示在线，`state.report` 显示实时温度/湿度/距离。**设备 RGB 页/控制中心灯条开关当前只置灰（无文字）**；后续作者模式开关切换工作台/本地模式（`axk_led_cap_workbench_authority` 预留）。演示工程：`demo-projects/aht20-rgb.aipi`（两条温度阈值规则）、`radar-rgb.aipi`（有人+距离 AND/OR）、`onboard-rgb.aipi`（内置 tick）。W1 AHT20→Power CH1 样例仍仅离线编译（编译器未切 CMP，执行器 CALL 未接）。
    - 「固化为规则」把自动推断的规则变成可编辑规则卡；规则支持条件/动作、复制/删除等（详见 `lib/client.js` 原始实现与 `docs/report`）。
 
 2. **工程文件与桌面数据生命周期（S2）**
@@ -141,7 +141,7 @@ node ..\scripts\check.mjs   # 旧 DSH 插件静态检查（目前仍通过）
 - **普通桌面真实流程未完整走查**：默认 `%APPDATA%`、原生 `.aipi` 保存/打开对话框、关闭确认框的真人点击、开始菜单/桌面快捷方式、卸载器；本机仅在隔离 userData + 运行期 dialog 桩/会话授权路径下验过。
 - **真实 DeepSeek/第三方 provider 未验证**（本机无 API Key，只测了本地 mock HTTP：请求格式/错误 401/429/网络/超时/重试/历史）。API Key 明文存本地 userData、无 OS 密钥链；`getSettings()` 会把 Key 返回渲染层填表单。
 - 安装包/exe 未做代码签名（SmartScreen 会提示）；仅便携目录+Inno 安装器，无自动更新/多架构（只 Windows x64）。
-- **工具栏「连接设备 / 下发到设备」已接真实官方固件链路，新固件支持 `program.reload` 免复位热加载（旧固件自动回退 reboot）；真机一键编译下发覆盖板载 RGB 与 AHT20 温度→板载 RGB 温控**；连接后可回读 CH2 雷达/CH3 AHT20 并在画布显示在线与实时值；W1 阈值样例（AHT20→Power CH1）仍不能真机运行；DDCP 执行器/其他插件控制未接（Issue #4）；`/aipi-workbench/agent/poll` 仍恒空，没有 Agent 执行通道。
+- **工具栏「连接设备 / 下发到设备」已接真实官方固件链路，新固件支持 `program.reload` 免复位热加载（旧固件自动回退 reboot）；真机一键编译下发覆盖任意传感器/周期 → 内置 RGB（AND/OR/NOT、多规则）**；连接后可回读 CH2 雷达/CH3 AHT20 并在画布显示在线与实时值；W1 阈值样例（AHT20→Power CH1）仍不能真机运行；DDCP 执行器/其他插件控制未接（Issue #4）；`/aipi-workbench/agent/poll` 仍恒空，没有 Agent 执行通道。设备 RGB 页/CC 灯开关已置灰，未来由作者模式开关切换工作台/本地轮盘。
 - 旧 DSH 插件源码/文档只保留 legacy；不要把 `docs/PUBLISH.md` 的旧 DSH 发布流程当独立应用发布路径。
 
 **已知非阻塞缺陷/技术债（来自 S2/S3/S4 评审，生产前建议处理）**：
@@ -154,7 +154,7 @@ node ..\scripts\check.mjs   # 旧 DSH 插件静态检查（目前仍通过）
 
 1. **P0 真实桌面收尾**：在一台干净 Windows 上走普通 token 全流程（安装器→开始菜单/桌面快捷方式→默认 AppData→原生对话框/关闭确认→卸载），把未验证项变实测；代码签名。
 2. **P0 稳定性/安全债**：合并 draft+session 为单次原子写入并检查返回值；state 损坏备份；给响应体大小上限/取消生成；敏感 Key 不回传渲染层或改用安全存储；补删除会话；补 installer 回归。
-3. **P1 产品闭环**：DDCP 插件清单/状态与运行时路由（作者仓库 Issue #4）；通用比较落地后接回 W1 阈值；Agent/MCP 通道；`.aipi` 版本迁移策略与更多插件。板载 RGB 的画布→下发真机闭环已完成（2026-12-22）。
+3. **P1 产品闭环**：DDCP 插件清单/状态与运行时路由（作者仓库 Issue #4）；任意传感器→内置 RGB 通用规则已完成（2026-12-23）；待作者模式开关接入（工作台/本地轮盘）；多实例同型号传感器按通道绑定（runfile cap_ref 目前不带通道）；Agent/MCP 通道；更多插件。
 4. **P1 AI 增强**：在独立对话基础上接入受控画布工具（AI 生成/修改工程需要结构化 diff 和确认）；流式输出；上下文/历史管理；可能加 RAG。非目标里明确没有要求自动改画布，需要产品先定义。
 5. **P2 工程化**：把 3000 行的 `lib/client.js` 拆成可维护模块（或至少加测试/类型）；补端到端 UI 回归；考虑 electron-builder + 自动更新/多语言/多平台；清理 legacy DSH 路径或明确生命周期。
 6. **发布**：npm registry 无当前独立应用发布；README 为当前独立应用总说明，旧 DSH 发布说明是历史。

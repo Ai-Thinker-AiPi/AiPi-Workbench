@@ -124,16 +124,32 @@ async function freePort() {
         console.log('PASS UI canvas state: 连接后节点显示 板载在线');
         await shot(REAL ? 'onboard-rgb-real-online.png' : 'onboard-rgb-mock-online.png');
 
+        const tPush = Date.now();
         const c2 = await ev('(() => { const b=[...document.querySelectorAll("button")].find(x=>(x.innerText||"").includes("下发到设备")); if(!b) return "missing"; if(b.disabled) return "disabled"; b.click(); return "clicked"; })()');
         if (c2 !== 'clicked') throw new Error('push button: ' + c2);
-        await waitEval('(document.body.innerText || "").includes("已安装 slot")', 12000, 'UI install message');
-        console.log('PASS UI push: 下发到设备 → compileOffline(onboard-led) → prepare/.run → activate → reboot');
+        try {
+            await waitEval('/已(安装|热加载) slot/.test(document.body.innerText || "")', 12000, 'UI install/hot reload message');
+        } catch (e) {
+            console.error('DEBUG toast:', await ev('(document.querySelector(".aipi-toast")||{}).innerText||""'));
+            console.error('DEBUG caps:', await ev('(document.querySelector(".aipi-caps")||{}).innerText||""'));
+            console.error('DEBUG errors:', await ev('JSON.stringify((window.__AIPI_STANDALONE__&&window.__AIPI_STANDALONE__.errors)||[])'));
+            try { await shot(REAL ? 'onboard-rgb-real-push-fail.png' : 'onboard-rgb-mock-push-fail.png'); } catch { /* ignore */ }
+            throw e;
+        }
+        console.log('PASS UI push: 下发到设备 → compileOffline(onboard-led) → prepare/.run → activate → reload/reboot');
         if (REAL) {
-            // 真机：pushToDevice 会自动等 COM17 消失→重新枚举→重连→回读；不再手动点连接。
-            await waitEval('(document.querySelector(".aipi-caps")||{}).innerText && /slot \\d+ · (VALID|PENDING)/.test((document.querySelector(".aipi-caps")||{}).innerText || "")', 45000, 'auto reconnect slot readback');
-            await waitEval('(document.querySelector(".aipi-caps")||{}).innerText && (document.querySelector(".aipi-caps")||{}).innerText.includes("运行：running")', 15000, 'auto reconnect running readback');
-            await waitEval('[...document.querySelectorAll(".aipi-node")].some(x=>x.innerText.includes("板载在线"))', 8000, 'auto reconnect LED online');
-            console.log('PASS UI auto reconnect: 设备重启后自动重连并回读 VALID/running');
+            // 真机：支持 program.reload 则免重启生效；旧固件自动回退 reboot + 自动重连。两条路都等回读。
+            await waitEval('(document.querySelector(".aipi-caps")||{}).innerText && /slot \\d+ · (VALID|PENDING)/.test((document.querySelector(".aipi-caps")||{}).innerText || "")', 45000, 'hot reload or auto reconnect slot readback');
+            await waitEval('(document.querySelector(".aipi-caps")||{}).innerText && (document.querySelector(".aipi-caps")||{}).innerText.includes("运行：running")', 15000, 'hot reload or auto reconnect running readback');
+            await waitEval('[...document.querySelectorAll(".aipi-node")].some(x=>x.innerText.includes("板载在线"))', 8000, 'hot reload or auto reconnect LED online');
+            const outcome = { elapsedMs: Date.now() - tPush, toast: await ev('(document.querySelector(".aipi-toast")||{}).innerText||""') };
+            console.log('PUSH_OUTCOME ' + JSON.stringify(outcome));
+            if (process.argv.includes('--expect-hot') && outcome.elapsedMs > 3000) {
+                throw new Error('expected hot reload <3000ms, took ' + outcome.elapsedMs + 'ms: ' + outcome.toast);
+            }
+            console.log(outcome.elapsedMs <= 3000
+                ? 'PASS UI hot reload: 免重启生效并回读 VALID/running'
+                : 'PASS UI auto reconnect: 设备重启后自动重连并回读 VALID/running');
         } else {
             await sleep(600);
             const c3 = await ev('(() => { const b=[...document.querySelectorAll("button")].find(x=>(x.innerText||"").includes("连接设备")); if(!b) return "missing"; b.click(); return "clicked"; })()');

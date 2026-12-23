@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+### 新增
+
+- 官方固件 `program.reload` 免复位热加载适配：下发在 `activate` 后先尝试 `reload` 并回读确认，真机点击→生效 309ms；旧固件回 `UNSUPPORTED_OP` 自动回退 `device.reboot` + 自动重连。`onboard-led-test --real --expect-hot` 覆盖。
+
 ### 修复
 
 - B-03 工具栏重叠：顶部工具栏改为三段式 Grid；工程名在窄窗口/长标题下在中间列内省略，不再覆盖保存路径或右侧控件；恢复工程、缩窄窗口以及拖宽对话栏时均重新约束布局。

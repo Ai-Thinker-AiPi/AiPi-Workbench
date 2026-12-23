@@ -224,6 +224,11 @@ class W2DeviceHost {
         return this._request('reboot', 'device.reboot');
     }
 
+    async reload() {
+        // 官方新协议：program.reload；旧固件回 UNSUPPORTED_OP，调用方回退到 activate + reboot。
+        return this._request('reload', 'program.reload');
+    }
+
     // 可选扩展：正式 host-control 目前不含 cap.invoke；设备返回 UNSUPPORTED_OP 时按失败处理。
     async invoke(params) {
         return this._request('invoke', 'cap.invoke', params);

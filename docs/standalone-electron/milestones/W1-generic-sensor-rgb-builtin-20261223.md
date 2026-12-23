@@ -8,7 +8,7 @@
   - `condition`: `anyOf`（组间 OR）→ `allOf`（组内 AND）→ 叶子（`not`、`cmp`、`value`、传感器字段 `uart/cap/arg`）；也支持 `op` 树；
   - `then:[{target:'builtin:onboard-rgb', action:'led.set', args:{on,color}}]`；
   - 多条规则（最多 8 条）按列表顺序评估，**最后一条命中生效**；无命中保持上一帧。
-- 工作台不提供手动灯控；设备 RGB 页/控制中心灯条开关只置灰（无文字）。原 AHT20 单阈值/低高温色编译路径保留为 legacy fixture 回归，不再作为 UI 主路径。
+- 工作台不提供手动灯控；设备 RGB 页/控制中心灯条开关禁用态 V2：整页/灯条磁贴降对比并保留约 20% 原色 + 主题蓝居中横幅“逻辑控制中，此功能禁用”；CC 点按灯条磁贴显示横幅 2s。原 AHT20 单阈值/低高温色编译路径保留为 legacy fixture 回归，不再作为 UI 主路径。
 
 ## 编译器
 
@@ -50,7 +50,7 @@
 ## 固件配套（产品仓 `feat/ddcp-read-routing`）
 
 - `axk_pr_cap_adapter` 去掉 AHT20/RD03 名称白名单：任意 READY CH 槽按 `plugin_id` + manifest `(cap,arg)` + value_valid 读缓存；未命中返回 CAP_FAIL；
-- 设备 RGB 页：加半透明灰遮罩（无文字、不可点击、不挡滑出），轮盘/亮度/电源开关回调与 `axk_home_rgb_apply_now`/led worker/wake 补色全部门控；控制中心灯条磁贴置灰且点击直接忽略；其它 CC 项不变；
+- 设备 RGB 页：V2 快照调色层（不可点击、不挡滑出；保留 20% 原色 + contrast 58% / brightness 80%）+ 主题蓝横幅；轮盘/亮度/电源/快捷色与 `axk_home_rgb_apply_now`/led worker/wake 补色全部门控；控制中心灯条磁贴快照（20/56/83）+ 小锁，点按弹横幅 2s；其它 CC 项不变；
 - `axk_led_cap_workbench_authority()` 默认 1（工作台模式）；预留 `set_workbench_authority(0)`：本地模式时 VM `led.fill/power` 返回成功但不写灯，设备 UI 的灰遮罩/颜色与回调恢复（供作者后续模式开关接入）；
 - 真机 OTA 成功；`radar-rgb-real` + `rgb-rules-ui-real` PASS。
 

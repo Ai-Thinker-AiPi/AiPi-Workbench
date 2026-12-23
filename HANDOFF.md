@@ -30,7 +30,7 @@
    - 主机 6 路 UART 的可视化占用/连线；`已接 N / 6`、逻辑面板自动推断的规则。
    - 属性面板（作者、能力、可上报事件/参数、价格/购买链接、移除）。
    - 「预览 / 代码」切换；代码视图是工程 JSON（`version, host, channels, rules` 等）。
-- **真机链路（2026-12-22 起；2026-12-23 加免复位热加载 + 设备回读 + 任意传感器→内置 RGB）**：官方固件 COM17 → `host-control` 回读 `program.info/run.status`；板载 RGB 为 Hub 内置能力，规则 `任意传感器/tick → 内置 RGB`（条件 AND/OR/NOT、多规则后匹配覆盖）编译 `.run` → 一键下发。新固件支持 `program.reload`（真机 309ms 免重启生效）；旧固件自动回退 `device.reboot` + 自动重连。连接后按 `capability.report` 的 plugin.name/display 自动把 CH2 雷达、CH3 AHT20 放上画布并显示在线，`state.report` 显示实时温度/湿度/距离。**设备 RGB 页/控制中心灯条开关当前只置灰（无文字）**；后续作者模式开关切换工作台/本地模式（`axk_led_cap_workbench_authority` 预留）。演示工程：`demo-projects/aht20-rgb.aipi`（两条温度阈值规则）、`radar-rgb.aipi`（有人+距离 AND/OR）、`onboard-rgb.aipi`（内置 tick）。W1 AHT20→Power CH1 样例仍仅离线编译（编译器未切 CMP，执行器 CALL 未接）。
+- **真机链路（2026-12-22 起；2026-12-23 加免复位热加载 + 设备回读 + 任意传感器→内置 RGB）**：官方固件 COM17 → `host-control` 回读 `program.info/run.status`；板载 RGB 为 Hub 内置能力，规则 `任意传感器/tick → 内置 RGB`（条件 AND/OR/NOT、多规则后匹配覆盖）编译 `.run` → 一键下发。新固件支持 `program.reload`（真机 309ms 免重启生效）；旧固件自动回退 `device.reboot` + 自动重连。连接后按 `capability.report` 的 plugin.name/display 自动把 CH2 雷达、CH3 AHT20 放上画布并显示在线，`state.report` 显示实时温度/湿度/距离。**设备 RGB 页/控制中心灯条开关为 V2 禁用态：快照降对比（保留 20% 原色）+ 主题蓝横幅“逻辑控制中，此功能禁用”；CC 灯条磁贴带锁，点按弹横幅 2s**；后续作者模式开关切换工作台/本地模式（`axk_led_cap_workbench_authority` 预留）。演示工程：`demo-projects/aht20-rgb.aipi`（两条温度阈值规则）、`radar-rgb.aipi`（有人+距离 AND/OR）、`onboard-rgb.aipi`（内置 tick）。W1 AHT20→Power CH1 样例仍仅离线编译（编译器未切 CMP，执行器 CALL 未接）。
    - 「固化为规则」把自动推断的规则变成可编辑规则卡；规则支持条件/动作、复制/删除等（详见 `lib/client.js` 原始实现与 `docs/report`）。
 
 2. **工程文件与桌面数据生命周期（S2）**

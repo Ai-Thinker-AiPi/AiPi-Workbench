@@ -100,7 +100,7 @@ S1–S3 每个里程碑都经过独立 Tester + Reviewer 双 PASS；详见 PLAN 
 - **工程文件与数据生命周期**：原生 Electron 主进程完成 `.aipi` 打开/保存（只允许覆盖经对话框/会话授权过的路径）、`userData/autosave.aipi` 自动保存草稿（跨随机端口/重启恢复）、`session.json` 文件绑定与规范指纹（dirty 按最近显式保存/打开比较，不含自动适应的 view）、最近文件下拉、保存路径显示、未保存关闭确认、窗口大小/位置记忆、单实例锁、权限默认拒绝。
 - **独立 AI 对话面板**（替换 DSH 会话占位）：自有欢迎区、消息气泡、新对话/会话切换、Provider 设置（默认 DeepSeek `https://api.deepseek.com` / `deepseek-chat`，可填任意 OpenAI 兼容 baseURL/model/apiKey）、无 Key 引导、错误重试（401/429/网络/超时）、非流式主进程请求。对话历史与设置只落本机 userData。
 - **官方固件真机链路（2026-12-22 起；2026-12-23 加免复位热加载）**：连接 COM17 后按正式 host-control 回读 `program.info` / `run.status`；`下发到设备` 可编译并安装。固件支持 `program.reload` 时下发后免重启立即生效（真机 309ms）；旧固件回 `UNSUPPORTED_OP` 时自动回退 `device.reboot` + 自动重连。
-  - **板载 RGB = Hub 默认内置能力（2026-12-23 起）**：不在左侧插件库、不占 UART/Type-C、无连线/不可删除；Hub 内固定显示「板载 RGB · 内置」。只作为规则目标参与交互，**工作台无手动灯控**。设备原 RGB 页/控制中心灯条开关仅置灰（无文案）；后续作者模式开关切换工作台/本地轮盘。
+- **板载 RGB = Hub 默认内置能力（2026-12-23 起）**：不在左侧插件库、不占 UART/Type-C、无连线/不可删除；Hub 内固定显示「板载 RGB · 内置」。只作为规则目标参与交互，**工作台无手动灯控**。设备原 RGB 页/控制中心灯条开关禁用态 V2：整页/磁贴降对比并保留约 20% 原色 + 主题蓝居中横幅“逻辑控制中，此功能禁用”；CC 点按灯条磁贴显示横幅；后续作者模式开关切换工作台/本地轮盘。
   - **设备回读 / 实时值（2026-12-23）**：连接后按官方 `capability.report` 的 plugin.name + display 自动把实际插入的 CH 插件放上画布并对齐 UART（实测 CH2 雷达→UART2、CH3 AHT20→UART3），节点显示在线；`state.report` 显示实时温度/湿度/距离。
   - **任意传感器 → 板载 RGB（2026-12-23）**：通用规则 `source(sensor/tick) + 条件(AND/OR/NOT, 任意传感器字段) + led.set(内置 RGB)`；多条规则按列表顺序，后匹配覆盖。编辑器提供条件组（组内且、组间或、单条非）。`compile-rgb-rules` 把条件编译成 CMP+JZT/JMP 短路分支，arg>0 字段用 `LOAD arg + COMPUTE` 读取，不新增 VM 操作码。演示：`aht20-rgb.aipi`（温度两条阈值规则）、`radar-rgb.aipi`（有人+距离 AND/OR）、`onboard-rgb.aipi`（内置 tick）。
   - W1 阈值样例（AHT20→Power CH1）仍只用于离线编译展示：编译器仍用本地 gt30 helper，尚未切 CMP；Power/CH 执行器 CALL 也尚未接入 VM。

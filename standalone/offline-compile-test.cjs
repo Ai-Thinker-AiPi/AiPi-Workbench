@@ -104,7 +104,7 @@ const ledBadTrigger = JSON.parse(JSON.stringify(ledProject));
 ledBadTrigger.logic.rules[0].event = 'temp_change';
 r = compileOffline({ project: ledBadTrigger });
 assert.equal(r.ok, false);
-assert.equal(r.error.code, 'UNSUPPORTED_TRIGGER');
+assert.equal(r.error.code, 'TEMP_LED_SENSOR_REQUIRED');
 
 const ledNoRule = JSON.parse(JSON.stringify(ledProject));
 ledNoRule.logic.rules = [];

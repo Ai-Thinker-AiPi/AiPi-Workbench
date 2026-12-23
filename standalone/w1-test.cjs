@@ -162,7 +162,7 @@ test('AC-W1-04 编码器拒绝超限/非法字节能产生合法 .run 的输入'
     const caps33 = Array.from({ length: 33 }, (_, i) => [1, i, 'c' + i]);
     expectCode(() => encodeRunfile({ version: 2, code: [[0, 0, 0]], caps: caps33 }), 'CAP_COUNT_INVALID');
 
-    expectCode(() => encodeRunfile({ version: 2, code: [[9, 0, 0]], caps: [] }), 'OPCODE_INVALID');
+    expectCode(() => encodeRunfile({ version: 2, code: [[10, 0, 0]], caps: [] }), 'OPCODE_INVALID');
     expectCode(() => encodeRunfile({ version: 2, code: [[2, 0, 0]], caps: [] }), 'CAP_INDEX_OUT_OF_RANGE');
     expectCode(() => encodeRunfile({ version: 2, code: [[7, 0, 99]], caps: [] }), 'JUMP_TARGET_OUT_OF_RANGE');
     expectCode(() => encodeRunfile({ version: 2, code: [[7, 0, -1]], caps: [] }), 'JUMP_TARGET_OUT_OF_RANGE');

@@ -31,6 +31,7 @@ class W2DeviceHost {
         this.lastInfo = null;
         this.lastStatus = null;
         this.lastReports = new Map();
+        this.lastStates = new Map();
         this.lastError = '';
     }
 
@@ -171,13 +172,39 @@ class W2DeviceHost {
         const online = this.isConnected();
         for (const [source, v] of view) {
             const list = Array.isArray(v.report && v.report.caps) ? v.report.caps : [];
-            sources[source] = { online, reportId: v.reportId, bytes: v.bytes, count: list.length };
+            const plugin = (v.report && v.report.plugin && typeof v.report.plugin === 'object') ? v.report.plugin : null;
+            const display = (v.report && v.report.display && typeof v.report.display === 'object') ? v.report.display : null;
+            sources[source] = { online, reportId: v.reportId, bytes: v.bytes, count: list.length, plugin, display };
             for (const cap of list) {
                 if (!cap || typeof cap !== 'object') continue;
                 caps.push({ ...cap, source, online });
             }
         }
         return { ok: true, connected: online, sources, caps };
+    }
+
+    /** 当前已收到的 state.report（CH1..CH6 动态值），不发起请求。 */
+    states() {
+        const view = this.client ? this.client.stateReports.reports : this.lastStates;
+        const reports = {};
+        for (const [source, v] of view) reports[source] = v.report;
+        return { ok: true, connected: this.isConnected(), reports };
+    }
+
+    /** 发 state.request 并等 CH1..CH6 报告到齐（旧固件不支持时 ok:false，可忽略）。 */
+    async requestStates(options = {}) {
+        if (!this.client) return { ok: false, step: 'states', error: '未连接设备（先 w2.connect）' };
+        const r = await this._request('states', 'state.request', {}, options.timeoutMs || 1500);
+        if (!r.ok) return r;
+        const wanted = ['CH1', 'CH2', 'CH3', 'CH4', 'CH5', 'CH6'];
+        const deadline = Date.now() + (Number(options.timeoutMs) || 1500);
+        while (Date.now() < deadline) {
+            const reps = this.client && this.client.stateReports.reports;
+            if (reps && wanted.every((s) => reps.has(s))) break;
+            await sleep(50);
+        }
+        if (this.client) this.lastStates = new Map(this.client.stateReports.reports);
+        return { ok: true, response: r.response, ...this.states() };
     }
 
     _fail(step, error) {

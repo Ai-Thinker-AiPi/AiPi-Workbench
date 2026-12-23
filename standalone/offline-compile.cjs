@@ -12,6 +12,7 @@
  */
 const { compileProject, CompileError } = require('./compiler/compile-project.cjs');
 const { compileLedProject, buildLedPlan, LED_COLORS } = require('./compiler/compile-led.cjs');
+const { compileTempLedProject, buildTempLedPlan } = require('./compiler/compile-temp-led.cjs');
 
 const W1_DEFAULTS = Object.freeze({
     thresholdRaw: 3000,
@@ -96,7 +97,35 @@ function compileOffline(payload) {
             const target = nodes.filter((n) => n && String(n.uart) === String(t.uart))[0];
             return t.action === 'led.set' || (target && target.pluginId === 'axk-ws2812');
         }));
+        // 温控 RGB：1 条 temp_change → led.set（axk-temp → axk-ws2812），走 AHT20 温度 + CMP 编译器。
+        const tempLedRule = rules.length === 1 && !!(rules[0] && Array.isArray(rules[0].then) && rules[0].then.length === 1 &&
+            (() => {
+                const r = rules[0];
+                const t = r.then[0];
+                const dst = nodes.filter((n) => n && String(n.uart) === String(t.uart))[0];
+                return dst && dst.pluginId === 'axk-ws2812' && t.action === 'led.set' && r.event === 'temp_change';
+            })());
         const ledExplicit = !!(p.plan && p.plan.mode === 'onboard-led');
+        const tempExplicit = !!(p.plan && p.plan.mode === 'temp-led');
+        if (tempExplicit || (!ledExplicit && !(p.plan && typeof p.plan === 'object') && tempLedRule)) {
+            const plan = tempExplicit ? p.plan : buildTempLedPlan(project, {
+                thresholdRaw: p.thresholdRaw, periodMs: p.periodMs, lowColor: p.lowColor,
+            });
+            const result = compileTempLedProject(project, plan);
+            const bytes = result.bytes;
+            return {
+                ok: true,
+                plan,
+                run: {
+                    hex: bytes.toString('hex').toUpperCase(),
+                    base64: bytes.toString('base64'),
+                    length: bytes.length,
+                    crc32: result.sidecar.file_crc32,
+                    sha256: result.sidecar.sha256,
+                    sidecar: result.sidecar,
+                },
+            };
+        }
         const w1Explicit = !!(p.plan && typeof p.plan === 'object' && p.plan.mode !== 'onboard-led');
         const ledMode = ledExplicit || (!w1Explicit && (ruleTargetsLed || (rules.length === 0 && ledNode)));
         if (ledMode) {
@@ -141,4 +170,4 @@ function compileOffline(payload) {
     }
 }
 
-module.exports = { compileOffline, buildW1Plan, buildLedPlan, LED_COLORS, W1_DEFAULTS };
+module.exports = { compileOffline, buildW1Plan, buildLedPlan, buildTempLedPlan, LED_COLORS, W1_DEFAULTS };

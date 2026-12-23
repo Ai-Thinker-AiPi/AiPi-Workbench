@@ -85,6 +85,9 @@ npm run build:installer   # 需要 Inno Setup 6；先 npm run build:dist；或 n
 | `npm run test:s3` | S3 独立 AI 对话（本地 mock OpenAI 兼容 provider；错误/重试/会话/重启） | 57 PASS |
 | `npm run test:s4` | S4 打包产物验收（需先 `build:dist`） | 30 PASS |
 | `node onboard-led-test.cjs` / `--real`（可加 `--expect-hot`） | 板载 RGB：打开演示工程 → 改色 → 连接在线 → 一键下发 → 回读（mock / 真机 COM17） | PASS |
+| `node temp-led-test.cjs` | AHT20 温度 → 板载 RGB 灯（CMP）编译器：阈值/高低温色/off/错误路径 | 20 PASS |
+| `node aht20-rgb-ui-test.cjs` | 真机 UI：自动回读 CH2 雷达/CH3 AHT20 → 画布接入 → 温控 RGB 下发 → 改阈值再热加载 | PASS |
+| `node device-readback-ui-test.cjs` | 真机 UI：连接后自动上画布（雷达 UART2 / AHT20 UART3）+ 实时温度/距离回读 | PASS |
 
 测试证据在 `docs/standalone-electron/milestones/`（每里程碑 `S*-evidence.md`、独立 `S*-test.md`、`S*-review.md`；B-03 修复见 `B03-toolbar-overlap.md`、`B03-test.md`、`B03-review.md`；证据输出 `milestones/evidence/`）。
 S1–S3 每个里程碑都经过独立 Tester + Reviewer 双 PASS；详见 PLAN §9。根 `node scripts/check.mjs`（旧 DSH 插件的静态检查）目前仍通过。
@@ -97,8 +100,10 @@ S1–S3 每个里程碑都经过独立 Tester + Reviewer 双 PASS；详见 PLAN 
 - **独立 AI 对话面板**（替换 DSH 会话占位）：自有欢迎区、消息气泡、新对话/会话切换、Provider 设置（默认 DeepSeek `https://api.deepseek.com` / `deepseek-chat`，可填任意 OpenAI 兼容 baseURL/model/apiKey）、无 Key 引导、错误重试（401/429/网络/超时）、非流式主进程请求。对话历史与设置只落本机 userData。
 - **官方固件真机链路（2026-12-22 起；2026-12-23 加免复位热加载）**：连接 COM17 后按正式 host-control 回读 `program.info` / `run.status`；`下发到设备` 可编译并安装。固件支持 `program.reload` 时下发后免重启立即生效（真机 309ms）；旧固件回 `UNSUPPORTED_OP` 时自动回退 `device.reboot` + 自动重连。
   - **板载 RGB 灯**（`axk-ws2812`，`led.power/led.fill` 本地能力，**不是 DDCP**）：画布「周期触发 → 设置板载灯」可改色/开关，连接后节点显示“板载在线”，一键下发后真机变色。演示工程：`demo-projects/onboard-rgb.aipi`。
-  - W1 阈值样例仍只用于离线编译展示：官方固件无通用比较，且 DDCP 的 AHT20/Power 能力尚未接入 program runtime，不能真机运行。
-  - DDCP 插件发现/状态/控制尚未实现（待作者仓库 Issue #4 确认协议扩展）；画布其它节点仍为设计/仿真用途。
+  - **设备回读 / 实时值（2026-12-23）**：连接后按官方 `capability.report` 的 plugin.name + display 自动把实际插入的 CH 插件放上画布并对齐 UART（实测 CH2 雷达→UART2、CH3 AHT20→UART3），节点显示在线；`state.report` 显示实时温度/湿度/距离。
+  - **AHT20 温度 → 板载 RGB 灯（2026-12-23）**：演示工程 `demo-projects/aht20-rgb.aipi`；`temp_change → led.set`，温度 raw 高于阈值显示规则高温色，否则显示低温色（默认蓝，可改 off）；阈值在「温控 RGB 参数」里改。编译用 `CMP`，固件把 AHT20 READ 路由到 CH DDCP 缓存。真机 3300/3000 阈值冷/热分支热加载 PASS（runs 正常、faults=0）。
+  - W1 阈值样例（AHT20→Power CH1）仍只用于离线编译展示：编译器仍用本地 gt30 helper，尚未切 CMP；Power/CH 执行器 CALL 也尚未接入 VM。
+  - DDCP 插件画布在线/实时值目前覆盖 AHT20 温湿度与 RD03 雷达；Power 板 cap.invoke 与其他插件还没接 UI 操作。
 - 非目标：不做 AI 自动改画布/工具编排/RAG；不改 AiPi-OS。
 
 ## 数据位置与隐私

@@ -26,6 +26,7 @@ contextBridge.exposeInMainWorld('aipiDesktop', Object.freeze({
     reboot: () => ipcRenderer.invoke('aipi-workbench:w2-reboot'),
     reload: () => ipcRenderer.invoke('aipi-workbench:w2-reload'),
         report: (options) => ipcRenderer.invoke('aipi-workbench:w2-report', options || {}),
+        states: (options) => ipcRenderer.invoke('aipi-workbench:w2-states', options || {}),
         invoke: (params) => ipcRenderer.invoke('aipi-workbench:w2-invoke', params || {}),
         capabilities: () => ipcRenderer.invoke('aipi-workbench:w2-capabilities'),
     }),

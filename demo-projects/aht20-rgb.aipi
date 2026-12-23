@@ -1,0 +1,75 @@
+{
+  "format": "aipi-workbench-project",
+  "version": 1,
+  "savedAt": "2026-12-23T11:00:00.000Z",
+  "meta": {
+    "name": "AHT20 温度 → 板载 RGB 灯（高温红 / 低温蓝）"
+  },
+  "host": {
+    "id": "aipi-hub",
+    "uarts": 6
+  },
+  "nodes": [
+    {
+      "uid": "n0",
+      "pluginId": "aipi-hub",
+      "x": 420,
+      "y": 180,
+      "rot": 0,
+      "uart": null,
+      "side": "right"
+    },
+    {
+      "uid": "n1",
+      "pluginId": "axk-temp",
+      "x": 120,
+      "y": 190,
+      "rot": 0,
+      "uart": 3,
+      "side": "right"
+    },
+    {
+      "uid": "n2",
+      "pluginId": "axk-ws2812",
+      "x": 640,
+      "y": 380,
+      "rot": 0,
+      "uart": 1,
+      "side": "right"
+    }
+  ],
+  "view": {
+    "mode": "preview",
+    "leftWidth": 232,
+    "chatWidth": 620,
+    "chatHidden": true
+  },
+  "logic": {
+    "rules": [
+      {
+        "id": "r1",
+        "uart": 3,
+        "event": "temp_change",
+        "then": [
+          {
+            "uart": 1,
+            "action": "led.set",
+            "args": {
+              "on": true,
+              "color": "red"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "offline": {
+    "version": 1,
+    "thresholdRaw": 3300,
+    "lowColor": "blue",
+    "periodMs": 1000
+  },
+  "device": {
+    "connected": false
+  }
+}

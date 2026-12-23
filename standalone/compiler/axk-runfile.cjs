@@ -14,7 +14,7 @@ const AXK_PROG_CAP_MAX = 32;
 const AXK_RUNFILE_MAX = 4096;
 const AXK_CAP_NAME_LEN = 24;
 const AXK_VAR_MAX = 32;
-const AXK_OP_LIMIT = 9;
+const AXK_OP_LIMIT = 10;
 
 class CompileError extends Error {
     constructor(code, message, detail) {
@@ -152,6 +152,12 @@ function validateProgram(program) {
         } else if (op === 7 || op === 8) {
             if (arg < 0 || arg >= program.code.length) {
                 throw new CompileError('JUMP_TARGET_OUT_OF_RANGE', 'code[' + i + '] 的跳转目标越界', { arg });
+            }
+        } else if (op === 9) {
+            // AXK_OP_CMP：a 必须为 0；arg = 比较方式 0..5（EQ/NE/LT/LE/GT/GE）
+            if (a !== 0) throw new CompileError('OPERAND_INVALID', 'code[' + i + '] 的 CMP a 必须为 0', { a });
+            if (arg < 0 || arg > 5) {
+                throw new CompileError('CMP_MODE_INVALID', 'code[' + i + '] 的 CMP 比较方式必须是 0..5', { arg });
             }
         }
     }

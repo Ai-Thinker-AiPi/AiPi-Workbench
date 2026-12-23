@@ -7,6 +7,8 @@
 ### 新增
 
 - 官方固件 `program.reload` 免复位热加载适配：下发在 `activate` 后先尝试 `reload` 并回读确认，真机点击→生效 309ms；旧固件回 `UNSUPPORTED_OP` 自动回退 `device.reboot` + 自动重连。`onboard-led-test --real --expect-hot` 覆盖。
+- 设备回读：连接后按 `capability.report` 的 CH1..CH6 plugin.name/display 自动把实际插入模块放上画布并对齐 UART（真机 CH2 雷达→UART2、CH3 AHT20→UART3），节点显示在线；`state.report` 显示实时温度/湿度/距离（固件侧修复 CH state.report 截断 bug）。
+- AHT20 温度 → 板载 RGB 温控：`temp_change → led.set`，阈值 raw、高温色（规则 args.color）、低温色（offline.lowColor/off）可调；新 `compile-temp-led` 用 `CMP`（opcode 0x09）编译双分支；演示工程 `demo-projects/aht20-rgb.aipi`。固件把 VM READ 路由到 CH DDCP 缓存（不阻塞 VM 任务）。
 
 ### 修复
 
@@ -15,6 +17,7 @@
 ### 测试
 
 - `test:s2` 从 80 项扩至 86 项，新增 1180 / 1024 宽工程名与保存路径、右侧控件的可见矩形几何断言；移除首次保存读取的异步写入竞态误报。最新回归：`smoke` 28、`s2` 86、`s3` 57、`s4` 29 PASS，根检查通过。
+- 新增 `temp-led-test`（20 项）、真机 `device-readback-ui-test`、`aht20-rgb-ui-test`；`onboard-led-test` mock/真机（热加载）、`s2` 86、`s3` 57、`s4` 30、根检查通过。
 
 ## [0.1.0] - 2026-12-17（交接基线）
 

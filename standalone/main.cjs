@@ -383,6 +383,7 @@ function registerIpc() {
     ipcMain.handle('aipi-workbench:w2-reboot', async () => w2Host.reboot());
     ipcMain.handle('aipi-workbench:w2-reload', async () => w2Host.reload());
     ipcMain.handle('aipi-workbench:w2-report', async (_event, p) => w2Host.report(p || {}));
+    ipcMain.handle('aipi-workbench:w2-states', async (_event, p) => w2Host.requestStates(p || {}));
     ipcMain.handle('aipi-workbench:w2-invoke', async (_event, p) => w2Host.invoke(p || {}));
     ipcMain.handle('aipi-workbench:w2-capabilities', async () => w2Host.capabilities());
 }

@@ -30,7 +30,7 @@
    - 主机 6 路 UART 的可视化占用/连线；`已接 N / 6`、逻辑面板自动推断的规则。
    - 属性面板（作者、能力、可上报事件/参数、价格/购买链接、移除）。
    - 「预览 / 代码」切换；代码视图是工程 JSON（`version, host, channels, rules` 等）。
-   - **真机链路（2026-12-22 起；2026-12-23 加免复位热加载）**：官方固件 COM17 → `host-control` 回读 `program.info/run.status`；板载 RGB 灯（`axk-ws2812`，本地能力、非 DDCP）支持画布规则改色/开关 → 编译 `.run` → 一键下发。新固件支持 `program.reload`（真机 309ms 免重启生效）；旧固件自动回退 `device.reboot` + 自动重连。演示工程：`demo-projects/onboard-rgb.aipi`。DDCP 插件发现/状态/控制仍未实现（见作者仓库 Issue #4）；W1 阈值样例仅离线编译，官方固件不能运行。
+   - **真机链路（2026-12-22 起；2026-12-23 加免复位热加载 + 设备回读 + AHT20 温控 RGB）**：官方固件 COM17 → `host-control` 回读 `program.info/run.status`；板载 RGB 灯（`axk-ws2812`，本地能力、非 DDCP）支持画布规则改色/开关 → 编译 `.run` → 一键下发。新固件支持 `program.reload`（真机 309ms 免重启生效）；旧固件自动回退 `device.reboot` + 自动重连。连接后按 `capability.report` 的 plugin.name/display 自动把 CH2 雷达、CH3 AHT20 放上画布并显示在线，`state.report` 显示实时温度/湿度/距离。演示工程：`demo-projects/onboard-rgb.aipi`、`demo-projects/aht20-rgb.aipi`（AHT20 温度 CMP 控制板载 RGB 高/低温色；固件 READ 路由到 CH 缓存）。W1 AHT20→Power CH1 样例仍仅离线编译（编译器未切 CMP，执行器 CALL 未接）。
    - 「固化为规则」把自动推断的规则变成可编辑规则卡；规则支持条件/动作、复制/删除等（详见 `lib/client.js` 原始实现与 `docs/report`）。
 
 2. **工程文件与桌面数据生命周期（S2）**
@@ -141,7 +141,7 @@ node ..\scripts\check.mjs   # 旧 DSH 插件静态检查（目前仍通过）
 - **普通桌面真实流程未完整走查**：默认 `%APPDATA%`、原生 `.aipi` 保存/打开对话框、关闭确认框的真人点击、开始菜单/桌面快捷方式、卸载器；本机仅在隔离 userData + 运行期 dialog 桩/会话授权路径下验过。
 - **真实 DeepSeek/第三方 provider 未验证**（本机无 API Key，只测了本地 mock HTTP：请求格式/错误 401/429/网络/超时/重试/历史）。API Key 明文存本地 userData、无 OS 密钥链；`getSettings()` 会把 Key 返回渲染层填表单。
 - 安装包/exe 未做代码签名（SmartScreen 会提示）；仅便携目录+Inno 安装器，无自动更新/多架构（只 Windows x64）。
-- **工具栏「连接设备 / 下发到设备」已接真实官方固件链路，新固件支持 `program.reload` 免复位热加载（旧固件自动回退 reboot）；当前只有板载 RGB 本地能力可一键编译下发**；W1 阈值样例不能真机运行；DDCP 插件发现/控制尚未实现（Issue #4）；`/aipi-workbench/agent/poll` 仍恒空，没有 Agent 执行通道。
+- **工具栏「连接设备 / 下发到设备」已接真实官方固件链路，新固件支持 `program.reload` 免复位热加载（旧固件自动回退 reboot）；真机一键编译下发覆盖板载 RGB 与 AHT20 温度→板载 RGB 温控**；连接后可回读 CH2 雷达/CH3 AHT20 并在画布显示在线与实时值；W1 阈值样例（AHT20→Power CH1）仍不能真机运行；DDCP 执行器/其他插件控制未接（Issue #4）；`/aipi-workbench/agent/poll` 仍恒空，没有 Agent 执行通道。
 - 旧 DSH 插件源码/文档只保留 legacy；不要把 `docs/PUBLISH.md` 的旧 DSH 发布流程当独立应用发布路径。
 
 **已知非阻塞缺陷/技术债（来自 S2/S3/S4 评审，生产前建议处理）**：

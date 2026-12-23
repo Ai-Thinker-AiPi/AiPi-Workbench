@@ -179,9 +179,10 @@ class ReportAssembler {
     }
 
     feed(msg) {
-        if (!msg || msg.event !== 'capability.report') return false;
+        if (!msg || (msg.event !== 'capability.report' && msg.event !== 'state.report')) return false;
         const d = msg.data;
-        if (!d || d.type !== 'axk.cap.report' || d.ver !== 1) return false;
+        const wantType = msg.event === 'state.report' ? 'axk.state.report' : 'axk.cap.report';
+        if (!d || d.type !== wantType || d.ver !== 1) return false;
         const seq = Number(d.seq);
         const total = Number(d.total);
         const offset = Number(d.offset);
@@ -253,6 +254,7 @@ class W2Client {
         this.eventWaiters = [];
         this.events = [];
         this.reports = new ReportAssembler();
+        this.stateReports = new ReportAssembler();
     }
 
     handleIncoming(chunk) {
@@ -268,6 +270,7 @@ class W2Client {
             this.events.push(msg);
             if (msg.event) {
                 if (msg.event === 'capability.report') this.reports.feed(msg);
+                else if (msg.event === 'state.report') this.stateReports.feed(msg);
                 this._resolveWaiter(msg);
             } else if (Object.prototype.hasOwnProperty.call(msg, 'id')) {
                 const p = this.pending.get(msg.id);

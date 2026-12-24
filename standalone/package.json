@@ -14,6 +14,11 @@
     "test:smoke": "node smoke-test.cjs",
     "test:s2": "node s2-test.cjs",
     "test:s3": "node s3-test.cjs",
+    "test:w1": "node w1-test.cjs",
+    "test:w2-protocol": "node w2-protocol-test.cjs",
+    "test:offline-compile": "node offline-compile-test.cjs",
+    "test:w2-host": "node w2-device-host-test.cjs",
+    "test:w2-ipc": "node w2-ipc-test.cjs",
     "build:dist": "node build-dist.cjs",
     "build:installer": "node build-installer.cjs",
     "build:all": "node build-dist.cjs && node build-installer.cjs",
@@ -29,5 +34,8 @@
   },
   "engines": {
     "node": ">=22.12.0"
+  },
+  "optionalDependencies": {
+    "serialport": "^13.0.0"
   }
 }

@@ -1,0 +1,5 @@
+{
+  "path": "E:\\saierda\\.qa-b03\\project\\qa-b03-independent-acceptance-20261218\\very-long-directory-name-for-toolbar-layout-checking-2026\\智能环境监测工作台.aipi",
+  "name": "智能环境监测工作台.aipi",
+  "fingerprint": "{\"format\":\"aipi-workbench-project\",\"version\":1,\"meta\":{\"name\":\"智能环境监测工作台\"},\"host\":{\"id\":\"aipi-hub\",\"uarts\":6},\"nodes\":[{\"pluginId\":\"aipi-hub\",\"x\":172,\"y\":150,\"rot\":0,\"uart\":null,\"side\":\"right\"},{\"pluginId\":\"axk-radar\",\"x\":16,\"y\":40,\"rot\":0,\"uart\":1,\"side\":\"right\"},{\"pluginId\":\"axk-light\",\"x\":16,\"y\":180,\"rot\":0,\"uart\":2,\"side\":\"right\"},{\"pluginId\":\"axk-wv01-32s\",\"x\":16,\"y\":316,\"rot\":0,\"uart\":3,\"side\":\"right\"}],\"logic\":{\"rules\":[]},\"device\":{\"connected\":false}}"
+}

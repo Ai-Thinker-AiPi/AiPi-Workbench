@@ -1,0 +1,58 @@
+{
+  "format": "aipi-workbench-project",
+  "version": 1,
+  "savedAt": "2026-12-18T15:00:00.000Z",
+  "meta": {
+    "name": "W1 首例：AHT20 温度阈值 → Power CH1"
+  },
+  "host": {
+    "id": "aipi-hub",
+    "uarts": 6
+  },
+  "nodes": [
+    {
+      "uid": "n1",
+      "pluginId": "axk-temp",
+      "x": 120,
+      "y": 160,
+      "rot": 0,
+      "uart": 1,
+      "side": "right"
+    },
+    {
+      "uid": "n2",
+      "pluginId": "axk-light",
+      "x": 530,
+      "y": 160,
+      "rot": 0,
+      "uart": 2,
+      "side": "right"
+    }
+  ],
+  "view": {
+    "mode": "preview",
+    "leftWidth": 232,
+    "chatWidth": 620
+  },
+  "logic": {
+    "rules": [
+      {
+        "id": "r1",
+        "uart": 1,
+        "event": "temp_change",
+        "then": [
+          {
+            "uart": 2,
+            "action": "light.set",
+            "args": {
+              "on": true
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "device": {
+    "connected": false
+  }
+}

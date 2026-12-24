@@ -1,0 +1,95 @@
+{
+  "format": "aipi-workbench-project",
+  "version": 1,
+  "savedAt": "2026-12-23T16:05:00.000Z",
+  "meta": {
+    "name": "任意传感器 → 内置 RGB：雷达有人/距离（含 AND/OR）"
+  },
+  "host": {
+    "id": "aipi-hub",
+    "uarts": 6
+  },
+  "nodes": [
+    {
+      "uid": "n0",
+      "pluginId": "aipi-hub",
+      "x": 420,
+      "y": 180,
+      "rot": 0,
+      "uart": null,
+      "side": "right"
+    },
+    {
+      "uid": "n1",
+      "pluginId": "axk-radar",
+      "x": 120,
+      "y": 250,
+      "rot": 0,
+      "uart": 2,
+      "side": "right",
+      "ddcpPluginId": 4
+    }
+  ],
+  "view": {
+    "mode": "preview",
+    "leftWidth": 232,
+    "chatWidth": 620,
+    "chatHidden": true
+  },
+  "logic": {
+    "rules": [
+      {
+        "id": "r-person",
+        "source": "tick",
+        "event": "tick",
+        "condition": {
+          "anyOf": [
+            { "allOf": [ { "uart": 2, "cap": 1, "arg": 1, "cmp": "eq", "value": 1 } ] }
+          ]
+        },
+        "then": [
+          { "target": "builtin:onboard-rgb", "action": "led.set", "args": { "on": true, "color": "yellow" } }
+        ]
+      },
+      {
+        "id": "r-near",
+        "source": "tick",
+        "event": "tick",
+        "condition": {
+          "anyOf": [
+            {
+              "allOf": [
+                { "uart": 2, "cap": 1, "arg": 1, "cmp": "eq", "value": 1 },
+                { "uart": 2, "cap": 1, "arg": 0, "cmp": "lt", "value": 100 }
+              ]
+            },
+            { "allOf": [ { "uart": 2, "cap": 1, "arg": 0, "cmp": "lt", "value": 60 } ] }
+          ]
+        },
+        "then": [
+          { "target": "builtin:onboard-rgb", "action": "led.set", "args": { "on": true, "color": "red" } }
+        ]
+      },
+      {
+        "id": "r-empty",
+        "source": "tick",
+        "event": "tick",
+        "condition": {
+          "anyOf": [
+            { "allOf": [ { "uart": 2, "cap": 1, "arg": 1, "cmp": "eq", "value": 0 } ] }
+          ]
+        },
+        "then": [
+          { "target": "builtin:onboard-rgb", "action": "led.set", "args": { "on": true, "color": "blue" } }
+        ]
+      }
+    ]
+  },
+  "offline": {
+    "version": 1,
+    "periodMs": 1000
+  },
+  "device": {
+    "connected": false
+  }
+}

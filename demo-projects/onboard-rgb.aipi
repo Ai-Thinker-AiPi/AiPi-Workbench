@@ -1,0 +1,52 @@
+{
+  "format": "aipi-workbench-project",
+  "version": 1,
+  "savedAt": "2026-12-23T16:10:00.000Z",
+  "meta": {
+    "name": "内置 RGB：周期触发（Hub 默认能力）"
+  },
+  "host": {
+    "id": "aipi-hub",
+    "uarts": 6
+  },
+  "nodes": [
+    {
+      "uid": "n0",
+      "pluginId": "aipi-hub",
+      "x": 420,
+      "y": 180,
+      "rot": 0,
+      "uart": null,
+      "side": "right"
+    }
+  ],
+  "view": {
+    "mode": "preview",
+    "leftWidth": 232,
+    "chatWidth": 620,
+    "chatHidden": true
+  },
+  "logic": {
+    "rules": [
+      {
+        "id": "r-cyan",
+        "source": "tick",
+        "event": "tick",
+        "then": [
+          {
+            "target": "builtin:onboard-rgb",
+            "action": "led.set",
+            "args": { "on": true, "color": "cyan" }
+          }
+        ]
+      }
+    ]
+  },
+  "offline": {
+    "version": 1,
+    "periodMs": 1000
+  },
+  "device": {
+    "connected": false
+  }
+}

@@ -8,7 +8,12 @@
     "category": "主机",
     "categoryEn": "Host",
     "icon": "hub",
-    "capability": { "cap": "hub.runtime", "type": "host", "events": [], "params": [] },
+    "capability": {
+      "cap": "hub.runtime",
+      "type": "host",
+      "events": [],
+      "params": []
+    },
     "author": "安信可官方",
     "authorEn": "Ai-Thinker",
     "price": "¥99",
@@ -25,13 +30,41 @@
     "category": "传感器",
     "categoryEn": "Sensor",
     "icon": "radar",
-    "capability": { "cap": "radar.person_detect", "type": "sensor", "events": ["person_enter", "person_leave"], "params": [] },
+    "capability": {
+      "cap": "radar.person_detect",
+      "type": "sensor",
+      "events": [
+        "person_enter",
+        "person_leave"
+      ],
+      "params": []
+    },
     "author": "安信可官方",
     "authorEn": "Ai-Thinker",
     "price": "¥29",
     "model": "AiPi-Radar-24G",
     "description": "24GHz 人体感应，输出靠近/离开事件与距离。",
-    "descriptionEn": "24 GHz presence sensing; emits approach / leave events with distance."
+    "descriptionEn": "24 GHz presence sensing; emits approach / leave events with distance.",
+    "ddcpPluginId": 4,
+    "fields": [
+      {
+        "cap": 1,
+        "arg": 0,
+        "label": "距离",
+        "unit": "cm",
+        "scale": 1,
+        "precision": 0
+      },
+      {
+        "cap": 1,
+        "arg": 1,
+        "label": "有人",
+        "unit": "",
+        "scale": 1,
+        "precision": 0,
+        "bool": true
+      }
+    ]
   },
   {
     "schema": 1,
@@ -42,13 +75,39 @@
     "category": "传感器",
     "categoryEn": "Sensor",
     "icon": "temp",
-    "capability": { "cap": "sensor.read_temp", "type": "sensor", "events": ["temp_change"], "params": [] },
+    "capability": {
+      "cap": "sensor.read_temp",
+      "type": "sensor",
+      "events": [
+        "temp_change"
+      ],
+      "params": []
+    },
     "author": "安信可官方",
     "authorEn": "Ai-Thinker",
     "price": "¥19",
     "model": "AiPi-TH-01",
     "description": "温度 ±0.3℃，湿度 ±3%RH，周期上报。",
-    "descriptionEn": "Temperature ±0.3 °C, humidity ±3 %RH, periodic reporting."
+    "descriptionEn": "Temperature ±0.3 °C, humidity ±3 %RH, periodic reporting.",
+    "ddcpPluginId": 2,
+    "fields": [
+      {
+        "cap": 1,
+        "arg": 0,
+        "label": "温度",
+        "unit": "°C",
+        "scale": 0.01,
+        "precision": 1
+      },
+      {
+        "cap": 1,
+        "arg": 1,
+        "label": "湿度",
+        "unit": "%",
+        "scale": 0.01,
+        "precision": 1
+      }
+    ]
   },
   {
     "schema": 1,
@@ -59,7 +118,14 @@
     "category": "控制类",
     "categoryEn": "Control",
     "icon": "light",
-    "capability": { "cap": "light.set", "type": "actuator", "events": [], "params": ["on"] },
+    "capability": {
+      "cap": "light.set",
+      "type": "actuator",
+      "events": [],
+      "params": [
+        "on"
+      ]
+    },
     "author": "安信可官方",
     "authorEn": "Ai-Thinker",
     "price": "¥25",
@@ -76,7 +142,15 @@
     "category": "控制类",
     "categoryEn": "Control",
     "icon": "relay",
-    "capability": { "cap": "relay.set", "type": "actuator", "events": [], "params": ["ch", "on"] },
+    "capability": {
+      "cap": "relay.set",
+      "type": "actuator",
+      "events": [],
+      "params": [
+        "ch",
+        "on"
+      ]
+    },
     "author": "社区 · 阿树",
     "authorEn": "Community · Ashu",
     "price": "¥59",
@@ -93,7 +167,14 @@
     "category": "控制类",
     "categoryEn": "Control",
     "icon": "screen",
-    "capability": { "cap": "screen.show", "type": "interaction", "events": [], "params": ["text"] },
+    "capability": {
+      "cap": "screen.show",
+      "type": "interaction",
+      "events": [],
+      "params": [
+        "text"
+      ]
+    },
     "author": "社区 · 林",
     "authorEn": "Community · Lin",
     "price": "¥45",
@@ -110,7 +191,14 @@
     "category": "电机类",
     "categoryEn": "Motor",
     "icon": "servo",
-    "capability": { "cap": "servo.set_angle", "type": "actuator", "events": [], "params": ["angle"] },
+    "capability": {
+      "cap": "servo.set_angle",
+      "type": "actuator",
+      "events": [],
+      "params": [
+        "angle"
+      ]
+    },
     "author": "安信可官方",
     "authorEn": "Ai-Thinker",
     "price": "¥22",
@@ -127,7 +215,15 @@
     "category": "电机类",
     "categoryEn": "Motor",
     "icon": "motor",
-    "capability": { "cap": "motor.run", "type": "actuator", "events": [], "params": ["speed", "dir"] },
+    "capability": {
+      "cap": "motor.run",
+      "type": "actuator",
+      "events": [],
+      "params": [
+        "speed",
+        "dir"
+      ]
+    },
     "author": "社区 · 阿树",
     "authorEn": "Community · Ashu",
     "price": "¥35",
@@ -144,7 +240,14 @@
     "category": "AI语音",
     "categoryEn": "Voice",
     "icon": "voice",
-    "capability": { "cap": "speech.ask_llm", "type": "interaction", "events": [], "params": ["prompt"] },
+    "capability": {
+      "cap": "speech.ask_llm",
+      "type": "interaction",
+      "events": [],
+      "params": [
+        "prompt"
+      ]
+    },
     "author": "安信可官方",
     "authorEn": "Ai-Thinker",
     "price": "¥69",

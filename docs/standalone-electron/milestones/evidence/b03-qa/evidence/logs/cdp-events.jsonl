@@ -1,0 +1,113 @@
+{"t":"2026-12-18T01:59:33.023Z","kind":"bridge-start","cdpPort":59203,"bridgePort":59204,"pid":46796}
+{"t":"2026-12-18T02:00:35.990Z","kind":"cdp","method":"Target.attachedToTarget"}
+{"t":"2026-12-18T02:00:36.006Z","kind":"cdp","method":"Runtime.executionContextCreated","sessionId":"7842D79854DD3F7211CFACEED842E87D","summary":{"id":2,"name":"Electron Isolated Context","origin":"://"}}
+{"t":"2026-12-18T02:00:36.007Z","kind":"cdp","method":"Runtime.executionContextCreated","sessionId":"7842D79854DD3F7211CFACEED842E87D","summary":{"id":1,"name":"","origin":"://"}}
+{"t":"2026-12-18T02:00:36.009Z","kind":"cdp","method":"Page.frameStartedNavigating","sessionId":"7842D79854DD3F7211CFACEED842E87D"}
+{"t":"2026-12-18T02:00:36.010Z","kind":"attached","generation":1,"at":"2026-12-18T02:00:36.010Z","targetId":"E886190EBADB2DC9EF07B7220760B162","url":"http://127.0.0.1:54410/?token=[REDACTED]","title":""}
+{"t":"2026-12-18T02:00:36.024Z","kind":"cdp","method":"Runtime.executionContextsCleared","sessionId":"7842D79854DD3F7211CFACEED842E87D","summary":{}}
+{"t":"2026-12-18T02:00:36.025Z","kind":"cdp","method":"Page.frameNavigated","sessionId":"7842D79854DD3F7211CFACEED842E87D","summary":{"url":"http://127.0.0.1:54410/?token=[REDACTED]"}}
+{"t":"2026-12-18T02:00:36.027Z","kind":"cdp","method":"Runtime.executionContextCreated","sessionId":"7842D79854DD3F7211CFACEED842E87D","summary":{"id":3,"name":"","origin":"http://127.0.0.1:54410"}}
+{"t":"2026-12-18T02:00:36.028Z","kind":"cdp","method":"Runtime.executionContextCreated","sessionId":"7842D79854DD3F7211CFACEED842E87D","summary":{"id":4,"name":"Electron Isolated Context","origin":"http://127.0.0.1:54410"}}
+{"t":"2026-12-18T02:00:36.090Z","kind":"cdp","method":"Page.domContentEventFired","sessionId":"7842D79854DD3F7211CFACEED842E87D","summary":{}}
+{"t":"2026-12-18T02:00:36.105Z","kind":"cdp","method":"Page.loadEventFired","sessionId":"7842D79854DD3F7211CFACEED842E87D","summary":{}}
+{"t":"2026-12-18T02:00:36.106Z","kind":"cdp","method":"Page.frameStoppedLoading","sessionId":"7842D79854DD3F7211CFACEED842E87D"}
+{"t":"2026-12-18T02:01:57.471Z","kind":"cdp","method":"Page.frameResized","sessionId":"7842D79854DD3F7211CFACEED842E87D"}
+{"t":"2026-12-18T02:01:57.479Z","kind":"cdp","method":"Page.frameResized","sessionId":"7842D79854DD3F7211CFACEED842E87D"}
+{"t":"2026-12-18T02:01:57.486Z","kind":"cdp","method":"Page.frameResized","sessionId":"7842D79854DD3F7211CFACEED842E87D"}
+{"t":"2026-12-18T02:01:57.497Z","kind":"cdp","method":"Page.frameResized","sessionId":"7842D79854DD3F7211CFACEED842E87D"}
+{"t":"2026-12-18T02:01:57.510Z","kind":"cdp","method":"Page.frameResized","sessionId":"7842D79854DD3F7211CFACEED842E87D"}
+{"t":"2026-12-18T02:01:57.514Z","kind":"cdp","method":"Page.frameResized","sessionId":"7842D79854DD3F7211CFACEED842E87D"}
+{"t":"2026-12-18T02:01:57.532Z","kind":"cdp","method":"Page.frameResized","sessionId":"7842D79854DD3F7211CFACEED842E87D"}
+{"t":"2026-12-18T02:01:57.533Z","kind":"cdp","method":"Page.frameResized","sessionId":"7842D79854DD3F7211CFACEED842E87D"}
+{"t":"2026-12-18T02:01:57.543Z","kind":"cdp","method":"Page.frameResized","sessionId":"7842D79854DD3F7211CFACEED842E87D"}
+{"t":"2026-12-18T02:01:57.558Z","kind":"cdp","method":"Page.frameResized","sessionId":"7842D79854DD3F7211CFACEED842E87D"}
+{"t":"2026-12-18T02:01:57.564Z","kind":"cdp","method":"Page.frameResized","sessionId":"7842D79854DD3F7211CFACEED842E87D"}
+{"t":"2026-12-18T02:01:57.574Z","kind":"cdp","method":"Page.frameResized","sessionId":"7842D79854DD3F7211CFACEED842E87D"}
+{"t":"2026-12-18T02:01:57.590Z","kind":"cdp","method":"Page.frameResized","sessionId":"7842D79854DD3F7211CFACEED842E87D"}
+{"t":"2026-12-18T02:01:57.608Z","kind":"cdp","method":"Page.frameResized","sessionId":"7842D79854DD3F7211CFACEED842E87D"}
+{"t":"2026-12-18T02:01:57.610Z","kind":"cdp","method":"Page.frameResized","sessionId":"7842D79854DD3F7211CFACEED842E87D"}
+{"t":"2026-12-18T02:01:57.621Z","kind":"cdp","method":"Page.frameResized","sessionId":"7842D79854DD3F7211CFACEED842E87D"}
+{"t":"2026-12-18T02:01:57.633Z","kind":"cdp","method":"Page.frameResized","sessionId":"7842D79854DD3F7211CFACEED842E87D"}
+{"t":"2026-12-18T02:01:57.658Z","kind":"cdp","method":"Page.frameResized","sessionId":"7842D79854DD3F7211CFACEED842E87D"}
+{"t":"2026-12-18T02:01:57.718Z","kind":"cdp","method":"Page.frameResized","sessionId":"7842D79854DD3F7211CFACEED842E87D"}
+{"t":"2026-12-18T02:01:57.735Z","kind":"cdp","method":"Page.frameResized","sessionId":"7842D79854DD3F7211CFACEED842E87D"}
+{"t":"2026-12-18T02:01:57.747Z","kind":"cdp","method":"Page.frameResized","sessionId":"7842D79854DD3F7211CFACEED842E87D"}
+{"t":"2026-12-18T02:01:57.750Z","kind":"cdp","method":"Page.frameResized","sessionId":"7842D79854DD3F7211CFACEED842E87D"}
+{"t":"2026-12-18T02:01:57.763Z","kind":"cdp","method":"Page.frameResized","sessionId":"7842D79854DD3F7211CFACEED842E87D"}
+{"t":"2026-12-18T02:01:57.779Z","kind":"cdp","method":"Page.frameResized","sessionId":"7842D79854DD3F7211CFACEED842E87D"}
+{"t":"2026-12-18T02:01:57.780Z","kind":"cdp","method":"Page.frameResized","sessionId":"7842D79854DD3F7211CFACEED842E87D"}
+{"t":"2026-12-18T02:01:57.989Z","kind":"cdp","method":"Page.frameResized","sessionId":"7842D79854DD3F7211CFACEED842E87D"}
+{"t":"2026-12-18T02:01:57.995Z","kind":"cdp","method":"Page.frameResized","sessionId":"7842D79854DD3F7211CFACEED842E87D"}
+{"t":"2026-12-18T02:01:58.004Z","kind":"cdp","method":"Page.frameResized","sessionId":"7842D79854DD3F7211CFACEED842E87D"}
+{"t":"2026-12-18T02:01:58.011Z","kind":"cdp","method":"Page.frameResized","sessionId":"7842D79854DD3F7211CFACEED842E87D"}
+{"t":"2026-12-18T02:01:58.023Z","kind":"cdp","method":"Page.frameResized","sessionId":"7842D79854DD3F7211CFACEED842E87D"}
+{"t":"2026-12-18T02:01:58.035Z","kind":"cdp","method":"Page.frameResized","sessionId":"7842D79854DD3F7211CFACEED842E87D"}
+{"t":"2026-12-18T02:01:58.040Z","kind":"cdp","method":"Page.frameResized","sessionId":"7842D79854DD3F7211CFACEED842E87D"}
+{"t":"2026-12-18T02:02:01.732Z","kind":"cdp","method":"Target.detachedFromTarget","summary":{"sessionId":"7842D79854DD3F7211CFACEED842E87D","targetId":"E886190EBADB2DC9EF07B7220760B162"}}
+{"t":"2026-12-18T02:02:01.733Z","kind":"notice","text":"target detached/crashed: Target.detachedFromTarget"}
+{"t":"2026-12-18T02:02:01.859Z","kind":"ws-error"}
+{"t":"2026-12-18T02:02:01.860Z","kind":"ws-close"}
+{"t":"2026-12-18T02:02:43.143Z","kind":"cdp","method":"Target.attachedToTarget"}
+{"t":"2026-12-18T02:02:43.204Z","kind":"cdp","method":"Runtime.executionContextCreated","sessionId":"FE4B7AF58A597907760C29182BDE8194","summary":{"id":2,"name":"Electron Isolated Context","origin":"://"}}
+{"t":"2026-12-18T02:02:43.205Z","kind":"cdp","method":"Runtime.executionContextCreated","sessionId":"FE4B7AF58A597907760C29182BDE8194","summary":{"id":1,"name":"","origin":"://"}}
+{"t":"2026-12-18T02:02:43.206Z","kind":"cdp","method":"Page.frameStartedNavigating","sessionId":"FE4B7AF58A597907760C29182BDE8194"}
+{"t":"2026-12-18T02:02:43.206Z","kind":"attached","generation":2,"at":"2026-12-18T02:02:43.206Z","targetId":"FA3D021C96BE64A404FE61C12DEE7820","url":"http://127.0.0.1:60905/?token=[REDACTED]","title":""}
+{"t":"2026-12-18T02:02:43.229Z","kind":"cdp","method":"Runtime.executionContextsCleared","sessionId":"FE4B7AF58A597907760C29182BDE8194","summary":{}}
+{"t":"2026-12-18T02:02:43.229Z","kind":"cdp","method":"Page.frameNavigated","sessionId":"FE4B7AF58A597907760C29182BDE8194","summary":{"url":"http://127.0.0.1:60905/?token=[REDACTED]"}}
+{"t":"2026-12-18T02:02:43.232Z","kind":"cdp","method":"Runtime.executionContextCreated","sessionId":"FE4B7AF58A597907760C29182BDE8194","summary":{"id":3,"name":"","origin":"http://127.0.0.1:60905"}}
+{"t":"2026-12-18T02:02:43.232Z","kind":"cdp","method":"Runtime.executionContextCreated","sessionId":"FE4B7AF58A597907760C29182BDE8194","summary":{"id":4,"name":"Electron Isolated Context","origin":"http://127.0.0.1:60905"}}
+{"t":"2026-12-18T02:02:43.294Z","kind":"cdp","method":"Page.domContentEventFired","sessionId":"FE4B7AF58A597907760C29182BDE8194","summary":{}}
+{"t":"2026-12-18T02:02:43.308Z","kind":"cdp","method":"Page.loadEventFired","sessionId":"FE4B7AF58A597907760C29182BDE8194","summary":{}}
+{"t":"2026-12-18T02:02:43.308Z","kind":"cdp","method":"Page.frameStoppedLoading","sessionId":"FE4B7AF58A597907760C29182BDE8194"}
+{"t":"2026-12-18T02:03:27.803Z","kind":"cdp","method":"Target.detachedFromTarget","summary":{"sessionId":"FE4B7AF58A597907760C29182BDE8194","targetId":"FA3D021C96BE64A404FE61C12DEE7820"}}
+{"t":"2026-12-18T02:03:27.804Z","kind":"notice","text":"target detached/crashed: Target.detachedFromTarget"}
+{"t":"2026-12-18T02:03:27.897Z","kind":"ws-error"}
+{"t":"2026-12-18T02:03:27.897Z","kind":"ws-close"}
+{"t":"2026-12-18T02:03:28.964Z","kind":"cdp","method":"Target.attachedToTarget"}
+{"t":"2026-12-18T02:03:28.965Z","kind":"cdp","method":"Runtime.executionContextCreated","sessionId":"A5531DDD75FECFE4B1C63DAD1B3E12FB","summary":{"id":2,"name":"Electron Isolated Context","origin":"http://127.0.0.1:61194"}}
+{"t":"2026-12-18T02:03:28.966Z","kind":"cdp","method":"Runtime.executionContextCreated","sessionId":"A5531DDD75FECFE4B1C63DAD1B3E12FB","summary":{"id":1,"name":"","origin":"http://127.0.0.1:61194"}}
+{"t":"2026-12-18T02:03:28.967Z","kind":"attached","generation":3,"at":"2026-12-18T02:03:28.967Z","targetId":"0B92B242531DC70CF0FACC56EF428A59","url":"http://127.0.0.1:61194/?token=[REDACTED]","title":"小安派工作台"}
+{"t":"2026-12-18T02:03:49.680Z","kind":"cdp","method":"Target.detachedFromTarget","summary":{"sessionId":"A5531DDD75FECFE4B1C63DAD1B3E12FB","targetId":"0B92B242531DC70CF0FACC56EF428A59"}}
+{"t":"2026-12-18T02:03:49.681Z","kind":"notice","text":"target detached/crashed: Target.detachedFromTarget"}
+{"t":"2026-12-18T02:03:49.781Z","kind":"ws-error"}
+{"t":"2026-12-18T02:03:49.781Z","kind":"ws-close"}
+{"t":"2026-12-18T02:03:50.837Z","kind":"cdp","method":"Target.attachedToTarget"}
+{"t":"2026-12-18T02:03:50.840Z","kind":"cdp","method":"Runtime.executionContextCreated","sessionId":"1C6E68303014ED834AAAD1C8B3BE3CD2","summary":{"id":2,"name":"Electron Isolated Context","origin":"http://127.0.0.1:60089"}}
+{"t":"2026-12-18T02:03:50.841Z","kind":"cdp","method":"Runtime.executionContextCreated","sessionId":"1C6E68303014ED834AAAD1C8B3BE3CD2","summary":{"id":1,"name":"","origin":"http://127.0.0.1:60089"}}
+{"t":"2026-12-18T02:03:50.842Z","kind":"attached","generation":4,"at":"2026-12-18T02:03:50.842Z","targetId":"77323B4CC5A2B1376D032B3605393BFC","url":"http://127.0.0.1:60089/?token=[REDACTED]","title":"小安派工作台"}
+{"t":"2026-12-18T02:04:09.435Z","kind":"cdp","method":"Page.frameResized","sessionId":"1C6E68303014ED834AAAD1C8B3BE3CD2"}
+{"t":"2026-12-18T02:04:18.913Z","kind":"cdp","method":"Target.detachedFromTarget","summary":{"sessionId":"1C6E68303014ED834AAAD1C8B3BE3CD2","targetId":"77323B4CC5A2B1376D032B3605393BFC"}}
+{"t":"2026-12-18T02:04:18.913Z","kind":"notice","text":"target detached/crashed: Target.detachedFromTarget"}
+{"t":"2026-12-18T02:04:19.016Z","kind":"ws-error"}
+{"t":"2026-12-18T02:04:19.016Z","kind":"ws-close"}
+{"t":"2026-12-18T02:04:19.802Z","kind":"cdp","method":"Target.attachedToTarget"}
+{"t":"2026-12-18T02:04:19.857Z","kind":"cdp","method":"Runtime.executionContextCreated","sessionId":"BA4936D70A96C193AA2D934257A27269","summary":{"id":2,"name":"Electron Isolated Context","origin":"://"}}
+{"t":"2026-12-18T02:04:19.858Z","kind":"cdp","method":"Runtime.executionContextCreated","sessionId":"BA4936D70A96C193AA2D934257A27269","summary":{"id":1,"name":"","origin":"://"}}
+{"t":"2026-12-18T02:04:19.860Z","kind":"cdp","method":"Runtime.executionContextsCleared","sessionId":"BA4936D70A96C193AA2D934257A27269","summary":{}}
+{"t":"2026-12-18T02:04:19.860Z","kind":"cdp","method":"Runtime.executionContextCreated","sessionId":"BA4936D70A96C193AA2D934257A27269","summary":{"id":3,"name":"","origin":"http://127.0.0.1:59219"}}
+{"t":"2026-12-18T02:04:19.861Z","kind":"cdp","method":"Runtime.executionContextCreated","sessionId":"BA4936D70A96C193AA2D934257A27269","summary":{"id":4,"name":"Electron Isolated Context","origin":"http://127.0.0.1:59219"}}
+{"t":"2026-12-18T02:04:19.863Z","kind":"attached","generation":5,"at":"2026-12-18T02:04:19.863Z","targetId":"66350F61E4073B6B16EF4586848B09FA","url":"http://127.0.0.1:59219/?token=[REDACTED]","title":""}
+{"t":"2026-12-18T02:04:19.922Z","kind":"cdp","method":"Page.domContentEventFired","sessionId":"BA4936D70A96C193AA2D934257A27269","summary":{}}
+{"t":"2026-12-18T02:04:19.942Z","kind":"cdp","method":"Page.loadEventFired","sessionId":"BA4936D70A96C193AA2D934257A27269","summary":{}}
+{"t":"2026-12-18T02:04:19.943Z","kind":"cdp","method":"Page.frameStoppedLoading","sessionId":"BA4936D70A96C193AA2D934257A27269"}
+{"t":"2026-12-18T02:04:46.721Z","kind":"cdp","method":"Page.frameResized","sessionId":"BA4936D70A96C193AA2D934257A27269"}
+{"t":"2026-12-18T02:04:48.685Z","kind":"cdp","method":"Page.frameResized","sessionId":"BA4936D70A96C193AA2D934257A27269"}
+{"t":"2026-12-18T02:05:41.637Z","kind":"cdp","method":"Page.frameResized","sessionId":"BA4936D70A96C193AA2D934257A27269"}
+{"t":"2026-12-18T02:05:43.590Z","kind":"cdp","method":"Page.frameResized","sessionId":"BA4936D70A96C193AA2D934257A27269"}
+{"t":"2026-12-18T02:05:53.087Z","kind":"cdp","method":"Page.frameResized","sessionId":"BA4936D70A96C193AA2D934257A27269"}
+{"t":"2026-12-18T02:06:05.812Z","kind":"cdp","method":"Page.frameResized","sessionId":"BA4936D70A96C193AA2D934257A27269"}
+{"t":"2026-12-18T02:06:07.824Z","kind":"cdp","method":"Target.detachedFromTarget","summary":{"sessionId":"BA4936D70A96C193AA2D934257A27269","targetId":"66350F61E4073B6B16EF4586848B09FA"}}
+{"t":"2026-12-18T02:06:07.824Z","kind":"notice","text":"target detached/crashed: Target.detachedFromTarget"}
+{"t":"2026-12-18T02:06:07.911Z","kind":"ws-error"}
+{"t":"2026-12-18T02:06:07.912Z","kind":"ws-close"}
+{"t":"2026-12-18T02:06:55.180Z","kind":"cdp","method":"Target.attachedToTarget"}
+{"t":"2026-12-18T02:06:55.190Z","kind":"cdp","method":"Runtime.executionContextCreated","sessionId":"DA26F368A8580AFCB19D126114CD2FDD","summary":{"id":2,"name":"Electron Isolated Context","origin":"http://127.0.0.1:60514"}}
+{"t":"2026-12-18T02:06:55.191Z","kind":"cdp","method":"Runtime.executionContextCreated","sessionId":"DA26F368A8580AFCB19D126114CD2FDD","summary":{"id":1,"name":"","origin":"http://127.0.0.1:60514"}}
+{"t":"2026-12-18T02:06:55.193Z","kind":"attached","generation":6,"at":"2026-12-18T02:06:55.193Z","targetId":"009D6CA137C59D4A0B3FFF218310B12A","url":"http://127.0.0.1:60514/?token=[REDACTED]","title":"小安派工作台"}
+{"t":"2026-12-18T02:07:02.006Z","kind":"cdp","method":"Page.frameResized","sessionId":"DA26F368A8580AFCB19D126114CD2FDD"}
+{"t":"2026-12-18T02:07:03.988Z","kind":"cdp","method":"Page.frameResized","sessionId":"DA26F368A8580AFCB19D126114CD2FDD"}
+{"t":"2026-12-18T02:07:05.889Z","kind":"cdp","method":"Page.frameResized","sessionId":"DA26F368A8580AFCB19D126114CD2FDD"}
+{"t":"2026-12-18T02:07:14.036Z","kind":"cdp","method":"Target.detachedFromTarget","summary":{"sessionId":"DA26F368A8580AFCB19D126114CD2FDD","targetId":"009D6CA137C59D4A0B3FFF218310B12A"}}
+{"t":"2026-12-18T02:07:14.037Z","kind":"notice","text":"target detached/crashed: Target.detachedFromTarget"}
+{"t":"2026-12-18T02:07:14.153Z","kind":"ws-error"}
+{"t":"2026-12-18T02:07:14.153Z","kind":"ws-close"}

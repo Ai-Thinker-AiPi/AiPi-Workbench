@@ -12,11 +12,14 @@ const path = require('node:path');
 const fs = require('node:fs');
 const { createStandaloneServer } = require('./server.cjs');
 const { createChatHost } = require('./chat-host.cjs');
+const { compileOffline } = require('./offline-compile.cjs');
+const { createW2DeviceHost } = require('./w2-device-host.cjs');
 
 const ROOT_DIR = path.resolve(__dirname, '..');
 let mainWindow = null;
 let host = null;
 let chatHost = null;
+let w2Host = null;
 let windowStateTimer = null;
 let rendererDirty = false;
 let forceClose = false;
@@ -136,14 +139,14 @@ function createWindow() {
         if (!host || !url.startsWith(host.url)) event.preventDefault();
     });
     mainWindow.webContents.on('will-prevent-unload', (event) => {
-        // 渲染层因 dirty 挂着 beforeunload；用户已确认“放弃更改并关闭”时放行卸载。
+        // 渲染层因 dirty 挂着 beforeunload；用户已确认“丢弃草稿并关闭”时放行卸载。
         if (forceClose) event.preventDefault();
     });
     mainWindow.on('resize', scheduleWindowState);
     mainWindow.on('move', scheduleWindowState);
     mainWindow.on('close', (event) => {
         saveWindowState(mainWindow);
-        // 有未写入 .aipi 文件的更改时给一次原生确认（草稿已自动保存到 userData/autosave.aipi）。
+        // 有未写入 .aipi 文件的更改时给一次原生确认；只有 autosave 草稿，没有其它副本。
         if (!forceClose && rendererDirty) {
             event.preventDefault();
             const testChoice = TEST_HOOKS && process.env.AIPI_WORKBENCH_TEST_CLOSE_CHOICE !== undefined
@@ -152,8 +155,8 @@ function createWindow() {
                 type: 'warning',
                 title: '未保存的更改',
                 message: '当前工程有尚未保存到 .aipi 文件的更改',
-                detail: '自动保存的草稿已写到应用数据目录。要放弃这些更改并关闭窗口吗？',
-                buttons: ['取消', '放弃更改并关闭'],
+                detail: '自动保存的草稿只在应用数据目录里，尚未写入 .aipi 文件。\n选择“丢弃草稿并关闭”会删除这份草稿且无法恢复；若要保留，请取消后先点“保存”。',
+                buttons: ['取消', '丢弃草稿并关闭'],
                 defaultId: 0,
                 cancelId: 0,
                 noLink: true,
@@ -330,6 +333,59 @@ function registerIpc() {
             return { ok: true, path: abs, name: path.basename(abs), text };
         } catch (error) { return { ok: false, error: String(error && error.message || error) }; }
     });
+
+    // W1/W2 离线运行文件编译：项目 + 可选 plan -> AXK-RUN v2 .run（不写盘、不连设备）。
+    ipcMain.handle('aipi-workbench:compile-offline', async (_event, payload) => compileOffline(payload || {}));
+
+    // 把编译结果以 .run 文件保存下来（真正写盘经用户保存对话框；测试环境可用独立钩子）。
+    ipcMain.handle('aipi-workbench:save-runfile', async (_event, payload) => {
+        try {
+            const p = payload && typeof payload === 'object' ? payload : {};
+            if (typeof p.base64 !== 'string' || !p.base64) return { ok: false, error: '缺少 base64 运行文件数据' };
+            const bytes = Buffer.from(p.base64, 'base64');
+            if (bytes.length === 0 || bytes.length > 4096) return { ok: false, error: '运行文件长度必须在 1..4096 字节' };
+            let target = TEST_HOOKS ? (process.env.AIPI_WORKBENCH_TEST_SAVE_RUN_PATH || '') : '';
+            if (!target) {
+                const suggested = String(p.suggestedName || 'program').replace(/[\\/:*?"<>|]/g, '_');
+                const d = await dialog.showSaveDialog(mainWindow, {
+                    title: '保存离线运行文件',
+                    defaultPath: path.join(app.getPath('documents'), /\.run$/i.test(suggested) ? suggested : suggested + '.run'),
+                    filters: [{ name: 'AXK-RUN v2 运行文件 (*.run)', extensions: ['run'] }],
+                    properties: ['createDirectory', 'showOverwriteConfirmation'],
+                });
+                if (d.canceled || !d.filePath) return { canceled: true };
+                target = d.filePath;
+            }
+            if (!/\.run$/i.test(target)) target += '.run';
+            const abs = path.resolve(target);
+            await fs.promises.mkdir(path.dirname(abs), { recursive: true });
+            await fs.promises.writeFile(abs, bytes);
+            return { ok: true, path: abs, name: path.basename(abs), length: bytes.length };
+        } catch (error) { return { ok: false, error: String(error && error.message || error) }; }
+    });
+
+    // W2 设备通道（Electron 主进程）：串口或开发/测试 mock；渲染层只看到结果对象。
+    ipcMain.handle('aipi-workbench:w2-list-ports', async () => {
+        // 仅未打包测试：让 UI 能用 mock 端口跑无硬件端到端；正式包不会暴露。
+        if (TEST_HOOKS && process.env.AIPI_WORKBENCH_TEST_W2_MOCK === '1') {
+            return { ok: true, ports: [{ path: 'mock', friendlyName: 'W2 mock device', manufacturer: 'AiPi-Workbench test' }] };
+        }
+        return w2Host.listPorts();
+    });
+    ipcMain.handle('aipi-workbench:w2-connect', async (_event, options) => w2Host.connect(options || {}));
+    ipcMain.handle('aipi-workbench:w2-disconnect', async () => w2Host.disconnect());
+    ipcMain.handle('aipi-workbench:w2-state', () => w2Host.state());
+    ipcMain.handle('aipi-workbench:w2-info', async () => w2Host.info());
+    ipcMain.handle('aipi-workbench:w2-status', async () => w2Host.status());
+    ipcMain.handle('aipi-workbench:w2-install', async (_event, payload) => w2Host.install(payload || {}));
+    ipcMain.handle('aipi-workbench:w2-activate', async (_event, p) => w2Host.activate(
+        Number(p && p.slot), Number(p && p.seq), Number(p && p.crc)));
+    ipcMain.handle('aipi-workbench:w2-reboot', async () => w2Host.reboot());
+    ipcMain.handle('aipi-workbench:w2-reload', async () => w2Host.reload());
+    ipcMain.handle('aipi-workbench:w2-report', async (_event, p) => w2Host.report(p || {}));
+    ipcMain.handle('aipi-workbench:w2-states', async (_event, p) => w2Host.requestStates(p || {}));
+    ipcMain.handle('aipi-workbench:w2-invoke', async (_event, p) => w2Host.invoke(p || {}));
+    ipcMain.handle('aipi-workbench:w2-capabilities', async () => w2Host.capabilities());
 }
 
 const hasLock = app.requestSingleInstanceLock();
@@ -346,6 +402,7 @@ if (!hasLock) {
 
     app.whenReady().then(async () => {
         chatHost = createChatHost({ userDataDir });
+        w2Host = createW2DeviceHost({ allowMock: TEST_HOOKS });
         registerIpc();
         try {
             session.defaultSession.setPermissionRequestHandler((_wc, _permission, callback) => callback(false));

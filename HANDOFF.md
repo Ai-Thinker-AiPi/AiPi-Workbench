@@ -26,10 +26,11 @@
 当前独立应用已实现（S1–S4）：
 
 1. **核心工作台画布**
-   - 左栏 9 个内置硬件插件（主机/雷达/温湿度/灯继电器/四路继电器/1.3" 屏幕/舵机/直流电机/AI 语音）；分类筛选、点卡片看属性、拖拽或「放到画布」加入。
+- 左栏 9 个内置硬件插件（主机/雷达/温湿度/灯继电器/四路继电器/1.3" 屏幕/舵机/直流电机/AI 语音）；板载 RGB 已改为 **Hub 默认内置能力**（不占 UART/Type-C、不在插件库、无手动灯控）。分类筛选、点卡片看属性、拖拽或「放到画布」加入。
    - 主机 6 路 UART 的可视化占用/连线；`已接 N / 6`、逻辑面板自动推断的规则。
    - 属性面板（作者、能力、可上报事件/参数、价格/购买链接、移除）。
-   - 「预览 / 代码」切换；代码视图是工程 JSON（`version, host, channels, rules` 等）；「连接设备 / 支持 / 下发到设备」目前是**原 UI 的演示**，没有真实设备通道。
+   - 「预览 / 代码」切换；代码视图是工程 JSON（`version, host, channels, rules` 等）。
+- **真机链路（2026-12-22 起；2026-12-23 加免复位热加载 + 设备回读 + 任意传感器→内置 RGB）**：官方固件 COM17 → `host-control` 回读 `program.info/run.status`；板载 RGB 为 Hub 内置能力，规则 `任意传感器/tick → 内置 RGB`（条件 AND/OR/NOT、多规则后匹配覆盖）编译 `.run` → 一键下发。新固件支持 `program.reload`（真机 309ms 免重启生效）；旧固件自动回退 `device.reboot` + 自动重连。连接后按 `capability.report` 的 plugin.name/display 自动把 CH2 雷达、CH3 AHT20 放上画布并显示在线，`state.report` 显示实时温度/湿度/距离。**设备 RGB 页/控制中心灯条开关为 V2 禁用态：快照降对比（保留 20% 原色）+ 主题蓝横幅“逻辑控制中，此功能禁用”；CC 灯条磁贴带锁，点按弹横幅 2s**；后续作者模式开关切换工作台/本地模式（`axk_led_cap_workbench_authority` 预留）。演示工程：`demo-projects/aht20-rgb.aipi`（两条温度阈值规则）、`radar-rgb.aipi`（有人+距离 AND/OR）、`onboard-rgb.aipi`（内置 tick）。W1 AHT20→Power CH1 样例仍仅离线编译（编译器未切 CMP，执行器 CALL 未接）。
    - 「固化为规则」把自动推断的规则变成可编辑规则卡；规则支持条件/动作、复制/删除等（详见 `lib/client.js` 原始实现与 `docs/report`）。
 
 2. **工程文件与桌面数据生命周期（S2）**
@@ -50,7 +51,7 @@
    - `/aipi-workbench/plugins/updates` 查 npm latest；`/aipi-workbench/agent/poll` 目前**永远返回 `[]`**（没有 Agent/设备下发后端）。
 
 5. **打包与安装（S4 + 补丁）**
-   - `npm run build:dist`：便携目录 `standalone/dist/AiPi-Workbench-win32-x64/`（Electron 44.11.5；当前 100 文件 / 386,491,027 字节；exe SHA-256 `3AAE4FD845C1E6F7EE189992A835FD9E9E3647F3310C7B442F98F113783903F6`；内置 `resources/app` 自包含；带 `启动小安派工作台.cmd` 本机免 sandbox 崩溃启动）。
+   - `npm run build:dist`：便携目录 `standalone/dist/AiPi-Workbench-win32-x64/`（Electron 44.11.5；B-03 后为 99 文件 / 386,043,202 字节；exe SHA-256 `3AAE4FD845C1E6F7EE189992A835FD9E9E3647F3310C7B442F98F113783903F6`；内置 `resources/app` 自包含；带 `启动小安派工作台.cmd` 本机免 sandbox 崩溃启动）。
    - `npm run build:installer`：Inno Setup 6 脚本 [standalone/installer.iss](standalone/installer.iss)，产物 `standalone/dist/installer/AiPi-Workbench-Setup-0.1.0.exe`（当前 114,987,440 字节；未签名）。默认按用户安装 `%LOCALAPPDATA%\Programs\AiPi Workbench`，开始菜单/可选桌面快捷方式（带 `--no-sandbox`）、卸载器、中文/英文向导。
    - 品牌 logo：用户提供 SVG 原文在 `standalone/renderer/brand-logo.svg`；生成 `app-icon.png`（512）、`app-icon.ico`；窗口图标、favicon、聊天头部/欢迎区、exe 图标（rcedit）均已使用。
    - 打包后的 exe 不需要 Node/DSH；`resources/app` 内 `standalone/main.cjs` 启动，`ROOT_DIR=resources/app`，内含 `lib/client.js`、`assets`、`icon.svg`。
@@ -79,7 +80,7 @@
 ├─ build-installer.cjs   找 ISCC.exe 并调 installer.iss
 ├─ installer.iss         Inno Setup 6 安装包脚本（含 TestMode 测试分支）
 ├─ smoke-test.cjs        S1 自动验收（28 项）
-├─ s2-test.cjs           S2 自动验收（80 项）
+├─ s2-test.cjs           S2 自动验收（86 项）
 ├─ s3-test.cjs           S3 自动验收（57 项，本地 mock provider）
 └─ s4-test.cjs           S4 打包产物验收（29 项，直接启动 dist exe）
 ```
@@ -117,9 +118,9 @@
 cd standalone
 npm run dev            # 开发预览：= npm start + 自动 --no-sandbox（本机必须；不设 userData 时默认 %APPDATA%\aipi-workbench）
 npm run test:smoke     # 28 PASS
-npm run test:s2        # 80 PASS
+npm run test:s2        # 86 PASS
 npm run test:s3        # 57 PASS（本地 mock provider，无需外网/API key）
-npm run build:dist     # 生成 dist/AiPi-Workbench-win32-x64（约 369MB / 100 文件）
+npm run build:dist     # 生成 dist/AiPi-Workbench-win32-x64（约 368.2 MiB / 99 文件）
 npm run test:s4        # 29 PASS（直接测打包 exe，需先 build:dist）
 npm run build:installer # 生成 dist/installer/AiPi-Workbench-Setup-0.1.0.exe（需先 build:dist + Inno Setup 6）
 npm run build:all      # build:dist + build:installer
@@ -134,17 +135,16 @@ node ..\scripts\check.mjs   # 旧 DSH 插件静态检查（目前仍通过）
 
 ## 5. 已验证到什么程度 / 主要限制（接手优先知道）
 
-**已通过**：S1–S4 每个里程碑经独立 Tester + Reviewer 双 PASS（多轮修复后）；最新自动测试 28/80/57/29 PASS；根 `scripts/check.mjs` 通过。独立评审确认过无 DSH 运行时依赖、token/Host/Origin/Content-Type 防护、授权路径限制、清单校验、打包自包含等。
+**已通过**：S1–S4 每个里程碑经独立 Tester + Reviewer 双 PASS（多轮修复后）；接手后 B-03 修复后的最新自动测试 28/86/57/29 PASS；根 `scripts/check.mjs` 通过。独立评审确认过无 DSH 运行时依赖、token/Host/Origin/Content-Type 防护、授权路径限制、清单校验、打包自包含等。
 
 **未验证 / 不能宣称已好**：
 - **普通桌面真实流程未完整走查**：默认 `%APPDATA%`、原生 `.aipi` 保存/打开对话框、关闭确认框的真人点击、开始菜单/桌面快捷方式、卸载器；本机仅在隔离 userData + 运行期 dialog 桩/会话授权路径下验过。
 - **真实 DeepSeek/第三方 provider 未验证**（本机无 API Key，只测了本地 mock HTTP：请求格式/错误 401/429/网络/超时/重试/历史）。API Key 明文存本地 userData、无 OS 密钥链；`getSettings()` 会把 Key 返回渲染层填表单。
 - 安装包/exe 未做代码签名（SmartScreen 会提示）；仅便携目录+Inno 安装器，无自动更新/多架构（只 Windows x64）。
-- **工具栏「连接设备 / 支持 / 下发到设备」是演示**；`/aipi-workbench/agent/poll` 恒空；没有 Agent/设备执行通道，也不生成可执行逻辑文件。
+- **工具栏「连接设备 / 下发到设备」已接真实官方固件链路，新固件支持 `program.reload` 免复位热加载（旧固件自动回退 reboot）；真机一键编译下发覆盖任意传感器/周期 → 内置 RGB（AND/OR/NOT、多规则）**；连接后可回读 CH2 雷达/CH3 AHT20 并在画布显示在线与实时值；W1 阈值样例（AHT20→Power CH1）仍不能真机运行；DDCP 执行器/其他插件控制未接（Issue #4）；`/aipi-workbench/agent/poll` 仍恒空，没有 Agent 执行通道。设备 RGB 页/CC 灯开关已置灰，未来由作者模式开关切换工作台/本地轮盘。
 - 旧 DSH 插件源码/文档只保留 legacy；不要把 `docs/PUBLISH.md` 的旧 DSH 发布流程当独立应用发布路径。
 
 **已知非阻塞缺陷/技术债（来自 S2/S3/S4 评审，生产前建议处理）**：
-- 1180 宽窗口时工具栏 `.aipi-saved-path` 与居中工程名仍可能重叠（约 68px）；`1024` 时更明显。
 - `writeDraft` 与 `saveSession` 是两个独立 IPC，非原子（崩溃在中间可能 draft 与 session 不一致）；`will-quit` 关 server 未 await；window-state 无上限；`tipLinked` 文案仍写“自动保存到该文件”。
 - `getSettings` 回传 apiKey；响应体无硬上限；>10 万字符模型回复截断边界；200 会话上限提示用全局 `fatal` 且**无删除会话入口**；损坏 state 被静默重置无备份；空会话保存 Key 的 hint 已修。
 - 一些测试含弱断言/截图恒真项；S4-test 的 `AIPI_WORKBENCH_TEST_SAVE_PATH` 检查没有走到 hook 分支（由 `closeWindow`/静态核对弥补）。详见各 `S*-review.md` 的 “残余/非阻塞”章节。
@@ -153,8 +153,8 @@ node ..\scripts\check.mjs   # 旧 DSH 插件静态检查（目前仍通过）
 ## 6. 建议的后续规划（非已排期里程碑，供交接讨论）
 
 1. **P0 真实桌面收尾**：在一台干净 Windows 上走普通 token 全流程（安装器→开始菜单/桌面快捷方式→默认 AppData→原生对话框/关闭确认→卸载），把未验证项变实测；代码签名。
-2. **P0 稳定性/安全债**：修 1180 布局重叠；合并 draft+session 为单次原子写入并检查返回值；state 损坏备份；给响应体大小上限/取消生成；敏感 Key 不回传渲染层或改用安全存储；补删除会话；补 installer 回归。
-3. **P1 产品闭环**：实现设备/Agent 通道（替换空 agent poll，接本地串口/CLI，使「连接设备/下发」变真）；让逻辑规则能真正下发；给 `.aipi` 版本迁移策略与更多插件。
+2. **P0 稳定性/安全债**：合并 draft+session 为单次原子写入并检查返回值；state 损坏备份；给响应体大小上限/取消生成；敏感 Key 不回传渲染层或改用安全存储；补删除会话；补 installer 回归。
+3. **P1 产品闭环**：DDCP 插件清单/状态与运行时路由（作者仓库 Issue #4）；任意传感器→内置 RGB 通用规则已完成（2026-12-23）；待作者模式开关接入（工作台/本地轮盘）；多实例同型号传感器按通道绑定（runfile cap_ref 目前不带通道）；Agent/MCP 通道；更多插件。
 4. **P1 AI 增强**：在独立对话基础上接入受控画布工具（AI 生成/修改工程需要结构化 diff 和确认）；流式输出；上下文/历史管理；可能加 RAG。非目标里明确没有要求自动改画布，需要产品先定义。
 5. **P2 工程化**：把 3000 行的 `lib/client.js` 拆成可维护模块（或至少加测试/类型）；补端到端 UI 回归；考虑 electron-builder + 自动更新/多语言/多平台；清理 legacy DSH 路径或明确生命周期。
 6. **发布**：npm registry 无当前独立应用发布；README 为当前独立应用总说明，旧 DSH 发布说明是历史。
@@ -163,7 +163,7 @@ node ..\scripts\check.mjs   # 旧 DSH 插件静态检查（目前仍通过）
 
 - [ ] 读第 1 节列出的 PLAN、README、S4/installer 证据；确认最新状态与残余。
 - [ ] `cd standalone; pnpm install; npm run test:smoke; npm run test:s2; npm run test:s3`（若在受限环境，先看第 4 节 sandbox 说明）。
-- [ ] `npm run build:dist; npm run test:s4; npm run build:installer`（确认能复现 100 文件 / 29 PASS / 安装包）。
+- [ ] `npm run build:dist; npm run test:s4; npm run build:installer`（确认能复现 99 文件 / 29 PASS / 安装包；B-03 后尚未重打安装包）。
 - [ ] 查看 `git status`、`git diff --stat`，把当前基线 commit/tag 固定（目前未提交）。
 - [ ] 在一台普通 Windows 用户桌面按真实路径试 `installer` → 开始菜单/桌面 → 保存/打开/对话；记录未通过项。
 - [ ] 不要直接改 `lib/client.js` 后只跑 standalone：同时跑 `node scripts/check.mjs`，并注意 DSH legacy 分支。

@@ -91,21 +91,23 @@ function compileOffline(payload) {
         const project = p.project;
         const nodes = project && Array.isArray(project.nodes) ? project.nodes : [];
         const rules = project && project.logic && Array.isArray(project.logic.rules) ? project.logic.rules : [];
-        // 新版：任意传感器/周期 → 内置板载 RGB（condition 表达式/多规则）；优先于旧 LED/W1 编译器。
-        const usesBuiltinRgb = rules.some((r) => r && Array.isArray(r.then) && r.then.some((t) =>
-            t && t.target === BUILTIN_RGB_TARGET));
-        if (usesBuiltinRgb || rules.some((r) => r && r.source === 'tick')) {
+        // 新版：任意传感器/周期 → 任意执行器（condition 表达式/多规则/内置 RGB 或外接执行器）；
+        // 优先于旧 LED/W1 编译器。新规则带 source 字段，旧夹具没有 source 仍走原 legacy 分支。
+        const usesGenericRules = rules.some((r) => r && (r.source === 'sensor' || r.source === 'tick'
+            || (Array.isArray(r.then) && r.then.some((t) => t && t.target === BUILTIN_RGB_TARGET))));
+        if (usesGenericRules) {
             const result = compileRgbRules(project, { periodMs: p.periodMs });
             const bytes = result.bytes;
             return {
                 ok: true,
-                plan: { mode: 'rgb-rules', period_ms: result.sidecar.period_ms, rule_count: result.sidecar.rules.length },
+                plan: { mode: 'rules', period_ms: result.sidecar.period_ms, rule_count: result.sidecar.rules.length },
                 run: {
                     hex: bytes.toString('hex').toUpperCase(),
                     base64: bytes.toString('base64'),
                     length: bytes.length,
                     crc32: result.sidecar.file_crc32,
                     sha256: result.sidecar.sha256,
+                    runfileVersion: result.program && result.program.version ? result.program.version : 2,
                     sidecar: result.sidecar,
                 },
             };
@@ -142,6 +144,7 @@ function compileOffline(payload) {
                     length: bytes.length,
                     crc32: result.sidecar.file_crc32,
                     sha256: result.sidecar.sha256,
+                    runfileVersion: result.program && result.program.version ? result.program.version : 2,
                     sidecar: result.sidecar,
                 },
             };
@@ -161,6 +164,7 @@ function compileOffline(payload) {
                     length: bytes.length,
                     crc32: result.sidecar.file_crc32,
                     sha256: result.sidecar.sha256,
+                    runfileVersion: result.program && result.program.version ? result.program.version : 2,
                     sidecar: result.sidecar,
                 },
             };

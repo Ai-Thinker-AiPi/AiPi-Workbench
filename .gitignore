@@ -6,3 +6,6 @@ Thumbs.db
 package-lock.json
 __pycache__/
 *.pyc
+.agents/
+.impeccable/
+skills-lock.json

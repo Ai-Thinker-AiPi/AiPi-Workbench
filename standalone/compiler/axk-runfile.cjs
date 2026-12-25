@@ -95,9 +95,10 @@ function validateProgram(program) {
     if (!program || typeof program !== 'object') {
         throw new CompileError('PROGRAM_INVALID', '程序必须是对象');
     }
-    if (program.version !== 2) {
-        throw new CompileError('VERSION_UNSUPPORTED', 'W1 只输出 AXK-RUN v2', { version: program.version });
+    if (program.version !== 2 && program.version !== 3) {
+        throw new CompileError('VERSION_UNSUPPORTED', '只支持 AXK-RUN v2 / v3', { version: program.version });
     }
+    const capsElems = program.version === 3 ? 4 : 3;
     if (!Array.isArray(program.code) || program.code.length === 0 || program.code.length > AXK_IR_MAX) {
         throw new CompileError('INSTRUCTION_COUNT_INVALID', '指令条数必须为 1..256', { count: program.code && program.code.length });
     }
@@ -108,12 +109,17 @@ function validateProgram(program) {
     const capRefs = new Set();
     for (let i = 0; i < program.caps.length; i += 1) {
         const cap = program.caps[i];
-        if (!Array.isArray(cap) || cap.length !== 3) {
-            throw new CompileError('CAP_FORMAT_INVALID', 'caps[' + i + '] 必须是 [plugin_id, cap_id, name]');
+        if (!Array.isArray(cap) || cap.length !== capsElems) {
+            throw new CompileError('CAP_FORMAT_INVALID', program.version === 3
+                ? 'v3 caps[' + i + '] 必须是 [plugin_id, cap_id, name, channel]'
+                : 'caps[' + i + '] 必须是 [plugin_id, cap_id, name]');
         }
-        const [pid, cid, name] = cap;
+        const [pid, cid, name, channel] = cap;
         if (!isUint(pid, 0xff) || !isUint(cid, 0xff)) {
             throw new CompileError('CAP_ID_INVALID', 'caps[' + i + '] 的 plugin_id/cap_id 必须在 0..255');
+        }
+        if (program.version === 3 && !isUint(channel, 7)) {
+            throw new CompileError('CAP_CHANNEL_INVALID', 'v3 caps[' + i + '] 的 channel 必须在 0..7', { channel });
         }
         if (typeof name !== 'string') {
             throw new CompileError('CAP_NAME_INVALID', 'caps[' + i + '] 的 name 必须是字符串');
@@ -122,9 +128,9 @@ function validateProgram(program) {
         if (nameBytes < 1 || nameBytes > AXK_CAP_NAME_LEN - 1 || name.indexOf('\0') !== -1) {
             throw new CompileError('CAP_NAME_INVALID', 'caps[' + i + '] 的 name 必须是 1..23 字节且不含 NUL');
         }
-        const key = pid + ':' + cid;
+        const key = program.version === 3 ? (pid + ':' + cid + ':' + channel) : (pid + ':' + cid);
         if (capRefs.has(key)) {
-            throw new CompileError('CAP_DUPLICATE', '能力引用重复：(' + pid + ',' + cid + ')');
+            throw new CompileError('CAP_DUPLICATE', '能力引用重复：(' + key + ')');
         }
         capRefs.add(key);
     }
@@ -164,7 +170,7 @@ function validateProgram(program) {
     return true;
 }
 
-/** 把 {version:2, code, caps} 编成确定的 AXK-RUN v2 字节。 */
+/** 把 {version:2|3, code, caps} 编成确定的 AXK-RUN v2/v3 字节（CRC 规则相同）。 */
 function encodeRunfile(program) {
     validateProgram(program);
     const codeItems = program.code.map((ins, i) => {
@@ -176,16 +182,18 @@ function encodeRunfile(program) {
         ]);
     });
     const capItems = program.caps.map((cap, i) => {
-        const [pid, cid, name] = cap;
-        return encodeArray([
+        const [pid, cid, name, channel] = cap;
+        const parts = [
             encodeUnsigned(pid, 'caps[' + i + '].plugin_id'),
             encodeUnsigned(cid, 'caps[' + i + '].cap_id'),
             encodeText(name, 'caps[' + i + '].name'),
-        ]);
+        ];
+        if (program.version === 3) parts.push(encodeUnsigned(channel, 'caps[' + i + '].channel'));
+        return encodeArray(parts);
     });
     const body = Buffer.concat([
         head(5, 3),
-        encodeText('v'), encodeUnsigned(2, 'v'),
+        encodeText('v'), encodeUnsigned(program.version, 'v'),
         encodeText('code'), encodeArray(codeItems),
         encodeText('caps'), encodeArray(capItems),
     ]);

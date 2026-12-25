@@ -296,10 +296,11 @@ class W2DeviceHost {
         if (!run.length || run.length > 4096) return { ok: false, step: 'install', error: '运行文件长度必须在 1..4096 字节' };
         const periodMs = Number.isInteger(Number(payload.periodMs)) ? Number(payload.periodMs) : 1000;
         const transferId = Number.isInteger(Number(payload.transferId)) ? Number(payload.transferId) : 7;
+        const runfileVersion = [2, 3].indexOf(Number(payload.runfileVersion)) >= 0 ? Number(payload.runfileVersion) : 2;
         const crc = crc32(run);
         const prep = await this._request('prepare', 'program.prepare', {
             transfer_id: transferId, file_len: run.length, file_crc32: crc,
-            runfile_version: 2, period_ms: periodMs,
+            runfile_version: runfileVersion, period_ms: periodMs,
         });
         if (!prep.ok) return prep;
         let res;

@@ -3,7 +3,8 @@
 /**
  * 通用「任意传感器/周期触发 → 任意执行器」规则编译器。
  *
- * 规则位于 project.logic.rules（按数组顺序评估，最后一条命中的规则生效）：
+ * 规则位于 project.logic.rules（按数组顺序逐条评估；所有命中的动作依次执行，
+ * 同一执行器后写覆盖先写，不同执行器同时生效）：
  *   {
  *     id, source:'sensor'|'tick', uart, event,
  *     condition?: { anyOf:[ { allOf:[ {uart,cap,arg,cmp,value,not?} ] } ] }
@@ -298,11 +299,17 @@ function compileRgbRules(project, options = {}) {
         if (expr.kind === 'leaf') { emitLeaf(expr); return; }
         if (expr.kind === 'not') { emitBool(expr.child); emitNot(); return; }
         if (expr.kind === 'and') {
+            if (!Array.isArray(expr.children) || !expr.children.length) {
+                throw new CompileError('CONDITION_INVALID', 'AND 条件缺少子条件');
+            }
+            if (expr.children.length === 1) { emitBool(expr.children[0]); return; }
             const lFalse = newLabel('and_false');
             const lEnd = newLabel('and_end');
             emitBool(expr.children[0]);
-            jump(8, lFalse);
-            emitBool(expr.children[1]);
+            for (let i = 1; i < expr.children.length; i += 1) {
+                jump(8, lFalse);
+                emitBool(expr.children[i]);
+            }
             jump(7, lEnd);
             mark(lFalse);
             emit(1, 0, 0);
@@ -310,14 +317,19 @@ function compileRgbRules(project, options = {}) {
             return;
         }
         if (expr.kind === 'or') {
-            const lTry = newLabel('or_try');
+            if (!Array.isArray(expr.children) || !expr.children.length) {
+                throw new CompileError('CONDITION_INVALID', 'OR 条件缺少子条件');
+            }
             const lEnd = newLabel('or_end');
             emitBool(expr.children[0]);
-            jump(8, lTry);
-            emit(1, 0, 1);
-            jump(7, lEnd);
-            mark(lTry);
-            emitBool(expr.children[1]);
+            for (let i = 1; i < expr.children.length; i += 1) {
+                const lTry = newLabel('or_try');
+                jump(8, lTry);
+                emit(1, 0, 1);
+                jump(7, lEnd);
+                mark(lTry);
+                emitBool(expr.children[i]);
+            }
             mark(lEnd);
             return;
         }

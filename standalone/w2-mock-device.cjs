@@ -206,6 +206,20 @@ class MockDevice extends EventEmitter {
             }
             this.ack(id, { accepted: true });
             break;
+        case 'program.reload':
+            // 测试专用的新固件能力：只有显式开启时才返回成功，默认仍按旧固件回 UNSUPPORTED_OP。
+            if (process.env.AIPI_WORKBENCH_TEST_W2_RELOAD !== '1') { this.error(id, 'UNSUPPORTED_OP'); break; }
+            {
+                const slot = (this.slots || []).filter((s) => s && Number(s.slot) === Number(p.slot))[0];
+                if (!slot || slot.state !== 'PENDING' || Number(slot.seq) !== Number(p.seq)
+                    || (p.crc32 !== undefined && slot.crc32 !== p.crc32)) {
+                    this.error(id, 'BAD_REQUEST'); break;
+                }
+                slot.state = 'VALID';
+                this.active = slot.slot;
+                this.ack(id, { reloaded: true, slot: slot.slot, seq: slot.seq });
+            }
+            break;
         case 'run.status':
             this.ack(id, { state: this.installed ? 'running' : 'idle', uptime_ms: 0,
                 runs: this.installed ? 2 : 0, faults: 0, last_diag: 0 });

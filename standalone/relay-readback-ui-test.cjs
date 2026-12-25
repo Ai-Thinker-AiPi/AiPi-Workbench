@@ -223,6 +223,11 @@ function cleanEnv() {
         await waitEval('!document.querySelector(".aipi-ruledraft")', 5000, 'edit draft closed');
         console.log('PASS generic rule edit: 重新打开规则草稿保持 UART2 继电器执行器与外接参数');
 
+        const preDeploy = JSON.parse(await ev(`JSON.stringify({
+            badge: (document.querySelector('.aipi-deploy-badge') || {}).innerText || '',
+        })`));
+        if (preDeploy.badge !== '1') throw new Error('未下发规则应有待确认徽标: ' + JSON.stringify(preDeploy));
+
         const pushClick = await ev(`(() => {
             const b = [...document.querySelectorAll("button")].find((x) => (x.innerText || "").includes("下发到设备"));
             if (!b) return "missing";
@@ -231,11 +236,20 @@ function cleanEnv() {
         })()`);
         if (pushClick !== 'clicked') throw new Error('push click: ' + pushClick);
         await waitEval(`(() => {
-            const el = document.querySelector(".aipi-deploy-result.ok");
-            return !!el && /已安装 slot/.test(el.innerText || "");
-        })()`, 12000, 'relay rule deploy installed');
-        const resultText = await ev('(document.querySelector(".aipi-deploy-result.ok") || {}).innerText || ""');
-        console.log('PASS deploy: 外接继电器规则可下发（AXK-RUN v3，mock 安装成功）');
+            const el = document.querySelector(".aipi-deploy-result.pending");
+            return !!el && /程序已写入 slot/.test(el.innerText || "") && !document.querySelector(".aipi-deploy-stepnow");
+        })()`, 12000, 'relay rule deploy pending readback confirmation');
+        const deployState = JSON.parse(await ev(`JSON.stringify({
+            text: (document.querySelector(".aipi-deploy-result.pending") || {}).innerText || "",
+            ok: !!document.querySelector(".aipi-deploy-result.ok"),
+            steps: [...document.querySelectorAll(".aipi-deploy-step .st")].map((x) => (x.innerText || "").trim()),
+            badge: (document.querySelector(".aipi-deploy-badge") || {}).innerText || "",
+        })`));
+        if (deployState.ok || !/尚未确认成功/.test(deployState.text)) throw new Error('未确认回读却报成功: ' + JSON.stringify(deployState));
+        if (deployState.steps.join('|') !== '完成|完成|等待重连|等待') throw new Error('回读未确认时步骤态不对: ' + JSON.stringify(deployState));
+        if (deployState.badge !== '1') throw new Error('回读未确认时不应清除待确认徽标: ' + JSON.stringify(deployState));
+        console.log('PASS deploy: 外接继电器规则可写入 AXK-RUN v3；未回读确认时停在 pending，不假报成功');
+        const resultText = deployState.text;
         console.log('RESULT_TEXT ' + JSON.stringify(resultText));
         console.log('CAPS ' + JSON.stringify(capsText));
         console.log('NODES ' + nodeText);

@@ -36,7 +36,7 @@ Electron 桌面应用（Windows x64），界面用网页技术实现；不是浏
 
 - 已有能力：9 个内置硬件插件、Canvas 画布与 6 路 UART 分配、属性面板、规则编辑器（任意传感器/周期 → 板载 RGB，AND/OR/NOT、多规则）、`.aipi` 工程保存/自动草稿/最近文件、独立 AI 对话、连接设备/编译下发 `.run`（实现细节见 `HANDOFF.md`）。
 - 约束：界面代码集中在 `lib/client.js`（约 4000 行，手写 React、无前端构建），样式由内嵌样式块和 `standalone/renderer/theme.css` 组成；自动测试 `smoke/s2/s3/s4` 依赖现有 DOM 选择器与布局断言，改造不能破坏这些功能。
-- 当前固件与工作台存在版本落差，实时值/传感器规则在当前上游固件上不可用；设计稿只能承诺界面与交互，不能把未验证的设备能力画成已可用。
+- 固件版本有落差：实时值/传感器规则需要 `aipi-os beta-v0.0.43` / 主线 `a44bd64` 及以上；旧固件仍不可用，必须提示升级（或停在待回读确认），不能把未验证的设备能力画成已可用。
 - 已确认布局约束（2026-12-24 用户回答）：画布、属性面板、底部规则面板必须一直可见；AI 对话面板改成可折叠抽屉，不常驻占宽度。
 - 已确认不可动（2026-12-24 用户回答）：现有功能与自动测试、深色主题、AiPi logo 必须保留。画布操作方式没有被列为不可动项，但改版仍应尽量保持拖拽、连线、规则卡等已有习惯。
 - 未定事项：是否需要浅色主题（当前按继续使用深色处理）。
@@ -53,7 +53,7 @@ Electron 桌面应用（Windows x64），界面用网页技术实现；不是浏
 - `HANDOFF.md`、`README.md`、`CHANGELOG.md`、`docs/standalone-electron/PLAN.md` 与里程碑证据。
 - 界面截图：`docs/standalone-electron/screenshots/s1-standalone.png`、`s2-save-open.png`、`s3-chat.png`、`s4-packaged.png`。
 - 演示工程：`demo-projects/aht20-rgb.aipi`、`radar-rgb.aipi`、`onboard-rgb.aipi`。
-- 当前真实用户草稿备份：`E:\saierda\work\w2-test\autosave-before-full-rollback-20261223.aipi`（Hub + 温湿度 UART3 + 雷达 UART2 + 1 条规则）。
+- 用户本机另有一份真实草稿备份（不纳入仓库、不写个人路径）：含 Hub + 温湿度 UART3 + 雷达 UART2 + 1 条规则。
 
 ## Product Principles
 

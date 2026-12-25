@@ -84,16 +84,18 @@ npm run build:installer   # 需要 Inno Setup 6；先 npm run build:dist；或 n
 | `npm run test:s2` | S2 工程文件/自动恢复/窗口状态/单实例/安全/关闭确认/布局等（含 B-03 工具栏几何断言） | 86 PASS |
 | `npm run test:s3` | S3 独立 AI 对话（本地 mock OpenAI 兼容 provider；错误/重试/会话/重启） | 57 PASS |
 | `npm run test:s4` | S4 打包产物验收（需先 `build:dist`） | 30 PASS |
-| `node rgb-rules-test.cjs` | 通用传感器/周期 → 内置 RGB 规则编译器：AND/OR/NOT、多规则后覆盖、arg1 字段、错误路径（JS mini-VM） | 20 PASS |
-| `node generic-rules-test.cjs` | 通用规则编译：AXK-RUN v3 显式 channel、外接继电器 CALL 3.1、多通道同 plugin_id、多规则按顺序全部执行（同执行器后写覆盖）、错误路径 | 22 PASS |
-| `node relay-readback-ui-test.cjs` | 模拟设备 UI：CH2 aipi-relay 自动上画布 + 通用动作选择/保存/编辑 + 外接执行器下发 | PASS |
+| `node rgb-rules-test.cjs` | 通用传感器/周期 → 内置 RGB 规则编译器：AND/OR/NOT、多规则按顺序执行（不同执行器同时生效）、arg1 字段、错误路径（JS mini-VM） | 20 PASS |
+| `node generic-rules-test.cjs` | 通用规则编译：AXK-RUN v3 显式 channel、外接继电器 CALL 3.1、多通道同 plugin_id、多规则按顺序全部执行（同执行器后写覆盖）、三元 AND/OR、错误路径 | 28 PASS |
+| `node relay-readback-ui-test.cjs` | 模拟设备 UI：CH2 aipi-relay 自动上画布 + 通用动作选择/保存/编辑 + 外接执行器写入；未回读确认时停在 pending | PASS |
+| `node deploy-status-ui-test.cjs` | 模拟设备 UI：连接空设备不清待确认徽标、热加载+回读确认后才清徽标；下发对话框焦点陷阱/`Ctrl+Enter`/Esc；关闭的 AI 抽屉 inert | PASS |
+| `node condition-editor-ui-test.cjs` | 规则编辑器：`op:and` 三条件 → 1 组 3 行；不改条件原样保留，改后按 DNF 全量保存 | PASS |
 | `node sensor-rule-real-ui-test.cjs` | 真机 UI：AHT20 温度条件 → 内置 RGB，AXK-RUN v3 下发 + 热加载 + faults=0 | PASS（需固件 a44bd64+） |
 | `node rgb-rules-ui-test.cjs` | 真机 UI：Hub 内置 RGB → 任意传感器条件编辑 → 热加载 → 改阈值再热加载 | PASS |
 | `node radar-rgb-real-test.cjs` | 真机：雷达 有人+距离（arg1 经 LOAD+COMPUTE）+ AND/OR 多规则 | PASS |
 | `node device-readback-ui-test.cjs` | 真机 UI：连接后自动上画布（雷达 UART2 / AHT20 UART3）+ 实时温度/距离回读 | PASS |
 | `node temp-led-test.cjs` | 旧版 AHT20 温控 CMP 编译器回归（legacy fixture；新规则模型见 rgb-rules-test） | 20 PASS |
 
-测试证据在 `docs/standalone-electron/milestones/`（每里程碑 `S*-evidence.md`、独立 `S*-test.md`、`S*-review.md`；B-03 修复见 `B03-toolbar-overlap.md`、`B03-test.md`、`B03-review.md`；证据输出 `milestones/evidence/`）。
+测试证据在 `docs/standalone-electron/milestones/`（每里程碑 `S*-evidence.md`、独立 `S*-test.md`、`S*-review.md`；B-03 修复见 `B03-toolbar-overlap.md`、`B03-test.md`、`B03-review.md`；PR #4 评审修复见 `PR4-review-fixes.md`；证据输出 `milestones/evidence/`）。
 S1–S3 每个里程碑都经过独立 Tester + Reviewer 双 PASS；详见 PLAN §9。根 `node scripts/check.mjs`（旧 DSH 插件的静态检查）目前仍通过。
 
 ## 功能（S1–S3）
@@ -107,7 +109,7 @@ S1–S3 每个里程碑都经过独立 Tester + Reviewer 双 PASS；详见 PLAN 
   - **设备回读 / 实时值（2026-12-23）**：连接后按官方 `capability.report` 的 plugin.name + display 自动把实际插入的 CH 插件放上画布并对齐 UART（实测 CH2 雷达→UART2、CH3 AHT20→UART3），节点显示在线；`state.report` 显示实时温度/湿度/距离。
   - **任意传感器/周期 → 任意执行器（2026-12-24 解绑灯；2026-12-25 AXK-RUN v3）**：规则模型 `then` 支持内置 RGB（`target:'builtin:onboard-rgb'`, `led.set`）或画布上的执行器节点（`uart` + 插件能力动作）；编辑器执行器下拉列出内置 RGB 与画布执行器（当前已绑定编译：`axk-light` → aipi-relay 3.1 写 0/1），触发源/条件（AND/OR/NOT）保持通用。多条规则按列表顺序逐条评估：所有命中的动作都会依次执行，同一执行器后写覆盖先写（不同执行器同时生效）。编译器 `rules/4` 输出 AXK-RUN v3 显式 `channel`（1..6=CH1..CH6，0=本地），支持 AHT20/雷达 `READ/COMPUTE` 与继电器 `CALL` 真机运行；需要固件 aipi-os beta-v0.0.43 / 主线 a44bd64 及以上。未登记动作能力绑定的执行器可保存规则但编译时明确报错。
   - 演示：`aht20-rgb.aipi`（温度两条阈值规则）、`radar-rgb.aipi`（有人+距离 AND/OR）、`onboard-rgb.aipi`（内置 tick）。
-  - W1 阈值样例（AHT20→Power CH1）仍只用于离线编译展示：编译器仍用本地 gt30 helper，尚未切 CMP；Power/CH 执行器 CALL 也尚未接入 VM。
+  - W1 温度阈值旧样例（AHT20→Power CH1）仍只用于离线编译展示，未纳入本次 AXK-RUN v3 真机验收；v3 已支持的是 AHT20/雷达读取与 `aipi-relay` 的 CH 开/关 CALL。
   - DDCP 插件画布在线/实时值目前覆盖 AHT20 温湿度、RD03 雷达与 aipi-relay；Power 板 cap.invoke 与其他插件还没接 UI 操作。
 - 非目标：不做 AI 自动改画布/工具编排/RAG；不改 AiPi-OS。
 
@@ -153,4 +155,4 @@ AiPi-Workbench/
 
 2026-12-15 16:31 前的工作台以 DSH 插件形态交付；该路线已归档。根 `index.js`、`package.json`、`cordis.patch.yml`、`locale/` 与相关文档仍保留，供旧 profile 回退/参考；独立应用不引用它们。旧文档见 [docs/legacy-dsh-plugin.md](docs/legacy-dsh-plugin.md) 与 [docs/desktop-adaptation/PLAN.md](docs/desktop-adaptation/PLAN.md)（历史归档）；旧 DSH 插件发布说明见 [docs/PUBLISH.md](docs/PUBLISH.md)（已标历史，不再是当前发布路径）。
 - **旧固件兼容**：AXK-RUN v3 的传感器 `READ` / 外接执行器 `CALL` 需要固件 aipi-os beta-v0.0.43（主线 a44bd64）及以上；旧固件（如 0.2.6）会让这类规则每周期 `faults`，工作台会在设备返回 `BAD_RUNFILE/BAD_REQUEST` 时提示升级固件。
-- 官方固件下 W1 温度阈值样例不能运行（缺通用比较与 DDCP 路由）；真机可用的编译路径目前仅板载 RGB `.run`。
+- 满足上述版本要求时，真机可用路径包括板载 RGB 规则、AHT20/雷达条件 → 内置 RGB，以及 AHT20/雷达条件 → `aipi-relay` 开/关。其他执行器（四路继电器、舵机、电机、屏幕、语音）可保存规则但尚未绑定 CALL 能力，编译器会明确报错。

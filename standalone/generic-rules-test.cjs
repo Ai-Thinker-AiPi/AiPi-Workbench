@@ -171,5 +171,50 @@ try { encodeRunfile({ version: 3, code: [[0, 0, 0]], caps: [[3, 1, 'relay.onoff'
 catch (e) { v3short = e && e.code === 'CAP_FORMAT_INVALID'; }
 check(v3short, 'v3: 3-element caps rejected');
 
+// 6) N 元条件：AND 组超过两个条件时不能丢条件，OR 的第三组也必须参与判断。
+const threeAnd = compileRgbRules(projectWith([{
+    id: 'three-and', source: 'tick', event: 'tick',
+    condition: { anyOf: [{ allOf: [leaf(3, 1, 0, 'gt', 3000), leaf(3, 1, 0, 'gt', 3100), leaf(3, 1, 0, 'gt', 3200)] }] },
+    then: [{ uart: 2, action: 'light.set', args: { on: true } }],
+}]));
+o = runProgram(threeAnd.program, { '2:1:0': 3250 });
+check(actionCalls(o).length === 1, '3-term AND: all true → action');
+o = runProgram(threeAnd.program, { '2:1:0': 3150 });
+check(actionCalls(o).length === 0, '3-term AND: third condition blocks at 3150 (no silent truncation)');
+
+const threeOr = compileRgbRules(projectWith([{
+    id: 'three-or', source: 'tick', event: 'tick',
+    condition: { anyOf: [
+        { allOf: [leaf(3, 1, 0, 'gt', 4000)] },
+        { allOf: [leaf(3, 1, 0, 'gt', 4500)] },
+        { allOf: [leaf(3, 1, 0, 'gt', 3000)] },
+    ] },
+    then: [{ uart: 2, action: 'light.set', args: { on: true } }],
+}]));
+o = runProgram(threeOr.program, { '2:1:0': 3500 });
+check(actionCalls(o).length === 1, '3-group OR: third group alone matches at 3500');
+o = runProgram(threeOr.program, { '2:1:0': 2900 });
+check(actionCalls(o).length === 0, '3-group OR: all false → no action');
+
+const nestedAnd = compileRgbRules(projectWith([{
+    id: 'nested-and', source: 'tick', event: 'tick',
+    condition: { op: 'and', children: [
+        leaf(3, 1, 0, 'gt', 3000), leaf(3, 1, 0, 'gt', 3100), leaf(3, 1, 0, 'gt', 3200),
+    ] },
+    then: [{ uart: 2, action: 'light.set', args: { on: true } }],
+}]));
+o = runProgram(nestedAnd.program, { '2:1:0': 3150 });
+check(actionCalls(o).length === 0, 'op:and with 3 children: third child is evaluated');
+
+const nestedOr = compileRgbRules(projectWith([{
+    id: 'nested-or', source: 'tick', event: 'tick',
+    condition: { op: 'or', children: [
+        leaf(3, 1, 0, 'gt', 4000), leaf(3, 1, 0, 'gt', 4500), leaf(3, 1, 0, 'gt', 3000),
+    ] },
+    then: [{ uart: 2, action: 'light.set', args: { on: true } }],
+}]));
+o = runProgram(nestedOr.program, { '2:1:0': 3500 });
+check(actionCalls(o).length === 1, 'op:or with 3 children: third child alone matches');
+
 console.log('generic-rules test: ' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

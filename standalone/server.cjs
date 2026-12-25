@@ -19,6 +19,24 @@ const RENDERER_DIR = path.join(__dirname, 'renderer');
 const SAFE_ICONS = new Set(['hub', 'radar', 'temp', 'light', 'relay', 'screen', 'servo', 'motor', 'voice']);
 const safeIcon = (value) => (typeof value === 'string' && SAFE_ICONS.has(value) ? value : 'relay');
 
+function safeFields(list) {
+    if (!Array.isArray(list)) return undefined;
+    const out = [];
+    list.slice(0, 16).forEach((f) => {
+        if (!f || typeof f !== 'object') return;
+        const cap = Number(f.cap); const arg = Number(f.arg);
+        if (!Number.isInteger(cap) || !Number.isInteger(arg)) return;
+        const str = (v, n) => (typeof v === 'string' ? v.slice(0, n) : '');
+        out.push({
+            cap, arg, label: str(f.label, 40), unit: str(f.unit, 16),
+            scale: Number.isFinite(Number(f.scale)) ? Number(f.scale) : 1,
+            precision: Number.isInteger(Number(f.precision)) ? Number(f.precision) : 0,
+            bool: !!f.bool,
+        });
+    });
+    return out.length ? out : undefined;
+}
+
 function toCatalogEntry(m, source) {
     const cap = (m.capability || {});
     const events = Array.isArray(cap.events) ? cap.events.filter((x) => typeof x === 'string') : [];
@@ -47,6 +65,8 @@ function toCatalogEntry(m, source) {
         homepage: m.homepage || '',
         local: m.local === true,
         source,
+        ...(safeFields(m.fields) ? { fields: safeFields(m.fields) } : {}),
+        ...(Number.isInteger(Number(m.ddcpPluginId)) && Number(m.ddcpPluginId) > 0 ? { ddcpPluginId: Number(m.ddcpPluginId) } : {}),
     };
 }
 
@@ -191,6 +211,9 @@ function normalizeManifest(input) {
     };
     if (typeof input.iconSvg === 'string' && input.iconSvg.length <= 20000) out.iconSvg = input.iconSvg;
     if (typeof input.uarts === 'number' && Number.isFinite(input.uarts)) out.uarts = Math.max(1, Math.min(6, Math.floor(input.uarts)));
+    const fields = safeFields(input.fields);
+    if (fields) out.fields = fields;
+    if (Number.isInteger(Number(input.ddcpPluginId)) && Number(input.ddcpPluginId) > 0) out.ddcpPluginId = Number(input.ddcpPluginId);
     return out;
 }
 
